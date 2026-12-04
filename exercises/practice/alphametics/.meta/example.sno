@@ -1,0 +1,166 @@
+define('search(column,carry,position)letters,letter,digit,digitchar,key,total,required,assigned,nextcarry,newoutput,index') :(e.search)
+search
+ GT(column, maxcolumn) :s(search.finished)
+ letters = columnletters[column]
+ GT(position, size(letters)) :s(search.calculate)
+ letter = substr(letters, position, 1)
+ ident(assignment[letter]) :s(search.nextletter)
+ digit = 0
+search.trydigit
+ GT(digit, 9) :s(search.fail)
+ digitchar = substr(digits, digit + 1, 1)
+ ident(used[digitchar]) :s(search.nextdigit)
+ NE(digit, 0) :s(search.assigninput)
+ ident(leading[letter]) :s(search.nextdigit)
+search.assigninput
+ assignment[letter] = digitchar
+ used[digitchar] = 'x'
+ search = search(column, carry, position + 1) :s(return)
+ assignment[letter] = null
+ used[digitchar] = null
+search.nextdigit
+ digit = digit + 1
+ :(search.trydigit)
+search.nextletter
+ position = position + 1
+ :(search)
+search.calculate
+ total = carry
+ index = 1
+search.sum
+ GT(index, size(letters)) :s(search.check)
+ letter = substr(letters, index, 1)
+ key = column ":" letter
+ total = total + coefficients[key] * (0 + assignment[letter])
+ index = index + 1
+ :(search.sum)
+search.check
+ letter = outputcolumn[column]
+ ident(letter) :s(search.output)
+ EQ(total, 0) :s(search.nooutput)
+ :(search.fail)
+search.nooutput
+ nextcarry = 0
+ search = search(column + 1, nextcarry, 1) :s(return)
+ :(search.fail)
+search.output
+ required = remdr(total, 10)
+ assigned = assignment[letter]
+ ident(assigned) :s(search.existing)
+ digitchar = substr(digits, required + 1, 1)
+ ident(used[digitchar]) :s(search.fail)
+ NE(required, 0) :s(search.assignoutput)
+ ident(leading[letter]) :s(search.fail)
+search.assignoutput
+ assignment[letter] = digitchar
+ used[digitchar] = 'x'
+ newoutput = 'x'
+ :(search.advance)
+search.existing
+ NE(assigned, substr(digits, required + 1, 1)) :s(search.fail)
+search.advance
+ nextcarry = (total - required) / 10
+ search = search(column + 1, nextcarry, 1) :s(return)
+ ident(newoutput) :f(search.fail)
+ assignment[letter] = null
+ used[digitchar] = null
+search.fail
+ search = null
+ :(return)
+search.finished
+ EQ(carry, 0) :s(search.success)
+ :(search.fail)
+search.success
+ search = 'x'
+ :(return)
+e.search
+ input.puzzle = replace(input.puzzle, &lcase, &ucase)
+ result = ''
+ puzzle = input.puzzle
+ puzzle break('=') . left '==' break(&ucase) span(&ucase) . target rpos(0) :f(done)
+ terms = table()
+ coefficients = table()
+ columnletters = table()
+ outputcolumn = table()
+ symbols = table()
+ leading = table()
+ assignment = table()
+ used = table()
+ termcount = 0
+ symbolcount = 0
+ maxcolumn = 0
+ rest = left
+parse.word
+ rest break(&ucase) span(&ucase) . word = :f(parsed.words)
+ termcount = termcount + 1
+ terms[termcount] = word
+ ident(symbols[substr(word, 1, 1)]) :s(parse.word.symbols)
+ symbols[substr(word, 1, 1)] = 'x'
+ symbolcount = symbolcount + 1
+parse.word.symbols
+ GT(size(word), 1) :s(parse.leading)
+ :(parse.columns.start)
+parse.leading
+ leading[substr(word, 1, 1)] = 'x'
+parse.columns.start
+ GT(size(word), maxcolumn) :s(parse.maxcolumn)
+ :(parse.columns)
+parse.maxcolumn
+ maxcolumn = size(word)
+parse.columns
+ column = 1
+parse.column
+ GT(column, size(word)) :s(parse.next.word)
+ letter = substr(word, size(word) - column + 1, 1)
+ key = column ":" letter
+ ident(coefficients[key]) :s(parse.coefficient)
+ coefficients[key] = 1
+ columnletters[column] = columnletters[column] letter
+ :(parse.next.column)
+parse.coefficient
+ coefficients[key] = coefficients[key] + 1
+parse.next.column
+ column = column + 1
+ :(parse.column)
+parse.next.word
+ :(parse.word)
+parsed.words
+ GT(size(target), maxcolumn) :s(parse.target.max)
+ :(parse.target.setup)
+parse.target.max
+ maxcolumn = size(target)
+parse.target.setup
+ GT(size(target), 1) :s(parse.target.leading)
+ :(parse.target.columns.start)
+parse.target.leading
+ leading[substr(target, 1, 1)] = 'x'
+parse.target.columns.start
+ column = 1
+parse.target.column
+ GT(column, size(target)) :s(parse.symbols)
+ letter = substr(target, size(target) - column + 1, 1)
+ outputcolumn[column] = letter
+ ident(symbols[letter]) :s(parse.target.next)
+ symbols[letter] = 'x'
+ symbolcount = symbolcount + 1
+parse.target.next
+ column = column + 1
+ :(parse.target.column)
+parse.symbols
+ GT(symbolcount, 10) :s(done)
+ search = search(1, 0, 1)
+ ident(search) :f(done)
+ letterindex = 1
+ alphabet = &ucase
+render.result
+ GT(letterindex, size(alphabet)) :s(render.done)
+ letter = substr(alphabet, letterindex, 1)
+ ident(symbols[letter]) :f(render.next)
+ result = result letter "=" assignment[letter] ";"
+render.next
+ letterindex = letterindex + 1
+ :(render.result)
+render.done
+ result = substr(result, 1, size(result) - 1)
+done
+END
