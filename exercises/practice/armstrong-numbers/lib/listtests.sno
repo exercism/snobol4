@@ -1,5 +1,5 @@
   define('listtests()file,unit,line') :(e.listtests)
-listtests 
+listtests
  output = 'Reading tests in ' host(2,1) '...'
  unit = io_findunit()
  input(.file, unit, , host(2,1)) :f(f.listtests)
@@ -12,4 +12,4 @@ s.listtests
  detach(.file) :(return)
 f.listtests
  output = host(2,1) ' not found' :(freturn)
-e.listtests 
+e.listtests
