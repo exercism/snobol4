@@ -49,7 +49,7 @@
         "uuid": "73733b75-eb05-4612-95ca-ca8881892e76",
         "practices": [],
         "prerequisites": [],
-        "difficulty": 1
+        "difficulty": 3
       },
       {
         "slug": "pangram",
@@ -57,7 +57,7 @@
         "uuid": "504253bc-e809-436a-a5c1-de79cdeb0897",
         "practices": [],
         "prerequisites": [],
-        "difficulty": 1
+        "difficulty": 2
       },
       {
         "slug": "raindrops",
@@ -65,7 +65,7 @@
         "uuid": "ace01c5b-6c5f-4a37-98cc-f2740676d971",
         "practices": [],
         "prerequisites": [],
-        "difficulty": 1
+        "difficulty": 2
       },
       {
         "slug": "leap",
@@ -81,7 +81,7 @@
         "uuid": "037d7a32-c202-43e3-ab3f-ec9406d0b84d",
         "practices": [],
         "prerequisites": [],
-        "difficulty": 1
+        "difficulty": 2
       }
     ]
   },
