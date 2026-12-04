@@ -1,9 +1,17 @@
- input.phrase = ident(description) input
-acronym input.phrase = replace(input.phrase, &lcase, &ucase)
-clean input.phrase notany(' -' &ucase) = :s(clean)
- result = ""
-loop input.phrase (span(&ucase) . word) = "" :f(done)
- result = result substr(word, 1, 1) :(loop)
-done 
+ input.phrase = replace(input.phrase, &lcase, &ucase)
+ result = ''
+ in.word = 0
+ACRONYM.LOOP
+ input.phrase len(1) . letter = :f(ACRONYM.DONE)
+ ident(letter, ' ') :s(ACRONYM.DELIMITER)
+ ident(letter, '-') :s(ACRONYM.DELIMITER)
+ letter any(&ucase) :f(ACRONYM.LOOP)
+ eq(in.word, 0) :f(ACRONYM.LOOP)
+ result = result letter
+ACRONYM.NEXT
+ in.word = 1 :(ACRONYM.LOOP)
+ACRONYM.DELIMITER
+ in.word = 0 :(ACRONYM.LOOP)
+ACRONYM.DONE
 end
 
