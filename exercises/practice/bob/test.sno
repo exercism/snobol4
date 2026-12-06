@@ -1,0 +1,277 @@
+-include 'bq.sno'
+-include 'lib/inhale.sno'
+-include 'lib/whereami.sno'
+-include 'lib/cmprep.sno'
+-include 'lib/nextword.sno'
+-include 'lib/listtests.sno'
+ pass.count = 0
+ fail.count = 0
+ test.count = 0
+ corecode = inhale('./bob.sno') :s(file.exists)
+ output = 'file ./bob.sno not found' :(end)
+file.exists
+ codeblock = corecode '; :(test.after)'
+ compiled = code(codeblock)
+ testlist = host(0)
+ testlist pos(0) "-list" rpos(0) :f(test.numbers)
+ listtests()
+ :(end)
+test.numbers
+ ident(testlist) :f(test.loop)
+ testlist = '1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27'
+test.loop
+ testitem = nextword(testlist)
+ testno = testitem<1>
+ :($('test.' testno))
+test.after
+ output = cmprep(description, result, expected)
+ ident(testitem<2>) :s(tests.done)
+ testlist = testitem<2>
+ :(test.loop)
+test.1
+*#1. asking a question
+ description = 'asking a question'
+ expected = 'Sure.'
+ property = 'response'
+ input.heyBob = 'Does this cryogenic chamber make me look fat?'
+ :<compiled>
+ :(test.after)
+test.1.end
+test.2
+*#2. shouting
+ description = 'shouting'
+ expected = 'Whoa, chill out!'
+ property = 'response'
+ input.heyBob = 'WATCH OUT!'
+ :<compiled>
+ :(test.after)
+test.2.end
+test.3
+*#3. forceful question
+ description = 'forceful question'
+ expected = "Calm down, I know what I'm doing!"
+ property = 'response'
+ input.heyBob = "WHAT'S GOING ON?"
+ :<compiled>
+ :(test.after)
+test.3.end
+test.4
+*#4. silence
+ description = 'silence'
+ expected = 'Fine. Be that way!'
+ property = 'response'
+ input.heyBob = ''
+ :<compiled>
+ :(test.after)
+test.4.end
+test.5
+*#5. stating something
+ description = 'stating something'
+ expected = 'Whatever.'
+ property = 'response'
+ input.heyBob = 'Tom-ay-to, tom-aaaah-to.'
+ :<compiled>
+ :(test.after)
+test.5.end
+test.6
+*#6. asking a numeric question
+ description = 'asking a numeric question'
+ expected = 'Sure.'
+ property = 'response'
+ input.heyBob = 'You are, what, like 15?'
+ :<compiled>
+ :(test.after)
+test.6.end
+test.7
+*#7. asking gibberish
+ description = 'asking gibberish'
+ expected = 'Sure.'
+ property = 'response'
+ input.heyBob = 'fffbbcbeab?'
+ :<compiled>
+ :(test.after)
+test.7.end
+test.8
+*#8. question with no letters
+ description = 'question with no letters'
+ expected = 'Sure.'
+ property = 'response'
+ input.heyBob = '4?'
+ :<compiled>
+ :(test.after)
+test.8.end
+test.9
+*#9. non-letters with question
+ description = 'non-letters with question'
+ expected = 'Sure.'
+ property = 'response'
+ input.heyBob = ':) ?'
+ :<compiled>
+ :(test.after)
+test.9.end
+test.10
+*#10. prattling on
+ description = 'prattling on'
+ expected = 'Sure.'
+ property = 'response'
+ input.heyBob = 'Wait! Hang on. Are you going to be OK?'
+ :<compiled>
+ :(test.after)
+test.10.end
+test.11
+*#11. ending with whitespace
+ description = 'ending with whitespace'
+ expected = 'Sure.'
+ property = 'response'
+ input.heyBob = 'Okay if like my  spacebar  quite a bit?' '   '
+ :<compiled>
+ :(test.after)
+test.11.end
+test.12
+*#12. multiple line question
+ description = 'multiple line question'
+ expected = 'Whatever.'
+ property = 'response'
+ input.heyBob = char(10) 'Does this cryogenic chamber make me look fat?' char(10) 'No.'
+ :<compiled>
+ :(test.after)
+test.12.end
+test.13
+*#13. multiple line question
+ description = 'multiple line question'
+ expected = 'Sure.'
+ property = 'response'
+ input.heyBob = char(10) 'Does this cryogenic chamber make' char(10) ' me look fat?'
+ :<compiled>
+ :(test.after)
+test.13.end
+test.14
+*#14. shouting gibberish
+ description = 'shouting gibberish'
+ expected = 'Whoa, chill out!'
+ property = 'response'
+ input.heyBob = 'FCECDFCAAB'
+ :<compiled>
+ :(test.after)
+test.14.end
+test.15
+*#15. shouting a statement containing a question mark
+ description = 'shouting a statement containing a question mark'
+ expected = 'Whoa, chill out!'
+ property = 'response'
+ input.heyBob = 'DO LIONS EAT PEOPLE? AHHHHH.'
+ :<compiled>
+ :(test.after)
+test.15.end
+test.16
+*#16. shouting numbers
+ description = 'shouting numbers'
+ expected = 'Whoa, chill out!'
+ property = 'response'
+ input.heyBob = '1, 2, 3 GO!'
+ :<compiled>
+ :(test.after)
+test.16.end
+test.17
+*#17. shouting with special characters
+ description = 'shouting with special characters'
+ expected = 'Whoa, chill out!'
+ property = 'response'
+ input.heyBob = 'ZOMG THE %^*@#$(*^ ZOMBIES ARE COMING!!11!!1!'
+ :<compiled>
+ :(test.after)
+test.17.end
+test.18
+*#18. shouting with no exclamation mark
+ description = 'shouting with no exclamation mark'
+ expected = 'Whoa, chill out!'
+ property = 'response'
+ input.heyBob = 'I HATE THE DENTIST'
+ :<compiled>
+ :(test.after)
+test.18.end
+test.19
+*#19. prolonged silence
+ description = 'prolonged silence'
+ expected = 'Fine. Be that way!'
+ property = 'response'
+ input.heyBob = '          '
+ :<compiled>
+ :(test.after)
+test.19.end
+test.20
+*#20. alternate silence
+ description = 'alternate silence'
+ expected = 'Fine. Be that way!'
+ property = 'response'
+ input.heyBob = char(9) char(9) char(9) char(9) char(9) char(9) char(9) char(9) char(9) char(9)
+ :<compiled>
+ :(test.after)
+test.20.end
+test.21
+*#21. other whitespace
+ description = 'other whitespace'
+ expected = 'Fine. Be that way!'
+ property = 'response'
+ input.heyBob = char(10) char(13) ' ' char(9)
+ :<compiled>
+ :(test.after)
+test.21.end
+test.22
+*#22. talking forcefully
+ description = 'talking forcefully'
+ expected = 'Whatever.'
+ property = 'response'
+ input.heyBob = 'Hi there!'
+ :<compiled>
+ :(test.after)
+test.22.end
+test.23
+*#23. using acronyms in regular speech
+ description = 'using acronyms in regular speech'
+ expected = 'Whatever.'
+ property = 'response'
+ input.heyBob = "It's OK if you don't want to go work for NASA."
+ :<compiled>
+ :(test.after)
+test.23.end
+test.24
+*#24. no letters
+ description = 'no letters'
+ expected = 'Whatever.'
+ property = 'response'
+ input.heyBob = '1, 2, 3'
+ :<compiled>
+ :(test.after)
+test.24.end
+test.25
+*#25. statement containing question mark
+ description = 'statement containing question mark'
+ expected = 'Whatever.'
+ property = 'response'
+ input.heyBob = 'Ending with ? means a question.'
+ :<compiled>
+ :(test.after)
+test.25.end
+test.26
+*#26. starting with whitespace
+ description = 'starting with whitespace'
+ expected = 'Whatever.'
+ property = 'response'
+ input.heyBob = '         hmmmmmmm...'
+ :<compiled>
+ :(test.after)
+test.26.end
+test.27
+*#27. non-question ending with whitespace
+ description = 'non-question ending with whitespace'
+ expected = 'Whatever.'
+ property = 'response'
+ input.heyBob = 'This is a statement ending with whitespace' '      '
+ :<compiled>
+ :(test.after)
+test.27.end
+tests.done
+ output = test.count " tests. " pass.count " passes, " fail.count " failures."
+ &CODE = fail.count
+END

@@ -1,0 +1,4 @@
+ INPUT.HEYBOB = IDENT(DESCRIPTION) INPUT
+* Output to RESULT
+ RESULT = 'Whatever.'
+END
