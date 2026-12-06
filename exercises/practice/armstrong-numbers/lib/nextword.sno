@@ -1,0 +1,11 @@
+ define('nextword(text)result,first') :(e.nextword)
+nextword result = array("1:2")
+ text break(' ' char(9) char(10) char(13)) . first span(' ' char(9) char(10) char(13)) = :f(f.nextword)
+ result<1> = first
+ result<2> = text
+ nextword = result :(return)
+f.nextword
+ result<1> = text
+ result<2> = null
+ nextword = result :(return)
+e.nextword
