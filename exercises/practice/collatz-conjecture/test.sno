@@ -1,0 +1,106 @@
+-include 'bq.sno'
+-include 'lib/inhale.sno'
+-include 'lib/whereami.sno'
+-include 'lib/cmprep.sno'
+-include 'lib/nextword.sno'
+-include 'lib/listtests.sno'
+ pass.count = 0
+ fail.count = 0
+ test.count = 0
+ corecode = inhale('./collatz-conjecture.sno') :s(file.exists)
+ output = 'file ./collatz-conjecture.sno not found' :(end)
+file.exists
+ codeblock = corecode '; :(test.after)'
+ compiled = code(codeblock)
+ testlist = host(0)
+ testlist pos(0) "-list" rpos(0) :f(test.numbers)
+ listtests()
+ :(end)
+test.numbers
+ ident(testlist) :f(test.loop)
+ testlist = '1 2 3 4 5 6 7 8'
+test.loop
+ testitem = nextword(testlist)
+ testno = testitem<1>
+ :($('test.' testno))
+test.after
+ output = cmprep(description, result, expected)
+ ident(testitem<2>) :s(tests.done)
+ testlist = testitem<2>
+ :(test.loop)
+test.1
+*#1. zero steps for one
+ description = 'zero steps for one'
+ expected = 0
+ property = 'steps'
+ input.number = 1
+ :<compiled>
+ :(test.after)
+test.1.end
+test.2
+*#2. divide if even
+ description = 'divide if even'
+ expected = 4
+ property = 'steps'
+ input.number = 16
+ :<compiled>
+ :(test.after)
+test.2.end
+test.3
+*#3. even and odd steps
+ description = 'even and odd steps'
+ expected = 9
+ property = 'steps'
+ input.number = 12
+ :<compiled>
+ :(test.after)
+test.3.end
+test.4
+*#4. large number of even and odd steps
+ description = 'large number of even and odd steps'
+ expected = 152
+ property = 'steps'
+ input.number = 1000000
+ :<compiled>
+ :(test.after)
+test.4.end
+test.5
+*#5. zero is an error
+ description = 'zero is an error'
+ expected = 'Only positive integers are allowed'
+ property = 'steps'
+ input.number = 0
+ :<compiled>
+ :(test.after)
+test.5.end
+test.6
+*#6. zero is an error
+ description = 'zero is an error'
+ expected = 'Only positive integers are allowed'
+ property = 'steps'
+ input.number = 0
+ :<compiled>
+ :(test.after)
+test.6.end
+test.7
+*#7. negative value is an error
+ description = 'negative value is an error'
+ expected = 'Only positive integers are allowed'
+ property = 'steps'
+ input.number = -15
+ :<compiled>
+ :(test.after)
+test.7.end
+test.8
+*#8. negative value is an error
+ description = 'negative value is an error'
+ expected = 'Only positive integers are allowed'
+ property = 'steps'
+ input.number = -15
+ :<compiled>
+ :(test.after)
+test.8.end
+tests.done
+ output = test.count " tests. " pass.count " passes, " fail.count " failures."
+ &CODE = fail.count
+END
