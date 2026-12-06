@@ -36,6 +36,14 @@
   "exercises": {
     "practice": [
       {
+        "slug": "armstrong-numbers",
+        "name": "Armstrong Numbers",
+        "uuid": "75a43637-950f-4711-ad78-5238ce0857a4",
+        "practices": [],
+        "prerequisites": [],
+        "difficulty": 1
+      },
+      {
         "slug": "hello-world",
         "name": "Hello World",
         "uuid": "5c3e0d0e-8633-44e9-b0ea-c99f762beef7",
@@ -90,6 +98,13 @@
         "practices": [],
         "prerequisites": [],
         "difficulty": 2
+      },{
+        "slug": "bob",
+        "name": "Bob",
+        "uuid": "73aaf2aa-7984-48b2-9dd4-273d7519963b",
+        "practices": [],
+        "prerequisites": [],
+        "difficulty": 1
       }
     ]
   },
