@@ -92,6 +92,13 @@
         "difficulty": 1
       },
       {
+        "slug": "alphametics",
+        "name": "Alphametics",
+        "uuid": "0dd39e83-ed94-4253-8de0-51c82f03cfc5",
+        "practices": [],
+        "prerequisites": [],
+        "difficulty": 2
+      },{
         "slug": "bob",
         "name": "Bob",
         "uuid": "73aaf2aa-7984-48b2-9dd4-273d7519963b",
