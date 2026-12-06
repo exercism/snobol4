@@ -105,6 +105,14 @@
         "practices": [],
         "prerequisites": [],
         "difficulty": 1
+      },
+      {
+        "slug": "collatz-conjecture",
+        "name": "Collatz Conjecture",
+        "uuid": "863625cf-51aa-46e5-95d2-8b0c442bea56",
+        "practices": [],
+        "prerequisites": [],
+        "difficulty": 2
       }
     ]
   },
