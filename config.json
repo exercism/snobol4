@@ -108,6 +108,13 @@
         "difficulty": 2
       },
       {
+        "slug": "triangle",
+        "name": "Triangle",
+        "uuid": "5b4aa8b2-a9e7-4f3a-bf1e-97ecb2c14e42",
+        "practices": [],
+        "prerequisites": [],
+        "difficulty": 2
+      },{
         "slug": "circular-buffer",
         "name": "Circular Buffer",
         "uuid": "cb5447ae-3e4f-4302-9eb4-f0449efcebab",

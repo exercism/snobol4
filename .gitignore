@@ -3,3 +3,4 @@
 bin/configlet
 bin/configlet.exe
 *.lst
+docs/EXERCISE_DIFFICULTY.md
