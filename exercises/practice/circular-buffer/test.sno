@@ -1,0 +1,174 @@
+-include 'bq.sno'
+-include 'lib/inhale.sno'
+-include 'lib/whereami.sno'
+-include 'lib/cmprep.sno'
+-include 'lib/nextword.sno'
+-include 'lib/listtests.sno'
+ pass.count = 0
+ fail.count = 0
+ test.count = 0
+ corecode = inhale('./circular-buffer.sno') :s(file.exists)
+ output = 'file ./circular-buffer.sno not found' :(end)
+file.exists
+ codeblock = corecode '; :(test.after)'
+ compiled = code(codeblock)
+ testlist = host(0)
+ testlist pos(0) "-list" rpos(0) :f(test.numbers)
+ listtests()
+ :(end)
+test.numbers
+ ident(testlist) :f(test.loop)
+ testlist = '1 2 3 4 5 6 7 8 9 10 11 12 13 14'
+test.loop
+ testitem = nextword(testlist)
+ testno = testitem<1>
+ :($('test.' testno))
+test.after
+ output = cmprep(description, result, expected)
+ ident(testitem<2>) :s(tests.done)
+ testlist = testitem<2>
+ :(test.loop)
+test.1
+*#1. reading empty buffer should fail
+ description = 'reading empty buffer should fail'
+ expected = 'R-'
+ property = 'run'
+ input.capacity = 1
+ input.operations = 'R'
+ :<compiled>
+ :(test.after)
+test.1.end
+test.2
+*#2. can read an item just written
+ description = 'can read an item just written'
+ expected = 'W+R1'
+ property = 'run'
+ input.capacity = 1
+ input.operations = 'W1 R'
+ :<compiled>
+ :(test.after)
+test.2.end
+test.3
+*#3. each item may only be read once
+ description = 'each item may only be read once'
+ expected = 'W+R1R-'
+ property = 'run'
+ input.capacity = 1
+ input.operations = 'W1 R R'
+ :<compiled>
+ :(test.after)
+test.3.end
+test.4
+*#4. items are read in the order they are written
+ description = 'items are read in the order they are written'
+ expected = 'W+W+R1R2'
+ property = 'run'
+ input.capacity = 2
+ input.operations = 'W1 W2 R R'
+ :<compiled>
+ :(test.after)
+test.4.end
+test.5
+*#5. full buffer can't be written to
+ description = "full buffer can't be written to"
+ expected = 'W+W-'
+ property = 'run'
+ input.capacity = 1
+ input.operations = 'W1 W2'
+ :<compiled>
+ :(test.after)
+test.5.end
+test.6
+*#6. a read frees up capacity for another write
+ description = 'a read frees up capacity for another write'
+ expected = 'W+R1W+R2'
+ property = 'run'
+ input.capacity = 1
+ input.operations = 'W1 R W2 R'
+ :<compiled>
+ :(test.after)
+test.6.end
+test.7
+*#7. read position is maintained even across multiple writes
+ description = 'read position is maintained even across multiple writes'
+ expected = 'W+W+R1W+R2R3'
+ property = 'run'
+ input.capacity = 3
+ input.operations = 'W1 W2 R W3 R R'
+ :<compiled>
+ :(test.after)
+test.7.end
+test.8
+*#8. items cleared out of buffer can't be read
+ description = "items cleared out of buffer can't be read"
+ expected = 'W+CR-'
+ property = 'run'
+ input.capacity = 1
+ input.operations = 'W1 C R'
+ :<compiled>
+ :(test.after)
+test.8.end
+test.9
+*#9. clear frees up capacity for another write
+ description = 'clear frees up capacity for another write'
+ expected = 'W+CW+R2'
+ property = 'run'
+ input.capacity = 1
+ input.operations = 'W1 C W2 R'
+ :<compiled>
+ :(test.after)
+test.9.end
+test.10
+*#10. clear does nothing on empty buffer
+ description = 'clear does nothing on empty buffer'
+ expected = 'CW+R1'
+ property = 'run'
+ input.capacity = 1
+ input.operations = 'C W1 R'
+ :<compiled>
+ :(test.after)
+test.10.end
+test.11
+*#11. overwrite acts like write on non-full buffer
+ description = 'overwrite acts like write on non-full buffer'
+ expected = 'W+OR1R2'
+ property = 'run'
+ input.capacity = 2
+ input.operations = 'W1 O2 R R'
+ :<compiled>
+ :(test.after)
+test.11.end
+test.12
+*#12. overwrite replaces the oldest item on full buffer
+ description = 'overwrite replaces the oldest item on full buffer'
+ expected = 'W+W+OR2R3'
+ property = 'run'
+ input.capacity = 2
+ input.operations = 'W1 W2 O3 R R'
+ :<compiled>
+ :(test.after)
+test.12.end
+test.13
+*#13. overwrite replaces the oldest item remaining in buffer following a read
+ description = 'overwrite replaces the oldest item remaining in buffer following a read'
+ expected = 'W+W+W+R1W+OR3R4R5'
+ property = 'run'
+ input.capacity = 3
+ input.operations = 'W1 W2 W3 R W4 O5 R R R'
+ :<compiled>
+ :(test.after)
+test.13.end
+test.14
+*#14. initial clear does not affect wrapping around
+ description = 'initial clear does not affect wrapping around'
+ expected = 'CW+W+OOR3R4R-'
+ property = 'run'
+ input.capacity = 2
+ input.operations = 'C W1 W2 O3 O4 R R R'
+ :<compiled>
+ :(test.after)
+test.14.end
+tests.done
+ output = test.count " tests. " pass.count " passes, " fail.count " failures."
+ &CODE = fail.count
+END

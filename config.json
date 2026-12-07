@@ -114,6 +114,13 @@
         "practices": [],
         "prerequisites": [],
         "difficulty": 2
+      },{
+        "slug": "circular-buffer",
+        "name": "Circular Buffer",
+        "uuid": "cb5447ae-3e4f-4302-9eb4-f0449efcebab",
+        "practices": [],
+        "prerequisites": [],
+        "difficulty": 3
       }
     ]
   },
