@@ -1,0 +1,223 @@
+-include 'bq.sno'
+-include 'lib/inhale.sno'
+-include 'lib/whereami.sno'
+-include 'lib/cmprep.sno'
+-include 'lib/nextword.sno'
+-include 'lib/listtests.sno'
+ pass.count = 0
+ fail.count = 0
+ test.count = 0
+ corecode = inhale('./triangle.sno') :s(file.exists)
+ output = 'file ./triangle.sno not found' :(end)
+file.exists
+ codeblock = corecode '; :(test.after)'
+ compiled = code(codeblock)
+ testlist = host(0)
+ testlist pos(0) "-list" rpos(0) :f(test.numbers)
+ listtests()
+ :(end)
+test.numbers
+ ident(testlist) :f(test.loop)
+ testlist = '1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21'
+test.loop
+ testitem = nextword(testlist)
+ testno = testitem<1>
+ :($('test.' testno))
+test.after
+ output = cmprep(description, result, expected)
+ ident(testitem<2>) :s(tests.done)
+ testlist = testitem<2>
+ :(test.loop)
+test.1
+*#1. all sides are equal
+ description = 'all sides are equal'
+ expected = 1
+ property = 'equilateral'
+ input.sides = '2;2;2'
+ :<compiled>
+ :(test.after)
+test.1.end
+test.2
+*#2. any side is unequal
+ description = 'any side is unequal'
+ expected = 0
+ property = 'equilateral'
+ input.sides = '2;3;2'
+ :<compiled>
+ :(test.after)
+test.2.end
+test.3
+*#3. no sides are equal
+ description = 'no sides are equal'
+ expected = 0
+ property = 'equilateral'
+ input.sides = '5;4;6'
+ :<compiled>
+ :(test.after)
+test.3.end
+test.4
+*#4. all zero sides is not a triangle
+ description = 'all zero sides is not a triangle'
+ expected = 0
+ property = 'equilateral'
+ input.sides = '0;0;0'
+ :<compiled>
+ :(test.after)
+test.4.end
+test.5
+*#5. sides may be floats
+ description = 'sides may be floats'
+ expected = 1
+ property = 'equilateral'
+ input.sides = '0.5;0.5;0.5'
+ :<compiled>
+ :(test.after)
+test.5.end
+test.6
+*#6. last two sides are equal
+ description = 'last two sides are equal'
+ expected = 1
+ property = 'isosceles'
+ input.sides = '3;4;4'
+ :<compiled>
+ :(test.after)
+test.6.end
+test.7
+*#7. first two sides are equal
+ description = 'first two sides are equal'
+ expected = 1
+ property = 'isosceles'
+ input.sides = '4;4;3'
+ :<compiled>
+ :(test.after)
+test.7.end
+test.8
+*#8. first and last sides are equal
+ description = 'first and last sides are equal'
+ expected = 1
+ property = 'isosceles'
+ input.sides = '4;3;4'
+ :<compiled>
+ :(test.after)
+test.8.end
+test.9
+*#9. equilateral triangles are also isosceles
+ description = 'equilateral triangles are also isosceles'
+ expected = 1
+ property = 'isosceles'
+ input.sides = '4;4;4'
+ :<compiled>
+ :(test.after)
+test.9.end
+test.10
+*#10. no sides are equal
+ description = 'no sides are equal'
+ expected = 0
+ property = 'isosceles'
+ input.sides = '2;3;4'
+ :<compiled>
+ :(test.after)
+test.10.end
+test.11
+*#11. first triangle inequality violation
+ description = 'first triangle inequality violation'
+ expected = 0
+ property = 'isosceles'
+ input.sides = '1;1;3'
+ :<compiled>
+ :(test.after)
+test.11.end
+test.12
+*#12. second triangle inequality violation
+ description = 'second triangle inequality violation'
+ expected = 0
+ property = 'isosceles'
+ input.sides = '1;3;1'
+ :<compiled>
+ :(test.after)
+test.12.end
+test.13
+*#13. third triangle inequality violation
+ description = 'third triangle inequality violation'
+ expected = 0
+ property = 'isosceles'
+ input.sides = '3;1;1'
+ :<compiled>
+ :(test.after)
+test.13.end
+test.14
+*#14. sides may be floats
+ description = 'sides may be floats'
+ expected = 1
+ property = 'isosceles'
+ input.sides = '0.5;0.4;0.5'
+ :<compiled>
+ :(test.after)
+test.14.end
+test.15
+*#15. no sides are equal
+ description = 'no sides are equal'
+ expected = 1
+ property = 'scalene'
+ input.sides = '5;4;6'
+ :<compiled>
+ :(test.after)
+test.15.end
+test.16
+*#16. all sides are equal
+ description = 'all sides are equal'
+ expected = 0
+ property = 'scalene'
+ input.sides = '4;4;4'
+ :<compiled>
+ :(test.after)
+test.16.end
+test.17
+*#17. first and second sides are equal
+ description = 'first and second sides are equal'
+ expected = 0
+ property = 'scalene'
+ input.sides = '4;4;3'
+ :<compiled>
+ :(test.after)
+test.17.end
+test.18
+*#18. first and third sides are equal
+ description = 'first and third sides are equal'
+ expected = 0
+ property = 'scalene'
+ input.sides = '3;4;3'
+ :<compiled>
+ :(test.after)
+test.18.end
+test.19
+*#19. second and third sides are equal
+ description = 'second and third sides are equal'
+ expected = 0
+ property = 'scalene'
+ input.sides = '4;3;3'
+ :<compiled>
+ :(test.after)
+test.19.end
+test.20
+*#20. may not violate triangle inequality
+ description = 'may not violate triangle inequality'
+ expected = 0
+ property = 'scalene'
+ input.sides = '7;3;2'
+ :<compiled>
+ :(test.after)
+test.20.end
+test.21
+*#21. sides may be floats
+ description = 'sides may be floats'
+ expected = 1
+ property = 'scalene'
+ input.sides = '0.5;0.4;0.6'
+ :<compiled>
+ :(test.after)
+test.21.end
+tests.done
+ output = test.count " tests. " pass.count " passes, " fail.count " failures."
+ &CODE = fail.count
+END

@@ -14,10 +14,7 @@ function mktest() {
     print(`Using canonical data: ${filename}`);
     const JObject = JSON.parse(slurp(filename));
     const exercise = JObject["exercise"];
-    const cases = JObject["cases"];
-    if (JObject.cases.cases) {
-        print("Embedded cases. Skipping...");
-    }
+    const cases = flattenCases(JObject["cases"]);
     const snofile = [];
     snofile.push('-include \'bq.sno\'');
     snofile.push('-include \'lib/inhale.sno\'');
@@ -72,6 +69,11 @@ function mktest() {
     snofile.push(' &CODE = fail.count');
     snofile.push('END');
     spit(output, snofile.join("\n"));
+    function flattenCases(groups) {
+        return groups.flatMap(group =>
+            group.cases ? flattenCases(group.cases) : [group]
+        );
+    }
     function render(o) {
         if ("boolean" === typeof o)
             return o ? 1 : 0;
