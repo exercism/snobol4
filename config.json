@@ -114,6 +114,14 @@
         "practices": [],
         "prerequisites": [],
         "difficulty": 2
+      },
+      {
+        "slug": "matching-brackets",
+        "name": "Matching Brackets",
+        "uuid": "f3c66d57-acc4-4933-a2d6-03033ce1c2c9",
+        "practices": [],
+        "prerequisites": [],
+        "difficulty": 2
       },{
         "slug": "circular-buffer",
         "name": "Circular Buffer",
