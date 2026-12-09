@@ -1,7 +1,7 @@
   DEFINE('clr()')
   DEFINE('cat(s)')  :(start)
-clr tree_text =             ; clr = .dummy  :(NRETURN)
-cat tree_text = tree_text s ; cat = .dummy  :(NRETURN)
+clr translation =               ; clr = .dummy  :(NRETURN)
+cat translation = translation s ; cat = .dummy  :(NRETURN)
 start
 *-------------------------------------------------------------------------------
   vowel_sound_word      =   ( (ANY('aeiou') | 'xr' | 'yt')
