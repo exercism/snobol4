@@ -1,0 +1,17 @@
+  DEFINE('greet(suffix)')  :(greet_end)
+greet
+  RESULT = INPUT.NAME ', you are the '
++          INPUT.NUMBER suffix
++          ' customer we serve today. Thank you!'
+  greet = .dummy  :(NRETURN)
+greet_end
+*-------------------------------------------------------------------------------
+  INPUT.NUMBER  ? POS(0) ARB
++                 ( ('1' LEN(1))  . *greet('th')
++                 | '1'           . *greet('st')
++                 | '2'           . *greet('nd')
++                 | '3'           . *greet('rd')
++                 | LEN(1)        . *greet('th')
++                 )
++                 RPOS(0)
+END

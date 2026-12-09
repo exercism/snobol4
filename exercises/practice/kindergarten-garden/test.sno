@@ -1,0 +1,204 @@
+-include 'bq.sno'
+-include 'lib/inhale.sno'
+-include 'lib/whereami.sno'
+-include 'lib/cmprep.sno'
+-include 'lib/nextword.sno'
+-include 'lib/listtests.sno'
+ pass.count = 0
+ fail.count = 0
+ test.count = 0
+ corecode = inhale('./kindergarten-garden.sno') :s(file.exists)
+ output = 'file ./kindergarten-garden.sno not found' :(end)
+file.exists
+ codeblock = corecode '; :(test.after)'
+ compiled = code(codeblock)
+ testlist = host(0)
+ testlist pos(0) "-list" rpos(0) :f(test.numbers)
+ listtests()
+ :(end)
+test.numbers
+ ident(testlist) :f(test.loop)
+ testlist = '1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17'
+test.loop
+ testitem = nextword(testlist)
+ testno = testitem<1>
+ :($('test.' testno))
+test.after
+ output = cmprep(description, result, expected)
+ ident(testitem<2>) :s(tests.done)
+ testlist = testitem<2>
+ :(test.loop)
+test.1
+*#1. garden with single student
+ description = 'garden with single student'
+ expected = 'radishes;clover;grass;grass'
+ property = 'plants'
+ input.diagram = 'RC' char(10) 'GG'
+ input.student = 'Alice'
+ :<compiled>
+ :(test.after)
+test.1.end
+test.2
+*#2. different garden with single student
+ description = 'different garden with single student'
+ expected = 'violets;clover;radishes;clover'
+ property = 'plants'
+ input.diagram = 'VC' char(10) 'RC'
+ input.student = 'Alice'
+ :<compiled>
+ :(test.after)
+test.2.end
+test.3
+*#3. garden with two students
+ description = 'garden with two students'
+ expected = 'clover;grass;radishes;clover'
+ property = 'plants'
+ input.diagram = 'VVCG' char(10) 'VVRC'
+ input.student = 'Bob'
+ :<compiled>
+ :(test.after)
+test.3.end
+test.4
+*#4. second student's garden
+ description = "second student's garden"
+ expected = 'clover;clover;clover;clover'
+ property = 'plants'
+ input.diagram = 'VVCCGG' char(10) 'VVCCGG'
+ input.student = 'Bob'
+ :<compiled>
+ :(test.after)
+test.4.end
+test.5
+*#5. third student's garden
+ description = "third student's garden"
+ expected = 'grass;grass;grass;grass'
+ property = 'plants'
+ input.diagram = 'VVCCGG' char(10) 'VVCCGG'
+ input.student = 'Charlie'
+ :<compiled>
+ :(test.after)
+test.5.end
+test.6
+*#6. for Alice, first student's garden
+ description = "for Alice, first student's garden"
+ expected = 'violets;radishes;violets;radishes'
+ property = 'plants'
+ input.diagram = 'VRCGVVRVCGGCCGVRGCVCGCGV' char(10) 'VRCCCGCRRGVCGCRVVCVGCGCV'
+ input.student = 'Alice'
+ :<compiled>
+ :(test.after)
+test.6.end
+test.7
+*#7. for Bob, second student's garden
+ description = "for Bob, second student's garden"
+ expected = 'clover;grass;clover;clover'
+ property = 'plants'
+ input.diagram = 'VRCGVVRVCGGCCGVRGCVCGCGV' char(10) 'VRCCCGCRRGVCGCRVVCVGCGCV'
+ input.student = 'Bob'
+ :<compiled>
+ :(test.after)
+test.7.end
+test.8
+*#8. for Charlie
+ description = 'for Charlie'
+ expected = 'violets;violets;clover;grass'
+ property = 'plants'
+ input.diagram = 'VRCGVVRVCGGCCGVRGCVCGCGV' char(10) 'VRCCCGCRRGVCGCRVVCVGCGCV'
+ input.student = 'Charlie'
+ :<compiled>
+ :(test.after)
+test.8.end
+test.9
+*#9. for David
+ description = 'for David'
+ expected = 'radishes;violets;clover;radishes'
+ property = 'plants'
+ input.diagram = 'VRCGVVRVCGGCCGVRGCVCGCGV' char(10) 'VRCCCGCRRGVCGCRVVCVGCGCV'
+ input.student = 'David'
+ :<compiled>
+ :(test.after)
+test.9.end
+test.10
+*#10. for Eve
+ description = 'for Eve'
+ expected = 'clover;grass;radishes;grass'
+ property = 'plants'
+ input.diagram = 'VRCGVVRVCGGCCGVRGCVCGCGV' char(10) 'VRCCCGCRRGVCGCRVVCVGCGCV'
+ input.student = 'Eve'
+ :<compiled>
+ :(test.after)
+test.10.end
+test.11
+*#11. for Fred
+ description = 'for Fred'
+ expected = 'grass;clover;violets;clover'
+ property = 'plants'
+ input.diagram = 'VRCGVVRVCGGCCGVRGCVCGCGV' char(10) 'VRCCCGCRRGVCGCRVVCVGCGCV'
+ input.student = 'Fred'
+ :<compiled>
+ :(test.after)
+test.11.end
+test.12
+*#12. for Ginny
+ description = 'for Ginny'
+ expected = 'clover;grass;grass;clover'
+ property = 'plants'
+ input.diagram = 'VRCGVVRVCGGCCGVRGCVCGCGV' char(10) 'VRCCCGCRRGVCGCRVVCVGCGCV'
+ input.student = 'Ginny'
+ :<compiled>
+ :(test.after)
+test.12.end
+test.13
+*#13. for Harriet
+ description = 'for Harriet'
+ expected = 'violets;radishes;radishes;violets'
+ property = 'plants'
+ input.diagram = 'VRCGVVRVCGGCCGVRGCVCGCGV' char(10) 'VRCCCGCRRGVCGCRVVCVGCGCV'
+ input.student = 'Harriet'
+ :<compiled>
+ :(test.after)
+test.13.end
+test.14
+*#14. for Ileana
+ description = 'for Ileana'
+ expected = 'grass;clover;violets;clover'
+ property = 'plants'
+ input.diagram = 'VRCGVVRVCGGCCGVRGCVCGCGV' char(10) 'VRCCCGCRRGVCGCRVVCVGCGCV'
+ input.student = 'Ileana'
+ :<compiled>
+ :(test.after)
+test.14.end
+test.15
+*#15. for Joseph
+ description = 'for Joseph'
+ expected = 'violets;clover;violets;grass'
+ property = 'plants'
+ input.diagram = 'VRCGVVRVCGGCCGVRGCVCGCGV' char(10) 'VRCCCGCRRGVCGCRVVCVGCGCV'
+ input.student = 'Joseph'
+ :<compiled>
+ :(test.after)
+test.15.end
+test.16
+*#16. for Kincaid, second to last student's garden
+ description = "for Kincaid, second to last student's garden"
+ expected = 'grass;clover;clover;grass'
+ property = 'plants'
+ input.diagram = 'VRCGVVRVCGGCCGVRGCVCGCGV' char(10) 'VRCCCGCRRGVCGCRVVCVGCGCV'
+ input.student = 'Kincaid'
+ :<compiled>
+ :(test.after)
+test.16.end
+test.17
+*#17. for Larry, last student's garden
+ description = "for Larry, last student's garden"
+ expected = 'grass;violets;clover;violets'
+ property = 'plants'
+ input.diagram = 'VRCGVVRVCGGCCGVRGCVCGCGV' char(10) 'VRCCCGCRRGVCGCRVVCVGCGCV'
+ input.student = 'Larry'
+ :<compiled>
+ :(test.after)
+test.17.end
+tests.done
+ output = test.count " tests. " pass.count " passes, " fail.count " failures."
+ &CODE = fail.count
+END

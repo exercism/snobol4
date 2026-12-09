@@ -1,0 +1,12 @@
+  &ALPHABET       ? POS(0) LEN(128) LEN(64) . continuation
+  character       = NOTANY(continuation) (SPAN(continuation) | epsilon)
+  next_character  = character | epsilon
+  INPUT.PHRASE    ? POS(0)
++                   ( next_character
++                     next_character
++                     next_character
++                     next_character
++                     next_character
++                   ) . RESULT
++                   REM
+END

@@ -1,0 +1,61 @@
+-include 'bq.sno'
+-include 'lib/inhale.sno'
+-include 'lib/whereami.sno'
+-include 'lib/cmprep.sno'
+-include 'lib/nextword.sno'
+-include 'lib/listtests.sno'
+ pass.count = 0
+ fail.count = 0
+ test.count = 0
+ corecode = inhale('./two-fer.sno') :s(file.exists)
+ output = 'file ./two-fer.sno not found' :(end)
+file.exists
+ codeblock = corecode '; :(test.after)'
+ compiled = code(codeblock)
+ testlist = host(0)
+ testlist pos(0) "-list" rpos(0) :f(test.numbers)
+ listtests()
+ :(end)
+test.numbers
+ ident(testlist) :f(test.loop)
+ testlist = '1 2 3'
+test.loop
+ testitem = nextword(testlist)
+ testno = testitem<1>
+ :($('test.' testno))
+test.after
+ output = cmprep(description, result, expected)
+ ident(testitem<2>) :s(tests.done)
+ testlist = testitem<2>
+ :(test.loop)
+test.1
+*#1. no name given
+ description = 'no name given'
+ expected = 'One for you, one for me.'
+ property = 'twoFer'
+ input.name = ''
+ :<compiled>
+ :(test.after)
+test.1.end
+test.2
+*#2. a name given
+ description = 'a name given'
+ expected = 'One for Alice, one for me.'
+ property = 'twoFer'
+ input.name = 'Alice'
+ :<compiled>
+ :(test.after)
+test.2.end
+test.3
+*#3. another name given
+ description = 'another name given'
+ expected = 'One for Bob, one for me.'
+ property = 'twoFer'
+ input.name = 'Bob'
+ :<compiled>
+ :(test.after)
+test.3.end
+tests.done
+ output = test.count " tests. " pass.count " passes, " fail.count " failures."
+ &CODE = fail.count
+END
