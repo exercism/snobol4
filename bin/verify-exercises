@@ -16,7 +16,7 @@
 # .meta/config.json file, or possibly inferred from the exercise's directory name.
 
 # Example:
-# ./bin/test
+# ./bin/verify-exercises
 
 # Verify the Concept Exercises
 # for concept_exercise_dir in ./exercises/concept/*/; do
@@ -42,7 +42,9 @@ for dir in ./exercises/practice/*/; do
         mv "${slug}.sno" "${tmpdir}"
         trap "mv ${tmpdir}/${slug}.sno ${slug}.sno" EXIT
         cp ".meta/example.sno" "${slug}.sno" 
-        snobol4 test.sno
+        out=$(snobol4 test.sno < /dev/null) || { printf '%s\n' "${out}"; exit 1; }
+        printf '%s\n' "${out}"
+        [[ $(tail -n 1 <<< "${out}") =~ ^[1-9][0-9]*\ tests\.\ [0-9]+\ passes,\ 0\ failures\.$ ]]
     ) || failed+=("${slug}")
 done
 
