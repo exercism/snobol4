@@ -1,0 +1,26 @@
+{
+  "authors": [
+    "LCherryholmes"
+  ],
+  "files": {
+    "solution": [
+      "largest-series-product.sno"
+    ],
+    "test": [
+      "test.sno"
+    ],
+    "example": [
+      ".meta/example.sno"
+    ],
+    "invalidator": [
+      "lib/cmprep.sno",
+      "lib/inhale.sno",
+      "lib/listtests.sno",
+      "lib/nextword.sno",
+      "lib/whereami.sno"
+    ]
+  },
+  "blurb": "Given a string of digits, calculate the largest product for a contiguous substring of digits of length n.",
+  "source": "A variation on Problem 8 at Project Euler",
+  "source_url": "https://projecteuler.net/problem=8"
+}

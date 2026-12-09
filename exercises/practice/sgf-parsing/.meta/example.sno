@@ -1,0 +1,46 @@
+  DEFINE('clr()')
+  DEFINE('cat(s)')  :(start)
+clr tree_text =             ; clr = .dummy  :(NRETURN)
+cat tree_text = tree_text s ; cat = .dummy  :(NRETURN)
+start
+*-------------------------------------------------------------------------------
+  tab = CHAR(9)
+  newline = CHAR(10)
+*-------------------------------------------------------------------------------
+  value_character   =   '\' newline
++                   |   ( '\' LEN(1) . character
++                       | NOTANY('\]') . character
++                       ) . *cat(REPLACE(character, tab, ' '))
+*-------------------------------------------------------------------------------
+  property_value    =   '[' . *cat('[')
++                       ARBNO(value_character)
++                       ']' . *cat(']')
+*-------------------------------------------------------------------------------
+  properties        =   ARBNO(
++                         SPAN(&UCASE) . property_name . *cat(property_name)
++                         property_value
++                         ARBNO(property_value)
++                       )
+*-------------------------------------------------------------------------------
+  node_sequence     =   ';' . *cat('(')
++                       properties
++                       (*node_sequence | ARBNO(*game_tree))
++                       epsilon . *cat(')')
+*-------------------------------------------------------------------------------
+  game_tree         =   '(' node_sequence ')'
+*-------------------------------------------------------------------------------
+  RESULT = 'tree missing'
+  INPUT.ENCODED     POS(0) '('  :F(done)
+  RESULT = 'tree with no nodes'
+  INPUT.ENCODED     POS(0) '()'  :S(done)
+  INPUT.ENCODED     POS(0) . *clr()
++                   game_tree
++                   RPOS(0)  :F(not_a_tree)
+  RESULT = tree_text  :(done)
+*-------------------------------------------------------------------------------
+not_a_tree
+  RESULT = 'property must be in uppercase'
+  INPUT.ENCODED     (';' | ']') (SPAN(&UCASE) | '') ANY(&LCASE)  :S(done)
+  RESULT = 'properties without delimiter'
+done
+END

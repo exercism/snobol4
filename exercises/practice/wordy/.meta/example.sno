@@ -1,0 +1,27 @@
+  DEFINE('start_with(operand)')
+  DEFINE('add_operand(operand)')
+  DEFINE('subtract_operand(operand)')
+  DEFINE('multiply_operand(operand)')
+  DEFINE('divide_operand(operand)')  :(around)
+start_with       RESULT = +operand          ; start_with       = .dummy  :(NRETURN)
+add_operand      RESULT = RESULT + operand  ; add_operand      = .dummy  :(NRETURN)
+subtract_operand RESULT = RESULT - operand  ; subtract_operand = .dummy  :(NRETURN)
+multiply_operand RESULT = RESULT * operand  ; multiply_operand = .dummy  :(NRETURN)
+divide_operand   RESULT = RESULT / operand  ; divide_operand   = .dummy  :(NRETURN)
+around
+*-------------------------------------------------------------------------------
+  number            =   ('-' | '') SPAN('0123456789')
+  op_and_number     =   ' plus '          number . operand . *add_operand(operand)
++                   |   ' minus '         number . operand . *subtract_operand(operand)
++                   |   ' multiplied by ' number . operand . *multiply_operand(operand)
++                   |   ' divided by '    number . operand . *divide_operand(operand)
+  INPUT.QUESTION    POS(0) 'What is ' number . operand . *start_with(operand)
++                   ARBNO(op_and_number)
++                   '?'
++                   RPOS(0)  :S(done)
+  known_word        = 'plus' | 'minus' | 'multiplied by' | 'divided by' | number
+  RESULT            = 'syntax error'
+  INPUT.QUESTION    POS(0) 'What is' ARBNO(' ' known_word) '?' RPOS(0)  :S(done)
+  RESULT            = 'unknown operation'
+done
+END

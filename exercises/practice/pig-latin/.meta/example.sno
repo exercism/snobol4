@@ -1,0 +1,25 @@
+  DEFINE('clr()')
+  DEFINE('cat(s)')  :(start)
+clr tree_text =             ; clr = .dummy  :(NRETURN)
+cat tree_text = tree_text s ; cat = .dummy  :(NRETURN)
+start
+*-------------------------------------------------------------------------------
+  vowel_sound_word      =   ( (ANY('aeiou') | 'xr' | 'yt')
++                             BREAK(' ')
++                           ) . whole_word
++                             . *cat(whole_word 'ay ')
+
+  consonant_sound_word  =   ( ARBNO(NOTANY('aeiou ')) 'qu'
++                           | LEN(1) BREAK('aeiouy ')
++                           )          . consonant_head
++                           BREAK(' ') . rest_of_word
++                                      . *cat(rest_of_word consonant_head 'ay ')
+
+  (INPUT.PHRASE ' ')        POS(0) . *clr()
++                           ARBNO((vowel_sound_word | consonant_sound_word) ' ')
++                           RPOS(0)  :F(error)
+
+  RESULT = TRIM(translation)  :(done)
+error RESULT = 'Error'
+done
+END

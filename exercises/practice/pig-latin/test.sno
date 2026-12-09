@@ -1,0 +1,241 @@
+-include 'bq.sno'
+-include 'lib/inhale.sno'
+-include 'lib/whereami.sno'
+-include 'lib/cmprep.sno'
+-include 'lib/nextword.sno'
+-include 'lib/listtests.sno'
+ pass.count = 0
+ fail.count = 0
+ test.count = 0
+ corecode = inhale('./pig-latin.sno') :s(file.exists)
+ output = 'file ./pig-latin.sno not found' :(end)
+file.exists
+ codeblock = corecode '; :(test.after)'
+ compiled = code(codeblock)
+ testlist = host(0)
+ testlist pos(0) "-list" rpos(0) :f(test.numbers)
+ listtests()
+ :(end)
+test.numbers
+ ident(testlist) :f(test.loop)
+ testlist = '1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23'
+test.loop
+ testitem = nextword(testlist)
+ testno = testitem<1>
+ :($('test.' testno))
+test.after
+ output = cmprep(description, result, expected)
+ ident(testitem<2>) :s(tests.done)
+ testlist = testitem<2>
+ :(test.loop)
+test.1
+*#1. word beginning with a
+ description = 'word beginning with a'
+ expected = 'appleay'
+ property = 'translate'
+ input.phrase = 'apple'
+ :<compiled>
+ :(test.after)
+test.1.end
+test.2
+*#2. word beginning with e
+ description = 'word beginning with e'
+ expected = 'earay'
+ property = 'translate'
+ input.phrase = 'ear'
+ :<compiled>
+ :(test.after)
+test.2.end
+test.3
+*#3. word beginning with i
+ description = 'word beginning with i'
+ expected = 'iglooay'
+ property = 'translate'
+ input.phrase = 'igloo'
+ :<compiled>
+ :(test.after)
+test.3.end
+test.4
+*#4. word beginning with o
+ description = 'word beginning with o'
+ expected = 'objectay'
+ property = 'translate'
+ input.phrase = 'object'
+ :<compiled>
+ :(test.after)
+test.4.end
+test.5
+*#5. word beginning with u
+ description = 'word beginning with u'
+ expected = 'underay'
+ property = 'translate'
+ input.phrase = 'under'
+ :<compiled>
+ :(test.after)
+test.5.end
+test.6
+*#6. word beginning with a vowel and followed by a qu
+ description = 'word beginning with a vowel and followed by a qu'
+ expected = 'equalay'
+ property = 'translate'
+ input.phrase = 'equal'
+ :<compiled>
+ :(test.after)
+test.6.end
+test.7
+*#7. word beginning with p
+ description = 'word beginning with p'
+ expected = 'igpay'
+ property = 'translate'
+ input.phrase = 'pig'
+ :<compiled>
+ :(test.after)
+test.7.end
+test.8
+*#8. word beginning with k
+ description = 'word beginning with k'
+ expected = 'oalakay'
+ property = 'translate'
+ input.phrase = 'koala'
+ :<compiled>
+ :(test.after)
+test.8.end
+test.9
+*#9. word beginning with x
+ description = 'word beginning with x'
+ expected = 'enonxay'
+ property = 'translate'
+ input.phrase = 'xenon'
+ :<compiled>
+ :(test.after)
+test.9.end
+test.10
+*#10. word beginning with q without a following u
+ description = 'word beginning with q without a following u'
+ expected = 'atqay'
+ property = 'translate'
+ input.phrase = 'qat'
+ :<compiled>
+ :(test.after)
+test.10.end
+test.11
+*#11. word beginning with consonant and vowel containing qu
+ description = 'word beginning with consonant and vowel containing qu'
+ expected = 'iquidlay'
+ property = 'translate'
+ input.phrase = 'liquid'
+ :<compiled>
+ :(test.after)
+test.11.end
+test.12
+*#12. word beginning with ch
+ description = 'word beginning with ch'
+ expected = 'airchay'
+ property = 'translate'
+ input.phrase = 'chair'
+ :<compiled>
+ :(test.after)
+test.12.end
+test.13
+*#13. word beginning with qu
+ description = 'word beginning with qu'
+ expected = 'eenquay'
+ property = 'translate'
+ input.phrase = 'queen'
+ :<compiled>
+ :(test.after)
+test.13.end
+test.14
+*#14. word beginning with qu and a preceding consonant
+ description = 'word beginning with qu and a preceding consonant'
+ expected = 'aresquay'
+ property = 'translate'
+ input.phrase = 'square'
+ :<compiled>
+ :(test.after)
+test.14.end
+test.15
+*#15. word beginning with th
+ description = 'word beginning with th'
+ expected = 'erapythay'
+ property = 'translate'
+ input.phrase = 'therapy'
+ :<compiled>
+ :(test.after)
+test.15.end
+test.16
+*#16. word beginning with thr
+ description = 'word beginning with thr'
+ expected = 'ushthray'
+ property = 'translate'
+ input.phrase = 'thrush'
+ :<compiled>
+ :(test.after)
+test.16.end
+test.17
+*#17. word beginning with sch
+ description = 'word beginning with sch'
+ expected = 'oolschay'
+ property = 'translate'
+ input.phrase = 'school'
+ :<compiled>
+ :(test.after)
+test.17.end
+test.18
+*#18. word beginning with yt
+ description = 'word beginning with yt'
+ expected = 'yttriaay'
+ property = 'translate'
+ input.phrase = 'yttria'
+ :<compiled>
+ :(test.after)
+test.18.end
+test.19
+*#19. word beginning with xr
+ description = 'word beginning with xr'
+ expected = 'xrayay'
+ property = 'translate'
+ input.phrase = 'xray'
+ :<compiled>
+ :(test.after)
+test.19.end
+test.20
+*#20. y is treated like a consonant at the beginning of a word
+ description = 'y is treated like a consonant at the beginning of a word'
+ expected = 'ellowyay'
+ property = 'translate'
+ input.phrase = 'yellow'
+ :<compiled>
+ :(test.after)
+test.20.end
+test.21
+*#21. y is treated like a vowel at the end of a consonant cluster
+ description = 'y is treated like a vowel at the end of a consonant cluster'
+ expected = 'ythmrhay'
+ property = 'translate'
+ input.phrase = 'rhythm'
+ :<compiled>
+ :(test.after)
+test.21.end
+test.22
+*#22. y as second letter in two letter word
+ description = 'y as second letter in two letter word'
+ expected = 'ymay'
+ property = 'translate'
+ input.phrase = 'my'
+ :<compiled>
+ :(test.after)
+test.22.end
+test.23
+*#23. a whole phrase
+ description = 'a whole phrase'
+ expected = 'ywhay oday idssquay enjoyay xraysay'
+ property = 'translate'
+ input.phrase = 'why do squids enjoy xrays'
+ :<compiled>
+ :(test.after)
+test.23.end
+tests.done
+ output = test.count " tests. " pass.count " passes, " fail.count " failures."
+ &CODE = fail.count
+END

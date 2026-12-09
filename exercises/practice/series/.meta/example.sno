@@ -1,0 +1,19 @@
+  DEFINE('append_slice(slice)')  :(append_slice_end)
+append_slice slices = slices ';' slice
+  append_slice = .dummy  :(NRETURN)
+append_slice_end
+*-------------------------------------------------------------------------------
+  slice_length = INPUT.SLICELENGTH
+  RESULT = 'series cannot be empty'
+  IDENT(INPUT.SERIES)  :S(done)
+  RESULT = 'slice length cannot be negative'
+  LT(slice_length, 0)  :S(done)
+  RESULT = 'slice length cannot be zero'
+  EQ(slice_length, 0)  :S(done)
+  RESULT = 'slice length cannot be greater than series length'
+  GT(slice_length, SIZE(INPUT.SERIES))  :S(done)
+  slices = ''
+  INPUT.SERIES   LEN(slice_length) $ slice $ *append_slice(slice) FAIL
+  slices         POS(0) ';' REM . RESULT
+done
+END

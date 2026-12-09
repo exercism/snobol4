@@ -1,0 +1,151 @@
+-include 'bq.sno'
+-include 'lib/inhale.sno'
+-include 'lib/whereami.sno'
+-include 'lib/cmprep.sno'
+-include 'lib/nextword.sno'
+-include 'lib/listtests.sno'
+ pass.count = 0
+ fail.count = 0
+ test.count = 0
+ corecode = inhale('./run-length-encoding.sno') :s(file.exists)
+ output = 'file ./run-length-encoding.sno not found' :(end)
+file.exists
+ codeblock = corecode '; :(test.after)'
+ compiled = code(codeblock)
+ testlist = host(0)
+ testlist pos(0) "-list" rpos(0) :f(test.numbers)
+ listtests()
+ :(end)
+test.numbers
+ ident(testlist) :f(test.loop)
+ testlist = '1 2 3 4 5 6 7 8 9 10 11 12 13'
+test.loop
+ testitem = nextword(testlist)
+ testno = testitem<1>
+ :($('test.' testno))
+test.after
+ output = cmprep(description, result, expected)
+ ident(testitem<2>) :s(tests.done)
+ testlist = testitem<2>
+ :(test.loop)
+test.1
+*#1. empty string
+ description = 'empty string'
+ expected = ''
+ property = 'encode'
+ input.string = ''
+ :<compiled>
+ :(test.after)
+test.1.end
+test.2
+*#2. single characters only are encoded without count
+ description = 'single characters only are encoded without count'
+ expected = 'XYZ'
+ property = 'encode'
+ input.string = 'XYZ'
+ :<compiled>
+ :(test.after)
+test.2.end
+test.3
+*#3. string with no single characters
+ description = 'string with no single characters'
+ expected = '2A3B4C'
+ property = 'encode'
+ input.string = 'AABBBCCCC'
+ :<compiled>
+ :(test.after)
+test.3.end
+test.4
+*#4. single characters mixed with repeated characters
+ description = 'single characters mixed with repeated characters'
+ expected = '12WB12W3B24WB'
+ property = 'encode'
+ input.string = 'WWWWWWWWWWWWBWWWWWWWWWWWWBBBWWWWWWWWWWWWWWWWWWWWWWWWB'
+ :<compiled>
+ :(test.after)
+test.4.end
+test.5
+*#5. multiple whitespace mixed in string
+ description = 'multiple whitespace mixed in string'
+ expected = '2 hs2q q2w2 '
+ property = 'encode'
+ input.string = '  hsqq qww  '
+ :<compiled>
+ :(test.after)
+test.5.end
+test.6
+*#6. lowercase characters
+ description = 'lowercase characters'
+ expected = '2a3b4c'
+ property = 'encode'
+ input.string = 'aabbbcccc'
+ :<compiled>
+ :(test.after)
+test.6.end
+test.7
+*#7. empty string
+ description = 'empty string'
+ expected = ''
+ property = 'decode'
+ input.string = ''
+ :<compiled>
+ :(test.after)
+test.7.end
+test.8
+*#8. single characters only
+ description = 'single characters only'
+ expected = 'XYZ'
+ property = 'decode'
+ input.string = 'XYZ'
+ :<compiled>
+ :(test.after)
+test.8.end
+test.9
+*#9. string with no single characters
+ description = 'string with no single characters'
+ expected = 'AABBBCCCC'
+ property = 'decode'
+ input.string = '2A3B4C'
+ :<compiled>
+ :(test.after)
+test.9.end
+test.10
+*#10. single characters with repeated characters
+ description = 'single characters with repeated characters'
+ expected = 'WWWWWWWWWWWWBWWWWWWWWWWWWBBBWWWWWWWWWWWWWWWWWWWWWWWWB'
+ property = 'decode'
+ input.string = '12WB12W3B24WB'
+ :<compiled>
+ :(test.after)
+test.10.end
+test.11
+*#11. multiple whitespace mixed in string
+ description = 'multiple whitespace mixed in string'
+ expected = '  hsqq qww  '
+ property = 'decode'
+ input.string = '2 hs2q q2w2 '
+ :<compiled>
+ :(test.after)
+test.11.end
+test.12
+*#12. lowercase string
+ description = 'lowercase string'
+ expected = 'aabbbcccc'
+ property = 'decode'
+ input.string = '2a3b4c'
+ :<compiled>
+ :(test.after)
+test.12.end
+test.13
+*#13. encode followed by decode gives original string
+ description = 'encode followed by decode gives original string'
+ expected = 'zzz ZZ  zZ'
+ property = 'consistency'
+ input.string = 'zzz ZZ  zZ'
+ :<compiled>
+ :(test.after)
+test.13.end
+tests.done
+ output = test.count " tests. " pass.count " passes, " fail.count " failures."
+ &CODE = fail.count
+END

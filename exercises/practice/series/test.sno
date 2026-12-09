@@ -1,0 +1,144 @@
+-include 'bq.sno'
+-include 'lib/inhale.sno'
+-include 'lib/whereami.sno'
+-include 'lib/cmprep.sno'
+-include 'lib/nextword.sno'
+-include 'lib/listtests.sno'
+ pass.count = 0
+ fail.count = 0
+ test.count = 0
+ corecode = inhale('./series.sno') :s(file.exists)
+ output = 'file ./series.sno not found' :(end)
+file.exists
+ codeblock = corecode '; :(test.after)'
+ compiled = code(codeblock)
+ testlist = host(0)
+ testlist pos(0) "-list" rpos(0) :f(test.numbers)
+ listtests()
+ :(end)
+test.numbers
+ ident(testlist) :f(test.loop)
+ testlist = '1 2 3 4 5 6 7 8 9 10 11'
+test.loop
+ testitem = nextword(testlist)
+ testno = testitem<1>
+ :($('test.' testno))
+test.after
+ output = cmprep(description, result, expected)
+ ident(testitem<2>) :s(tests.done)
+ testlist = testitem<2>
+ :(test.loop)
+test.1
+*#1. slices of one from one
+ description = 'slices of one from one'
+ expected = '1'
+ property = 'slices'
+ input.series = '1'
+ input.sliceLength = 1
+ :<compiled>
+ :(test.after)
+test.1.end
+test.2
+*#2. slices of one from two
+ description = 'slices of one from two'
+ expected = '1;2'
+ property = 'slices'
+ input.series = '12'
+ input.sliceLength = 1
+ :<compiled>
+ :(test.after)
+test.2.end
+test.3
+*#3. slices of two
+ description = 'slices of two'
+ expected = '35'
+ property = 'slices'
+ input.series = '35'
+ input.sliceLength = 2
+ :<compiled>
+ :(test.after)
+test.3.end
+test.4
+*#4. slices of two overlap
+ description = 'slices of two overlap'
+ expected = '91;14;42'
+ property = 'slices'
+ input.series = '9142'
+ input.sliceLength = 2
+ :<compiled>
+ :(test.after)
+test.4.end
+test.5
+*#5. slices can include duplicates
+ description = 'slices can include duplicates'
+ expected = '777;777;777;777'
+ property = 'slices'
+ input.series = '777777'
+ input.sliceLength = 3
+ :<compiled>
+ :(test.after)
+test.5.end
+test.6
+*#6. slices of a long series
+ description = 'slices of a long series'
+ expected = '91849;18493;84939;49390;93904;39042;90424;04243'
+ property = 'slices'
+ input.series = '918493904243'
+ input.sliceLength = 5
+ :<compiled>
+ :(test.after)
+test.6.end
+test.7
+*#7. slice length is too large
+ description = 'slice length is too large'
+ expected = 'slice length cannot be greater than series length'
+ property = 'slices'
+ input.series = '12345'
+ input.sliceLength = 6
+ :<compiled>
+ :(test.after)
+test.7.end
+test.8
+*#8. slice length is way too large
+ description = 'slice length is way too large'
+ expected = 'slice length cannot be greater than series length'
+ property = 'slices'
+ input.series = '12345'
+ input.sliceLength = 42
+ :<compiled>
+ :(test.after)
+test.8.end
+test.9
+*#9. slice length cannot be zero
+ description = 'slice length cannot be zero'
+ expected = 'slice length cannot be zero'
+ property = 'slices'
+ input.series = '12345'
+ input.sliceLength = 0
+ :<compiled>
+ :(test.after)
+test.9.end
+test.10
+*#10. slice length cannot be negative
+ description = 'slice length cannot be negative'
+ expected = 'slice length cannot be negative'
+ property = 'slices'
+ input.series = '123'
+ input.sliceLength = -1
+ :<compiled>
+ :(test.after)
+test.10.end
+test.11
+*#11. empty series is invalid
+ description = 'empty series is invalid'
+ expected = 'series cannot be empty'
+ property = 'slices'
+ input.series = ''
+ input.sliceLength = 1
+ :<compiled>
+ :(test.after)
+test.11.end
+tests.done
+ output = test.count " tests. " pass.count " passes, " fail.count " failures."
+ &CODE = fail.count
+END
