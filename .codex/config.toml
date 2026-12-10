@@ -1,0 +1,7 @@
+default_permissions = "workspace"
+
+[permissions.workspace]
+extends = ":workspace"
+
+[permissions.vscode-workspace]
+extends = ":workspace"
