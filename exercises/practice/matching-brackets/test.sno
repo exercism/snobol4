@@ -1,0 +1,214 @@
+-include 'bq.sno'
+-include 'lib/inhale.sno'
+-include 'lib/whereami.sno'
+-include 'lib/cmprep.sno'
+-include 'lib/nextword.sno'
+-include 'lib/listtests.sno'
+ pass.count = 0
+ fail.count = 0
+ test.count = 0
+ corecode = inhale('./matching-brackets.sno') :s(file.exists)
+ output = 'file ./matching-brackets.sno not found' :(end)
+file.exists
+ codeblock = corecode '; :(test.after)'
+ compiled = code(codeblock)
+ testlist = host(0)
+ testlist pos(0) "-list" rpos(0) :f(test.numbers)
+ listtests()
+ :(end)
+test.numbers
+ ident(testlist) :f(test.loop)
+ testlist = '1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20'
+test.loop
+ testitem = nextword(testlist)
+ testno = testitem<1>
+ :($('test.' testno))
+test.after
+ output = cmprep(description, result, expected)
+ ident(testitem<2>) :s(tests.done)
+ testlist = testitem<2>
+ :(test.loop)
+test.1
+*#1. paired square brackets
+ description = 'paired square brackets'
+ expected = 1
+ property = 'isPaired'
+ input.value = '[]'
+ :<compiled>
+ :(test.after)
+test.1.end
+test.2
+*#2. empty string
+ description = 'empty string'
+ expected = 1
+ property = 'isPaired'
+ input.value = ''
+ :<compiled>
+ :(test.after)
+test.2.end
+test.3
+*#3. unpaired brackets
+ description = 'unpaired brackets'
+ expected = 0
+ property = 'isPaired'
+ input.value = '[['
+ :<compiled>
+ :(test.after)
+test.3.end
+test.4
+*#4. wrong ordered brackets
+ description = 'wrong ordered brackets'
+ expected = 0
+ property = 'isPaired'
+ input.value = '}{'
+ :<compiled>
+ :(test.after)
+test.4.end
+test.5
+*#5. wrong closing bracket
+ description = 'wrong closing bracket'
+ expected = 0
+ property = 'isPaired'
+ input.value = '{]'
+ :<compiled>
+ :(test.after)
+test.5.end
+test.6
+*#6. paired with whitespace
+ description = 'paired with whitespace'
+ expected = 1
+ property = 'isPaired'
+ input.value = '{ }'
+ :<compiled>
+ :(test.after)
+test.6.end
+test.7
+*#7. partially paired brackets
+ description = 'partially paired brackets'
+ expected = 0
+ property = 'isPaired'
+ input.value = '{[])'
+ :<compiled>
+ :(test.after)
+test.7.end
+test.8
+*#8. simple nested brackets
+ description = 'simple nested brackets'
+ expected = 1
+ property = 'isPaired'
+ input.value = '{[]}'
+ :<compiled>
+ :(test.after)
+test.8.end
+test.9
+*#9. several paired brackets
+ description = 'several paired brackets'
+ expected = 1
+ property = 'isPaired'
+ input.value = '{}[]'
+ :<compiled>
+ :(test.after)
+test.9.end
+test.10
+*#10. paired and nested brackets
+ description = 'paired and nested brackets'
+ expected = 1
+ property = 'isPaired'
+ input.value = '([{}({}[])])'
+ :<compiled>
+ :(test.after)
+test.10.end
+test.11
+*#11. unopened closing brackets
+ description = 'unopened closing brackets'
+ expected = 0
+ property = 'isPaired'
+ input.value = '{[)][]}'
+ :<compiled>
+ :(test.after)
+test.11.end
+test.12
+*#12. unpaired and nested brackets
+ description = 'unpaired and nested brackets'
+ expected = 0
+ property = 'isPaired'
+ input.value = '([{])'
+ :<compiled>
+ :(test.after)
+test.12.end
+test.13
+*#13. paired and wrong nested brackets
+ description = 'paired and wrong nested brackets'
+ expected = 0
+ property = 'isPaired'
+ input.value = '[({]})'
+ :<compiled>
+ :(test.after)
+test.13.end
+test.14
+*#14. paired and wrong nested brackets but innermost are correct
+ description = 'paired and wrong nested brackets but innermost are correct'
+ expected = 0
+ property = 'isPaired'
+ input.value = '[({}])'
+ :<compiled>
+ :(test.after)
+test.14.end
+test.15
+*#15. paired and incomplete brackets
+ description = 'paired and incomplete brackets'
+ expected = 0
+ property = 'isPaired'
+ input.value = '{}['
+ :<compiled>
+ :(test.after)
+test.15.end
+test.16
+*#16. too many closing brackets
+ description = 'too many closing brackets'
+ expected = 0
+ property = 'isPaired'
+ input.value = '[]]'
+ :<compiled>
+ :(test.after)
+test.16.end
+test.17
+*#17. early unexpected brackets
+ description = 'early unexpected brackets'
+ expected = 0
+ property = 'isPaired'
+ input.value = ')()'
+ :<compiled>
+ :(test.after)
+test.17.end
+test.18
+*#18. early mismatched brackets
+ description = 'early mismatched brackets'
+ expected = 0
+ property = 'isPaired'
+ input.value = '{)()'
+ :<compiled>
+ :(test.after)
+test.18.end
+test.19
+*#19. math expression
+ description = 'math expression'
+ expected = 1
+ property = 'isPaired'
+ input.value = '(((185 + 223.85) * 15) - 543)/2'
+ :<compiled>
+ :(test.after)
+test.19.end
+test.20
+*#20. complex latex expression
+ description = 'complex latex expression'
+ expected = 1
+ property = 'isPaired'
+ input.value = '\left(\begin{array}{cc} \frac{1}{3} & x\\ \mathrm{e}^{x} &... x^2 \end{array}\right)'
+ :<compiled>
+ :(test.after)
+test.20.end
+tests.done
+ output = test.count " tests. " pass.count " passes, " fail.count " failures."
+ &CODE = fail.count
+END
