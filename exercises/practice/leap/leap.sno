@@ -1,4 +1,4 @@
- INPUT.YEAR = IDENT(DESCRIPTION) INPUT
-* Output to RESULT
  RESULT = 0
+* Data is in INPUT.YEAR
+* Put result into RESULT
 END
