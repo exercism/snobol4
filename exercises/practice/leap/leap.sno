@@ -1,4 +1,4 @@
  RESULT = 0
-* Data is in INPUT.YEAR
-* Put result into RESULT
+* INTEGER data from INPUT.YEAR
+* Output to RESULT as INTEGER
 END
