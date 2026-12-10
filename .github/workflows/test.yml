@@ -1,19 +1,4 @@
-# This workflow will do a clean install of the dependencies and run tests across different versions
-#
-# Replace <track> with the track name
-# Replace <image-name> with an image to run the jobs on
-# Replace <action to setup tooling> with a github action to setup tooling on the image
-# Replace <install dependencies> with a cli command to install the dependencies
-#
-# Find Github Actions to setup tooling here:
-# - https://github.com/actions/?q=setup&type=&language=
-# - https://github.com/actions/starter-workflows/tree/main/ci
-# - https://github.com/marketplace?type=actions&query=setup
-#
-# Requires scripts:
-# - bin/test
-
-name: <track> / Test
+name: SNOBOL4 / Test
 
 on:
   push:
@@ -21,19 +6,34 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+env:
+  CSNOBOL4_VERSION: "2.3.3"
+
 jobs:
   ci:
-    runs-on: <image-name>
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
-      - name: Use <setup tooling>
-        uses: <action to setup tooling>
+      - name: Check that every exercise's copies of shared/ are in sync
+        run: bin/sync-shared.sh --check
 
-      - name: Install project dependencies
-        run: <install dependencies>
+      - name: Install CSNOBOL4
+        run: |
+          sudo apt-get update && sudo apt-get install -y m4
+          curl -sSfL -o snobol4.tar.gz "https://ftp.regressive.org/snobol4/snobol4-${CSNOBOL4_VERSION}.tar.gz"
+          tar xzf snobol4.tar.gz
+          cd "snobol4-${CSNOBOL4_VERSION}"
+          ./configure
+          make
+          sudo make install
+          cd ..
+          rm -rf snobol4.tar.gz "snobol4-${CSNOBOL4_VERSION}"
 
       - name: Verify all exercises
         run: bin/verify-exercises

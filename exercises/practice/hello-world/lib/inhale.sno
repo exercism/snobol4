@@ -5,6 +5,10 @@ inhale codeblock = ''
 l.inhale
  line = file :f(s.inhale)
  line pos(0) ('E' | 'e') ('N' | 'n')  ('D' | 'd') rpos(0) :s(l.inhale)
+ line pos(0) any('*#|!-') :s(l.inhale)
+ line pos(0) any('+.') = :f(n.inhale)
+ codeblock pos(0) rtab(1) . codeblock
+n.inhale
  codeblock = codeblock line ';' :(l.inhale)
 s.inhale
  endfile(file)

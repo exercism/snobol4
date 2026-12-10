@@ -5,8 +5,10 @@ cmprep test.count = test.count + 1
  bhs = lhs rhs '.cmprep'
  :($bhs)
 is.cmprep
+ integer(expected) :f(f.cmprep)
  eq(result, 0 + expected) :s(s.cmprep)f(f.cmprep)
 si.cmprep
+ integer(result) :f(f.cmprep)
  eq(0 + result, expected) :s(s.cmprep)f(f.cmprep)
 ii.cmprep
  eq(result, expected) :s(s.cmprep)f(f.cmprep)
