@@ -1,15 +1,5 @@
 # Tests
 
-<!-- TODO: write document
-
-  This document should contain instructions on how to run the exercise's tests.
-
-  The instructions should be short and to the point.
-
-  The docs/TESTS.md file can contain a more verbose description on how to run tests.
-
-  When a student downloads an exercise via the CLI, this file's contents are
-  included into the HELP.md file.
-
-  See https://exercism.org/docs/building/tracks/shared-files for more information.
--->
+To run the tests, run `snobol4 test.sno` from within the exercise's folder.
+Each test prints a line ending in `... OK` or `... FAIL`, followed by a summary line.
+To run only some tests, give their numbers, for example `snobol4 test.sno 1 2`, and `snobol4 test.sno -list` lists them.

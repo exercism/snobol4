@@ -1,1 +1,7 @@
-TODO: add snippet
+        vowel  =  ANY('aeiouAEIOU')
+loop    line  =  INPUT                  :F(END)
+        count  =  0
+next    line  ?  vowel  =               :F(done)
+        count  =  count + 1             :(next)
+done    OUTPUT  =  count ' vowels'      :(loop)
+END
