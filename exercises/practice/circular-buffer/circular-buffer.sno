@@ -1,2 +1,5 @@
+* INTEGER data from INPUT.CAPACITY
+* STRING data from INPUT.OPERATIONS
+* Output to RESULT as STRING
  RESULT = ''
 END

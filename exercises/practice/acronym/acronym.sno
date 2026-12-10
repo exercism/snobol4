@@ -1,5 +1,6 @@
- input.phrase = ident(description) input
+* STRING data from INPUT.PHRASE
 acronym result = 0
+* Output to RESULT as STRING
  output = result
 end
 
