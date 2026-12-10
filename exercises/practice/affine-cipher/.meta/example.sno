@@ -1,0 +1,45 @@
+  DEFINE('clear_text()')  :(clear_text_end)
+clear_text  RESULT =
+  kept_count = 0
+  clear_text = .dummy  :(NRETURN)
+clear_text_end
+*-------------------------------------------------------------------------------
+  DEFINE('keep(character)')  :(keep_end)
+keep  RESULT = IDENT(PROPERTY, 'encode')
++              GT(kept_count, 0)
++              EQ(REMDR(kept_count, 5), 0)
++              RESULT ' '
+  RESULT = RESULT REPLACE(character, from_letters, to_letters)
+  kept_count = kept_count + 1
+  keep = .dummy  :(NRETURN)
+keep_end
+*-------------------------------------------------------------------------------
+  RESULT = 'a and m must be coprime.'
+  EQ(REMDR(INPUT.KEY.A, 2), 0)  :S(done)
+  EQ(REMDR(INPUT.KEY.A, 13), 0) :S(done)
+  cipher_letters    =
+  letter_number     = 0
+next_letter
+  cipher_letters    = cipher_letters
++                     SUBSTR(
++                       &LCASE
++                     , REMDR(INPUT.KEY.A * letter_number + INPUT.KEY.B, 26) + 1
++                     , 1
++                     )
+  letter_number     = LT(letter_number, 25) letter_number + 1  :S(next_letter)
+
+  from_letters      = IDENT(PROPERTY, 'encode') &LCASE
+  to_letters        = IDENT(PROPERTY, 'encode') cipher_letters
+  from_letters      = IDENT(PROPERTY, 'decode') cipher_letters
+  to_letters        = IDENT(PROPERTY, 'decode') &LCASE
+
+  letter_or_digit   = &LCASE '0123456789'
+  input_phrase      = REPLACE(INPUT.PHRASE, &UCASE, &LCASE)
+  input_phrase      ? POS(0) . *clear_text()
++                     ARBNO(
++                       ANY(letter_or_digit) . character . *keep(character)
++                     | NOTANY(letter_or_digit)
++                     )
++                     RPOS(0)
+done
+END

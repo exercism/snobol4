@@ -1,0 +1,2 @@
+  RESULT = 'One for ' (DIFFER(INPUT.NAME) INPUT.NAME, 'you') ', one for me.'
+END

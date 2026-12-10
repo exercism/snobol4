@@ -1,0 +1,284 @@
+-include 'bq.sno'
+-include 'lib/inhale.sno'
+-include 'lib/whereami.sno'
+-include 'lib/cmprep.sno'
+-include 'lib/nextword.sno'
+-include 'lib/listtests.sno'
+ pass.count = 0
+ fail.count = 0
+ test.count = 0
+ corecode = inhale('./line-up.sno') :s(file.exists)
+ output = 'file ./line-up.sno not found' :(end)
+file.exists
+ codeblock = corecode '; :(test.after)'
+ compiled = code(codeblock)
+ testlist = host(0)
+ testlist pos(0) "-list" rpos(0) :f(test.numbers)
+ listtests()
+ :(end)
+test.numbers
+ ident(testlist) :f(test.loop)
+ testlist = '1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25'
+test.loop
+ testitem = nextword(testlist)
+ testno = testitem<1>
+ :($('test.' testno))
+test.after
+ output = cmprep(description, result, expected)
+ ident(testitem<2>) :s(tests.done)
+ testlist = testitem<2>
+ :(test.loop)
+test.1
+*#1. format smallest non-exceptional ordinal numeral 4
+ description = 'format smallest non-exceptional ordinal numeral 4'
+ expected = 'Gianna, you are the 4th customer we serve today. Thank you!'
+ property = 'format'
+ input.name = 'Gianna'
+ input.number = 4
+ :<compiled>
+ :(test.after)
+test.1.end
+test.2
+*#2. format greatest single digit non-exceptional ordinal numeral 9
+ description = 'format greatest single digit non-exceptional ordinal numeral 9'
+ expected = 'Maarten, you are the 9th customer we serve today. Thank you!'
+ property = 'format'
+ input.name = 'Maarten'
+ input.number = 9
+ :<compiled>
+ :(test.after)
+test.2.end
+test.3
+*#3. format non-exceptional ordinal numeral 5
+ description = 'format non-exceptional ordinal numeral 5'
+ expected = 'Petronila, you are the 5th customer we serve today. Thank you!'
+ property = 'format'
+ input.name = 'Petronila'
+ input.number = 5
+ :<compiled>
+ :(test.after)
+test.3.end
+test.4
+*#4. format non-exceptional ordinal numeral 6
+ description = 'format non-exceptional ordinal numeral 6'
+ expected = 'Attakullakulla, you are the 6th customer we serve today. Thank you!'
+ property = 'format'
+ input.name = 'Attakullakulla'
+ input.number = 6
+ :<compiled>
+ :(test.after)
+test.4.end
+test.5
+*#5. format non-exceptional ordinal numeral 7
+ description = 'format non-exceptional ordinal numeral 7'
+ expected = 'Kate, you are the 7th customer we serve today. Thank you!'
+ property = 'format'
+ input.name = 'Kate'
+ input.number = 7
+ :<compiled>
+ :(test.after)
+test.5.end
+test.6
+*#6. format non-exceptional ordinal numeral 8
+ description = 'format non-exceptional ordinal numeral 8'
+ expected = 'Maximiliano, you are the 8th customer we serve today. Thank you!'
+ property = 'format'
+ input.name = 'Maximiliano'
+ input.number = 8
+ :<compiled>
+ :(test.after)
+test.6.end
+test.7
+*#7. format exceptional ordinal numeral 1
+ description = 'format exceptional ordinal numeral 1'
+ expected = 'Mary, you are the 1st customer we serve today. Thank you!'
+ property = 'format'
+ input.name = 'Mary'
+ input.number = 1
+ :<compiled>
+ :(test.after)
+test.7.end
+test.8
+*#8. format exceptional ordinal numeral 2
+ description = 'format exceptional ordinal numeral 2'
+ expected = 'Haruto, you are the 2nd customer we serve today. Thank you!'
+ property = 'format'
+ input.name = 'Haruto'
+ input.number = 2
+ :<compiled>
+ :(test.after)
+test.8.end
+test.9
+*#9. format exceptional ordinal numeral 3
+ description = 'format exceptional ordinal numeral 3'
+ expected = 'Henriette, you are the 3rd customer we serve today. Thank you!'
+ property = 'format'
+ input.name = 'Henriette'
+ input.number = 3
+ :<compiled>
+ :(test.after)
+test.9.end
+test.10
+*#10. format smallest two digit non-exceptional ordinal numeral 10
+ description = 'format smallest two digit non-exceptional ordinal numeral 10'
+ expected = 'Alvarez, you are the 10th customer we serve today. Thank you!'
+ property = 'format'
+ input.name = 'Alvarez'
+ input.number = 10
+ :<compiled>
+ :(test.after)
+test.10.end
+test.11
+*#11. format non-exceptional ordinal numeral 11
+ description = 'format non-exceptional ordinal numeral 11'
+ expected = 'Jacqueline, you are the 11th customer we serve today. Thank you!'
+ property = 'format'
+ input.name = 'Jacqueline'
+ input.number = 11
+ :<compiled>
+ :(test.after)
+test.11.end
+test.12
+*#12. format non-exceptional ordinal numeral 12
+ description = 'format non-exceptional ordinal numeral 12'
+ expected = 'Juan, you are the 12th customer we serve today. Thank you!'
+ property = 'format'
+ input.name = 'Juan'
+ input.number = 12
+ :<compiled>
+ :(test.after)
+test.12.end
+test.13
+*#13. format non-exceptional ordinal numeral 13
+ description = 'format non-exceptional ordinal numeral 13'
+ expected = 'Patricia, you are the 13th customer we serve today. Thank you!'
+ property = 'format'
+ input.name = 'Patricia'
+ input.number = 13
+ :<compiled>
+ :(test.after)
+test.13.end
+test.14
+*#14. format exceptional ordinal numeral 21
+ description = 'format exceptional ordinal numeral 21'
+ expected = 'Washi, you are the 21st customer we serve today. Thank you!'
+ property = 'format'
+ input.name = 'Washi'
+ input.number = 21
+ :<compiled>
+ :(test.after)
+test.14.end
+test.15
+*#15. format exceptional ordinal numeral 22 ending in nd even though it is a multiple of 11
+ description = 'format exceptional ordinal numeral 22 ending in nd even though it is a multiple of 11'
+ expected = 'Ingrid, you are the 22nd customer we serve today. Thank you!'
+ property = 'format'
+ input.name = 'Ingrid'
+ input.number = 22
+ :<compiled>
+ :(test.after)
+test.15.end
+test.16
+*#16. format exceptional ordinal numeral 33 ending in rd even though it is a multiple of 11
+ description = 'format exceptional ordinal numeral 33 ending in rd even though it is a multiple of 11'
+ expected = 'Mario, you are the 33rd customer we serve today. Thank you!'
+ property = 'format'
+ input.name = 'Mario'
+ input.number = 33
+ :<compiled>
+ :(test.after)
+test.16.end
+test.17
+*#17. format exceptional ordinal numeral 52 ending in nd even though it is a multiple of 13
+ description = 'format exceptional ordinal numeral 52 ending in nd even though it is a multiple of 13'
+ expected = 'Quentin, you are the 52nd customer we serve today. Thank you!'
+ property = 'format'
+ input.name = 'Quentin'
+ input.number = 52
+ :<compiled>
+ :(test.after)
+test.17.end
+test.18
+*#18. format exceptional ordinal numeral 62
+ description = 'format exceptional ordinal numeral 62'
+ expected = 'Nayra, you are the 62nd customer we serve today. Thank you!'
+ property = 'format'
+ input.name = 'Nayra'
+ input.number = 62
+ :<compiled>
+ :(test.after)
+test.18.end
+test.19
+*#19. format exceptional ordinal numeral 72 ending in nd even though it is a multiple of 12
+ description = 'format exceptional ordinal numeral 72 ending in nd even though it is a multiple of 12'
+ expected = 'Ugo, you are the 72nd customer we serve today. Thank you!'
+ property = 'format'
+ input.name = 'Ugo'
+ input.number = 72
+ :<compiled>
+ :(test.after)
+test.19.end
+test.20
+*#20. format exceptional ordinal numeral 91 ending in st even though it is a multiple of 13
+ description = 'format exceptional ordinal numeral 91 ending in st even though it is a multiple of 13'
+ expected = 'Boris, you are the 91st customer we serve today. Thank you!'
+ property = 'format'
+ input.name = 'Boris'
+ input.number = 91
+ :<compiled>
+ :(test.after)
+test.20.end
+test.21
+*#21. format non-exceptional ordinal numeral 100
+ description = 'format non-exceptional ordinal numeral 100'
+ expected = 'John, you are the 100th customer we serve today. Thank you!'
+ property = 'format'
+ input.name = 'John'
+ input.number = 100
+ :<compiled>
+ :(test.after)
+test.21.end
+test.22
+*#22. format exceptional ordinal numeral 101
+ description = 'format exceptional ordinal numeral 101'
+ expected = 'Zeinab, you are the 101st customer we serve today. Thank you!'
+ property = 'format'
+ input.name = 'Zeinab'
+ input.number = 101
+ :<compiled>
+ :(test.after)
+test.22.end
+test.23
+*#23. format non-exceptional ordinal numeral 112
+ description = 'format non-exceptional ordinal numeral 112'
+ expected = 'Knud, you are the 112th customer we serve today. Thank you!'
+ property = 'format'
+ input.name = 'Knud'
+ input.number = 112
+ :<compiled>
+ :(test.after)
+test.23.end
+test.24
+*#24. format exceptional ordinal numeral 123
+ description = 'format exceptional ordinal numeral 123'
+ expected = 'Yma, you are the 123rd customer we serve today. Thank you!'
+ property = 'format'
+ input.name = 'Yma'
+ input.number = 123
+ :<compiled>
+ :(test.after)
+test.24.end
+test.25
+*#25. format large number 972 ending in nd even though it is a multiple of 12
+ description = 'format large number 972 ending in nd even though it is a multiple of 12'
+ expected = 'Elias, you are the 972nd customer we serve today. Thank you!'
+ property = 'format'
+ input.name = 'Elias'
+ input.number = 972
+ :<compiled>
+ :(test.after)
+test.25.end
+tests.done
+ output = test.count " tests. " pass.count " passes, " fail.count " failures."
+ &CODE = fail.count
+END

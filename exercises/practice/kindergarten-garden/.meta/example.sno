@@ -1,0 +1,26 @@
+  DEFINE('clear_plants()')  :(clear_plants_end)
+clear_plants  RESULT =
+  separator =
+  clear_plants = .dummy  :(NRETURN)
+clear_plants_end
+*-------------------------------------------------------------------------------
+  DEFINE('add_plant(plant_name)')  :(add_plant_end)
+add_plant  RESULT = RESULT separator plant_name
+  separator = ';'
+  add_plant = .dummy  :(NRETURN)
+add_plant_end
+*-------------------------------------------------------------------------------
+  newline       = CHAR(10)
+  plant         = 'V' . *add_plant('violets')
++               | 'R' . *add_plant('radishes')
++               | 'C' . *add_plant('clover')
++               | 'G' . *add_plant('grass')
+  &UCASE        ? BREAK(SUBSTR(INPUT.STUDENT, 1, 1)) @seat
+  first_cup     = 2 * seat
+  INPUT.DIAGRAM ? POS(0) . *clear_plants()
++                 TAB(*first_cup) plant plant
++                 BREAK(newline) newline
++                 @row_start
++                 TAB(*(row_start + first_cup)) plant plant
++                 REM
+END

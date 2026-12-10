@@ -1,0 +1,142 @@
+-include 'bq.sno'
+-include 'lib/inhale.sno'
+-include 'lib/whereami.sno'
+-include 'lib/cmprep.sno'
+-include 'lib/nextword.sno'
+-include 'lib/listtests.sno'
+ pass.count = 0
+ fail.count = 0
+ test.count = 0
+ corecode = inhale('./micro-blog.sno') :s(file.exists)
+ output = 'file ./micro-blog.sno not found' :(end)
+file.exists
+ codeblock = corecode '; :(test.after)'
+ compiled = code(codeblock)
+ testlist = host(0)
+ testlist pos(0) "-list" rpos(0) :f(test.numbers)
+ listtests()
+ :(end)
+test.numbers
+ ident(testlist) :f(test.loop)
+ testlist = '1 2 3 4 5 6 7 8 9 10 11 12'
+test.loop
+ testitem = nextword(testlist)
+ testno = testitem<1>
+ :($('test.' testno))
+test.after
+ output = cmprep(description, result, expected)
+ ident(testitem<2>) :s(tests.done)
+ testlist = testitem<2>
+ :(test.loop)
+test.1
+*#1. English language short
+ description = 'English language short'
+ expected = 'Hi'
+ property = 'truncate'
+ input.phrase = 'Hi'
+ :<compiled>
+ :(test.after)
+test.1.end
+test.2
+*#2. English language long
+ description = 'English language long'
+ expected = 'Hello'
+ property = 'truncate'
+ input.phrase = 'Hello there'
+ :<compiled>
+ :(test.after)
+test.2.end
+test.3
+*#3. German language short (broth)
+ description = 'German language short (broth)'
+ expected = 'brühe'
+ property = 'truncate'
+ input.phrase = 'brühe'
+ :<compiled>
+ :(test.after)
+test.3.end
+test.4
+*#4. German language long (bear carpet → beards)
+ description = 'German language long (bear carpet → beards)'
+ expected = 'Bärte'
+ property = 'truncate'
+ input.phrase = 'Bärteppich'
+ :<compiled>
+ :(test.after)
+test.4.end
+test.5
+*#5. Bulgarian language short (good)
+ description = 'Bulgarian language short (good)'
+ expected = 'Добър'
+ property = 'truncate'
+ input.phrase = 'Добър'
+ :<compiled>
+ :(test.after)
+test.5.end
+test.6
+*#6. Greek language short (health)
+ description = 'Greek language short (health)'
+ expected = 'υγειά'
+ property = 'truncate'
+ input.phrase = 'υγειά'
+ :<compiled>
+ :(test.after)
+test.6.end
+test.7
+*#7. Maths short
+ description = 'Maths short'
+ expected = 'a=πr²'
+ property = 'truncate'
+ input.phrase = 'a=πr²'
+ :<compiled>
+ :(test.after)
+test.7.end
+test.8
+*#8. Maths long
+ description = 'Maths long'
+ expected = '∅⊊ℕ⊊ℤ'
+ property = 'truncate'
+ input.phrase = '∅⊊ℕ⊊ℤ⊊ℚ⊊ℝ⊊ℂ'
+ :<compiled>
+ :(test.after)
+test.8.end
+test.9
+*#9. English and emoji short
+ description = 'English and emoji short'
+ expected = 'Fly 🛫'
+ property = 'truncate'
+ input.phrase = 'Fly 🛫'
+ :<compiled>
+ :(test.after)
+test.9.end
+test.10
+*#10. Emoji short
+ description = 'Emoji short'
+ expected = '💇'
+ property = 'truncate'
+ input.phrase = '💇'
+ :<compiled>
+ :(test.after)
+test.10.end
+test.11
+*#11. Emoji long
+ description = 'Emoji long'
+ expected = '❄🌡🤧🤒🏥'
+ property = 'truncate'
+ input.phrase = '❄🌡🤧🤒🏥🕰😀'
+ :<compiled>
+ :(test.after)
+test.11.end
+test.12
+*#12. Royal Flush?
+ description = 'Royal Flush?'
+ expected = '🃎🂸🃅🃋🃍'
+ property = 'truncate'
+ input.phrase = '🃎🂸🃅🃋🃍🃁🃊'
+ :<compiled>
+ :(test.after)
+test.12.end
+tests.done
+ output = test.count " tests. " pass.count " passes, " fail.count " failures."
+ &CODE = fail.count
+END

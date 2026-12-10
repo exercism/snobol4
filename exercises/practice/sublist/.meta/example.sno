@@ -1,0 +1,19 @@
+  DEFINE('decide(verdict)')  :(decide_end)
+decide
+  RESULT = verdict
+  decide = .dummy  :(NRETURN)
+decide_end
+*-------------------------------------------------------------------------------
+  first     = ';'
+  first     = DIFFER(INPUT.LISTONE) ';' INPUT.LISTONE ';'
+  second    = ';'
+  second    = DIFFER(INPUT.LISTTWO) ';' INPUT.LISTTWO ';'
+  together  = first '=' second
+  together  ? POS(0)
++             ( (*first '=' *first RPOS(0))   . *decide('equal')
++             | (ARB *second ARB '=')         . *decide('superlist')
++             | (BREAK('=') '=' ARB *first)   . *decide('sublist')
++             | epsilon                       . *decide('unequal')
++             )
++             REM
+END
