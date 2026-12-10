@@ -1,21 +1,12 @@
 # Help
 
-<!-- TODO: write document
+To get help if you're having trouble, you can use one of the following resources:
 
-  This document should contain track-specific instructions on how to get help when
-  the student is stuck.
+- [A SNOBOL4 Tutorial][tutorial] and [the Vanilla SNOBOL4 Reference Manual][manual], free online.
+- [The CSNOBOL4 documentation][csnobol4], for the implementation this track runs on.
+- [The SNOBOL group on groups.io][group], where SNOBOL4 users talk.
 
-  The instructions should be short and to the point.
-
-  You could link to resources like Gitter channels, forums or mailing lists:
-  whatever can help a student become unstuck.
-
-  This document should **not** link to Exercism-wide (track-agnostic) help resources,
-  as those resources will automatically be included in the HELP.md file.
-
-  The links in this document can overlap with those in docs/LEARNING.md or docs/RESOURCES.md
-
-  When a student downloads an exercise via the CLI, this file's contents are
-  included into the HELP.md file.
-
-  See https://exercism.org/docs/building/tracks/shared-files for more information. -->
+[tutorial]: https://www.regressive.org/snobol4/docs/burks/tutorial/contents.htm
+[manual]: https://www.regressive.org/snobol4/docs/burks/manual/contents.htm
+[csnobol4]: https://www.regressive.org/snobol4/csnobol4/
+[group]: https://groups.io/g/snobol

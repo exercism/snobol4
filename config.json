@@ -220,6 +220,38 @@
       }
     ]
   },
+  "key_features": [
+    {
+      "title": "Ahead of its time",
+      "content": "Bell Labs, 1967: strings of any length, tables, and garbage collection, years before most languages.",
+      "icon": "stable"
+    },
+    {
+      "title": "Patterns are values",
+      "content": "Build patterns from smaller ones, store them in variables, and pass them to functions.",
+      "icon": "powerful"
+    },
+    {
+      "title": "Parses nested text",
+      "content": "Patterns backtrack, recurse, and run code as they match, going past regular expressions.",
+      "icon": "expressive"
+    },
+    {
+      "title": "Dynamic to the core",
+      "content": "Variables, functions, data types, and labels are created and named while the program runs.",
+      "icon": "dynamically-typed"
+    },
+    {
+      "title": "Code at run time",
+      "content": "The CODE and EVAL functions compile and run new SNOBOL4 while the program runs.",
+      "icon": "extensible"
+    },
+    {
+      "title": "Success and failure",
+      "content": "Every statement succeeds or fails, and its goto can depend on which one happened.",
+      "icon": "fun"
+    }
+  ],
   "tags": [
     "execution_mode/interpreted",
     "paradigm/declarative",

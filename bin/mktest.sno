@@ -1,0 +1,550 @@
+#!/usr/bin/env -S snobol4 -b -P 512k
+*-----------------------------------------------------------------------------------------------------------------------
+*  mktest.sno - write test.sno for one exercism/snobol4 practice exercise.
+*
+*  This is the track's generator.  bin/mktest.py is its Python twin and writes the same file: keep the two in step.
+*
+*  Usage:  bin/mktest.sno SPECS_DIR EXERCISE_DIR
+*     or:  snobol4 -b -P 512k bin/mktest.sno SPECS_DIR EXERCISE_DIR
+*
+*  -P 512k: the match keeps a choice point for every alternative it passed, so CSNOBOL4's default pattern stack (8000)
+*  is too small for most files.
+*
+*  SPECS_DIR is a clone of exercism/problem-specifications.  The cases come from
+*  SPECS_DIR/exercises/<slug>/canonical-data.json, where <slug> is the last part of EXERCISE_DIR.  A case whose uuid is
+*  include = false in EXERCISE_DIR/.meta/tests.toml, or that a later case reimplements, is left out.  The result is
+*  written to EXERCISE_DIR/test.sno.
+*
+*  The JSON is read by ONE pattern match.  Deferred actions (. *f()) run in order when the whole match succeeds, and
+*  build the data on a value stack: '{' and '[' open a frame, '}' and ']' pop the frame's values into one json_object or
+*  json_array.
+*
+*  Expected values become SNOBOL4 literals: true and false become 1 and 0, null becomes '', {"error": msg} becomes msg,
+*  a list is joined with ';', a {properties, children} tree becomes (KEY[value]...child...), and newline, return and tab
+*  become char(10), char(13) and char(9) concatenations.
+*-----------------------------------------------------------------------------------------------------------------------
+        &TRIM            =   1
+        &ANCHOR          =   0
+        backslash        =   CHAR(92)
+        tab              =   CHAR(9)
+        line_feed        =   CHAR(10)
+        carriage_return  =   CHAR(13)
+        double_quote     =   '"'
+        single_quote     =   "'"
+        digits           =   '0123456789'
+        hex_digits       =   '0123456789abcdefABCDEF'
+        &ALPHABET        ?   POS(128) LEN(64) . continuation
+*-----------------------------------------------------------------------------------------------------------------------
+        DATA('json_object(object_table,object_keys,object_size)')
+        DATA('json_array(array_items,array_size)')
+        DATA('json_number(number_text)')
+        DATA('json_boolean(boolean_value)')
+*-----------------------------------------------------------------------------------------------------------------------
+*  The value stack, the key stack and the frame stack.
+*-----------------------------------------------------------------------------------------------------------------------
+        value_stack        =   TABLE()
+        key_stack          =   TABLE()
+        frame_value_base   =   TABLE()
+        frame_key_base     =   TABLE()
+        value_top          =   0
+        key_top            =   0
+        depth              =   0
+*-----------------------------------------------------------------------------------------------------------------------
+*  JSON escapes.  \uXXXX becomes UTF-8 (the Basic Multilingual Plane only).
+*-----------------------------------------------------------------------------------------------------------------------
+        escape             =   TABLE()
+        escape['"']        =   double_quote
+        escape[backslash]  =   backslash
+        escape['/']        =   '/'
+        escape['b']        =   CHAR(8)
+        escape['f']        =   CHAR(12)
+        escape['n']        =   line_feed
+        escape['r']        =   carriage_return
+        escape['t']        =   tab
+        control_code                   =   TABLE()
+        control_code[tab]              =   9
+        control_code[line_feed]        =   10
+        control_code[carriage_return]  =   13
+        hex_value          =   TABLE()
+        hex_index          =   0
+hex_loop
+        hex_index  =  LT(hex_index, 16) hex_index + 1                                   :F(hex_done)
+        hex_value[SUBSTR('0123456789abcdef', hex_index, 1)]  =  hex_index - 1
+        hex_value[SUBSTR('0123456789ABCDEF', hex_index, 1)]  =  hex_index - 1           :(hex_loop)
+hex_done
+*-----------------------------------------------------------------------------------------------------------------------
+*  utf8 - the UTF-8 encoding of a code point
+*
+*  utf8(code_point) returns the one, two or three bytes that encode code_point.  Only the Basic Multilingual Plane
+*  is handled, which is all a \uXXXX escape can name on its own.
+*
+        DEFINE('utf8(code_point)')                                                      :(utf8_end)
+utf8    utf8  =  LT(code_point, 128) CHAR(code_point)                                   :S(return)
+        utf8  =  LT(code_point, 2048) CHAR(192 + code_point / 64)
++                CHAR(128 + REMDR(code_point, 64))                                      :S(return)
+        utf8  =  CHAR(224 + code_point / 4096)
++                CHAR(128 + REMDR(code_point / 64, 64))
++                CHAR(128 + REMDR(code_point, 64))                                      :(return)
+utf8_end
+*-----------------------------------------------------------------------------------------------------------------------
+*  unescape - decode the escapes of a JSON string
+*
+*  unescape(text) returns text with each backslash escape replaced by the character it stands for.  A text with no
+*  backslash, the common case, is returned as it is.
+*
+        DEFINE('unescape(text)decoded,plain,code,hex')                                  :(unescape_end)
+unescape
+        unescape  =  text
+        text  ?  backslash                                                              :F(return)
+unescape_1
+        text  ?  POS(0) BREAK(backslash) . plain backslash LEN(1) . code  =             :F(unescape_3)
+        decoded  =  decoded plain
+        IDENT(code, 'u')                                                                :S(unescape_2)
+        decoded  =  decoded escape[code]                                                :(unescape_1)
+unescape_2
+        text  ?  POS(0) LEN(4) . hex  =
+        decoded  =  decoded utf8(((hex_value[SUBSTR(hex, 1, 1)] * 16
++                              + hex_value[SUBSTR(hex, 2, 1)]) * 16
++                              + hex_value[SUBSTR(hex, 3, 1)]) * 16
++                              + hex_value[SUBSTR(hex, 4, 1)])                          :(unescape_1)
+unescape_3
+        unescape  =  decoded text                                                       :(return)
+unescape_end
+*-----------------------------------------------------------------------------------------------------------------------
+*  push - shift a value onto the value stack
+*
+*  push(value) is called as a statement and as a deferred action, so it returns a name, by nreturn.
+*
+        DEFINE('push(value)')                                                           :(push_end)
+push    value_top  =  value_top + 1
+        value_stack[value_top]  =  value
+        push  =  .discarded                                                             :(nreturn)
+push_end
+*-----------------------------------------------------------------------------------------------------------------------
+*  open_frame - deferred action for '{' and '['
+*
+*  open_frame() records where the new object or array starts on the value stack and on the key stack.
+*
+        DEFINE('open_frame()')                                                          :(open_frame_end)
+open_frame
+        depth  =  depth + 1
+        frame_value_base[depth]  =  value_top
+        frame_key_base[depth]  =  key_top
+        open_frame  =  .discarded                                                       :(nreturn)
+open_frame_end
+*-----------------------------------------------------------------------------------------------------------------------
+*  close_object - deferred action for '}'
+*
+*  close_object() pops the values and keys of the frame and pushes them as one json_object, whose object_keys keeps
+*  the members in their order.
+*
+        DEFINE('close_object()base,size,object_table,object_keys,index')                :(close_object_end)
+close_object
+        base  =  frame_value_base[depth]
+        size  =  value_top - base
+        object_table  =  TABLE()
+        object_keys  =  ARRAY(size + 1)
+close_object_1
+        index  =  LT(index, size) index + 1                                             :F(close_object_2)
+        object_keys[index]  =  key_stack[frame_key_base[depth] + index]
+        object_table[object_keys[index]]  =  value_stack[base + index]                  :(close_object_1)
+close_object_2
+        value_top  =  base
+        key_top  =  frame_key_base[depth]
+        depth  =  depth - 1
+        push(json_object(object_table, object_keys, size))
+        close_object  =  .discarded                                                     :(nreturn)
+close_object_end
+*-----------------------------------------------------------------------------------------------------------------------
+*  close_array - deferred action for ']'
+*
+*  close_array() pops the values of the frame and pushes them as one json_array.
+*
+        DEFINE('close_array()base,size,array_items,index')                              :(close_array_end)
+close_array
+        base  =  frame_value_base[depth]
+        size  =  value_top - base
+        array_items  =  ARRAY(size + 1)
+close_array_1
+        index  =  LT(index, size) index + 1                                             :F(close_array_2)
+        array_items[index]  =  value_stack[base + index]                                :(close_array_1)
+close_array_2
+        value_top  =  base
+        depth  =  depth - 1
+        push(json_array(array_items, size))
+        close_array  =  .discarded                                                      :(nreturn)
+close_array_end
+*-----------------------------------------------------------------------------------------------------------------------
+*  push_key - deferred action for a member name
+*
+        DEFINE('push_key()')                                                            :(push_key_end)
+push_key
+        key_top  =  key_top + 1
+        key_stack[key_top]  =  unescape(key_text)
+        push_key  =  .discarded                                                         :(nreturn)
+push_key_end
+*-----------------------------------------------------------------------------------------------------------------------
+*  push_string - deferred action for a string value
+*
+        DEFINE('push_string()')                                                         :(push_string_end)
+push_string
+        push(unescape(string_text))
+        push_string  =  .discarded                                                      :(nreturn)
+push_string_end
+*-----------------------------------------------------------------------------------------------------------------------
+*  push_number - deferred action for a number, kept as its text
+*
+        DEFINE('push_number()')                                                         :(push_number_end)
+push_number
+        push(json_number(numeral_text))
+        push_number  =  .discarded                                                      :(nreturn)
+push_number_end
+*-----------------------------------------------------------------------------------------------------------------------
+*  push_boolean - deferred action for true and false
+*
+        DEFINE('push_boolean(value)')                                                   :(push_boolean_end)
+push_boolean
+        push(json_boolean(value))
+        push_boolean  =  .discarded                                                     :(nreturn)
+push_boolean_end
+*-----------------------------------------------------------------------------------------------------------------------
+*  The grammar, RFC 8259, with the actions.  null pushes the null string.
+*-----------------------------------------------------------------------------------------------------------------------
+        white_space    =   (SPAN(' ' tab line_feed carriage_return) | '')
+        string_escape  =   backslash
++                          ( ANY(double_quote '/bfnrt' backslash)
++                          | 'u' ANY(hex_digits) ANY(hex_digits) ANY(hex_digits) ANY(hex_digits)
++                          )
+        string_chunk   =   BREAK(double_quote backslash line_feed carriage_return)
+        string_body    =   string_chunk ARBNO(string_escape string_chunk)
+        json_key       =   double_quote string_body . key_text double_quote FENCE . *push_key()
+        json_string    =   double_quote string_body . string_text double_quote FENCE . *push_string()
+        json_numeral   =   ( ('-' | '')
++                            ( '0' | ANY('123456789') (SPAN(digits) | '') )
++                            ('.' SPAN(digits) | '')
++                            (ANY('eE') (ANY('+-') | '') SPAN(digits) | '')
++                          ) . numeral_text . *push_number()
+        json_member    =   white_space json_key white_space ':' *json_element
+        json_object    =   '{' . *open_frame()
++                          ( json_member ARBNO(',' json_member) | white_space )
++                          '}' . *close_object() FENCE
+        json_list      =   '[' . *open_frame()
++                          ( *json_element ARBNO(',' *json_element) | white_space )
++                          ']' . *close_array() FENCE
+        json_value     =   json_string
++                        | json_numeral
++                        | json_object
++                        | json_list
++                        | 'true'  . *push_boolean(1)
++                        | 'false' . *push_boolean(0)
++                        | 'null'  . *push('')
+        json_element   =   white_space *json_value white_space
+        json_document  =   POS(0) json_element RPOS(0)
+*-----------------------------------------------------------------------------------------------------------------------
+*  has_keys - test the keys of an object
+*
+*  has_keys(value,names) succeeds when value is a json_object with exactly the keys in names, given as 'a,b,'.
+*
+        DEFINE('has_keys(value,names)index,name')                                       :(has_keys_end)
+has_keys
+        IDENT(DATATYPE(value), 'JSON_OBJECT')                                           :F(freturn)
+has_keys_1
+        names  ?  POS(0) BREAK(',') . name ','  =                                       :F(has_keys_2)
+        index  =  index + 1
+        DIFFER(object_table(value)[name])                                               :S(has_keys_1)F(freturn)
+has_keys_2
+        EQ(index, object_size(value))                                                   :S(return)F(freturn)
+has_keys_end
+*-----------------------------------------------------------------------------------------------------------------------
+*  quote - a string as a SNOBOL4 literal
+*
+*  quote(text) returns text in single quotes, or in double quotes when it holds a single quote but no double quote.
+*  Newline, return and tab are written as char(10), char(13) and char(9) concatenations.  A text that holds both
+*  quotes cannot be written, and stops the program.
+*
+        DEFINE('quote(text)mark,result,plain,control')                                  :(quote_end)
+quote   mark  =  single_quote
+        text  ?  double_quote                                                           :S(quote_1)
+        text  ?  single_quote                                                           :F(quote_1)
+        mark  =  double_quote
+quote_1
+        text  ?  mark                                                                   :S(quote_4)
+quote_2
+        text  ?  POS(0) BREAK(line_feed carriage_return tab) . plain
++                 LEN(1) . control  =                                                   :F(quote_3)
+        result  =  result plain mark ' char(' control_code[control] ') ' mark           :(quote_2)
+quote_3
+        quote  =  mark result text mark                                                 :(return)
+quote_4
+        terminal  =  'mktest.sno: cannot quote ' text
+        &CODE  =  1                                                                     :(end)
+quote_end
+*-----------------------------------------------------------------------------------------------------------------------
+*  number - the text of a json_number
+*
+*  number(value) returns the number as written, except that one with a fraction or exponent but no fractional part
+*  is written as an integer.
+*
+        DEFINE('number(value)real')                                                     :(number_end)
+number  number  =  number_text(value)
+        number  ?  ANY('.eE')                                                           :F(return)
+        real  =  CONVERT(number, 'REAL')
+        EQ(real, CONVERT(real, 'INTEGER'))                                              :F(return)
+        number  =  CONVERT(real, 'INTEGER')                                             :(return)
+number_end
+*-----------------------------------------------------------------------------------------------------------------------
+*  tree - an SGF tree as text
+*
+*  tree(node) returns a {properties, children} object as (KEY[value]...child...), each child written the same way.
+*
+        DEFINE('tree(node)properties,index,values,value_index,children')                :(tree_end)
+tree    properties  =  object_table(node)['properties']
+        tree  =  '('
+tree_1  index  =  LT(index, object_size(properties)) index + 1                          :F(tree_3)
+        tree  =  tree object_keys(properties)[index]
+        values  =  object_table(properties)[object_keys(properties)[index]]
+        value_index  =  0
+tree_2  value_index  =  LT(value_index, array_size(values)) value_index + 1             :F(tree_1)
+        tree  =  tree '[' array_items(values)[value_index] ']'                          :(tree_2)
+tree_3  children  =  object_table(node)['children']
+        index  =  0
+tree_4  index  =  LT(index, array_size(children)) index + 1                             :F(tree_5)
+        tree  =  tree tree(array_items(children)[index])                                :(tree_4)
+tree_5  tree  =  tree ')'                                                               :(return)
+tree_end
+*-----------------------------------------------------------------------------------------------------------------------
+*  list_item - one item of a list, as plain text
+*
+*  list_item(value) returns a string as it is, a boolean as 1 or 0 and a number as written.  Any other item stops
+*  the program.
+*
+        DEFINE('list_item(value)')                                                      :(list_item_end)
+list_item
+        list_item  =  IDENT(DATATYPE(value), 'STRING') value                            :S(return)
+        list_item  =  IDENT(DATATYPE(value), 'JSON_BOOLEAN') boolean_value(value)       :S(return)
+        list_item  =  IDENT(DATATYPE(value), 'JSON_NUMBER') number_text(value)          :S(return)
+        terminal  =  'mktest.sno: cannot render a ' DATATYPE(value) ' in a list'
+        &CODE  =  1                                                                     :(end)
+list_item_end
+*-----------------------------------------------------------------------------------------------------------------------
+*  render - a value as a SNOBOL4 literal
+*
+*  render(value) returns true and false as 1 and 0, a number as written, null as '', {"error": msg} as msg, a
+*  {properties, children} tree as its text, a string quoted, and a list as its items joined with ';' and quoted.
+*  Any other value stops the program.
+*
+        DEFINE('render(value)items,index,joined,separator')                             :(render_end)
+render  render  =  IDENT(DATATYPE(value), 'JSON_BOOLEAN') boolean_value(value)          :S(return)
+        render  =  IDENT(DATATYPE(value), 'JSON_NUMBER') number(value)                  :S(return)
+        value  =  has_keys(value, 'error,') object_table(value)['error']
+        value  =  has_keys(value, 'properties,children,') tree(value)
+        render  =  IDENT(DATATYPE(value), 'STRING') quote(value)                        :S(return)
+        IDENT(DATATYPE(value), 'JSON_ARRAY')                                            :F(render_3)
+        items  =  array_items(value)
+render_1
+        index  =  LT(index, array_size(value)) index + 1                                :F(render_2)
+        joined  =  joined separator list_item(items[index])
+        separator  =  ';'                                                               :(render_1)
+render_2
+        render  =  quote(joined)                                                        :(return)
+render_3
+        terminal  =  'mktest.sno: cannot render a ' DATATYPE(value)
+        &CODE  =  1                                                                     :(end)
+render_end
+*-----------------------------------------------------------------------------------------------------------------------
+*  fold - split a long statement into continuation lines
+*
+*  fold(line) returns line as it is when it fits, because CSNOBOL4 reads at most 1024 bytes of a source line.  A
+*  longer statement is split into '+' continuation lines about 100 characters apart: inside a literal by closing it
+*  and reopening it on the next line (SNOBOL4 concatenates the two), outside at a blank.  A UTF-8 character counts
+*  once and is never split.
+*
+        DEFINE('fold(line)character,mark,run')
+        utf8_character  =  NOTANY(continuation) (SPAN(continuation) | '')               :(fold_end)
+fold    fold  =  line
+        LE(SIZE(line), 1024)                                                            :S(return)
+        line  ?  POS(0) ' '                                                             :F(return)
+        fold  =
+fold_1  line  ?  POS(0) utf8_character . character  =                                   :F(return)
+        GE(run, 100)                                                                    :F(fold_3)
+        DIFFER(mark)                                                                    :S(fold_2)
+        IDENT(character, ' ')                                                           :F(fold_3)
+fold_2  fold  =  fold mark line_feed '+'
+        fold  =  DIFFER(mark) fold ' ' mark
+        run  =  0
+fold_3  fold  =  fold character
+        run  =  run + 1
+        IDENT(mark)                                                                     :S(fold_4)
+        mark  =  IDENT(character, mark)                                                 :(fold_1)
+fold_4  character  ?  ANY(single_quote double_quote)                                    :F(fold_1)
+        mark  =  character                                                              :(fold_1)
+fold_end
+*-----------------------------------------------------------------------------------------------------------------------
+*  emit - add one line to test.sno
+*
+*  emit(line) keeps the folded line in emitted.  test.sno is written only when every line has been made, so a value
+*  that cannot be rendered leaves the old test.sno as it was.
+*
+        DEFINE('emit(line)')
+        emitted  =  TABLE()
+        emitted_count  =  0                                                             :(emit_end)
+emit    emitted_count  =  emitted_count + 1
+        emitted[emitted_count]  =  fold(line)                                           :(return)
+emit_end
+*-----------------------------------------------------------------------------------------------------------------------
+*  flatten - the cases of the canonical data, in order
+*
+*  flatten(cases) appends the cases of a list, and of its nested groups, to case_list, and notes in superseded every
+*  uuid that a case reimplements.
+*
+        DEFINE('flatten(cases)index,item')
+        case_list  =  TABLE()
+        case_count  =  0
+        superseded  =  TABLE()                                                          :(flatten_end)
+flatten
+        index  =  LT(index, array_size(cases)) index + 1                                :F(return)
+        item  =  array_items(cases)[index]
+        flatten(DIFFER(object_table(item)['cases']) object_table(item)['cases'])        :S(flatten)
+        case_count  =  case_count + 1
+        case_list[case_count]  =  item
+        superseded[DIFFER(object_table(item)['reimplements'])
++                  object_table(item)['reimplements']]  =  1                            :(flatten)
+flatten_end
+*-----------------------------------------------------------------------------------------------------------------------
+*  The command line.
+*-----------------------------------------------------------------------------------------------------------------------
+        specs_dir     =   HOST(2, HOST(3))                                              :F(usage)
+        exercise_dir  =   HOST(2, HOST(3) + 1)                                          :F(usage)
+        DIFFER(specs_dir)                                                               :F(usage)
+        DIFFER(exercise_dir)                                                            :F(usage)
+trim_slash
+        exercise_dir  ?  POS(0) ARB . exercise_dir '/' RPOS(0)                          :S(trim_slash)
+        slug  =  exercise_dir
+slug_next
+        slug  ?  POS(0) BREAK('/') '/'  =                                               :S(slug_next)
+*-----------------------------------------------------------------------------------------------------------------------
+*  Read the canonical data and match it.
+*-----------------------------------------------------------------------------------------------------------------------
+        json_path  =  specs_dir '/exercises/' slug '/canonical-data.json'
+        INPUT(.json_file, 10, , json_path)                                              :F(no_json)
+json_line
+        json_text  =  json_text json_file line_feed                                     :S(json_line)
+        ENDFILE(10)
+        json_text  ?  json_document                                                     :F(bad_json)
+        canonical  =  value_stack[1]
+*-----------------------------------------------------------------------------------------------------------------------
+*  Read tests.toml: note every uuid that has include = false.
+*-----------------------------------------------------------------------------------------------------------------------
+        excluded  =  TABLE()
+        INPUT(.toml_file, 10, , exercise_dir '/.meta/tests.toml')                       :F(no_toml)
+toml_line
+        toml_line  =  toml_file                                                         :F(toml_done)
+        toml_line  ?  POS(0) '[' BREAK(']') . uuid ']'                                  :S(toml_line)
+        toml_line  ?  POS(0) 'include = false'                                          :F(toml_line)
+        excluded[uuid]  =  1                                                            :(toml_line)
+toml_done
+        ENDFILE(10)
+*-----------------------------------------------------------------------------------------------------------------------
+*  Keep the cases that are neither excluded nor superseded.
+*-----------------------------------------------------------------------------------------------------------------------
+        flatten(object_table(canonical)['cases'])
+        cases  =  TABLE()
+case_next
+        case_index  =  LT(case_index, case_count) case_index + 1                        :F(case_done)
+        uuid  =  object_table(case_list[case_index])['uuid']
+        DIFFER(excluded[uuid])                                                          :S(case_next)
+        DIFFER(superseded[uuid])                                                        :S(case_next)
+        test_count  =  test_count + 1
+        cases[test_count]  =  case_list[case_index]
+        test_numbers  =  test_numbers number_separator test_count
+        number_separator  =  ' '                                                        :(case_next)
+case_done
+*-----------------------------------------------------------------------------------------------------------------------
+*  Make the lines of test.sno, then write it.
+*-----------------------------------------------------------------------------------------------------------------------
+        emit("-include 'bq.sno'")
+        emit("-include 'lib/inhale.sno'")
+        emit("-include 'lib/whereami.sno'")
+        emit("-include 'lib/cmprep.sno'")
+        emit("-include 'lib/nextword.sno'")
+        emit("-include 'lib/listtests.sno'")
+        emit(' pass.count = 0')
+        emit(' fail.count = 0')
+        emit(' test.count = 0')
+        emit(" corecode = inhale('./" slug ".sno') :s(file.exists)")
+        emit(" output = 'file ./" slug ".sno not found' :(end)")
+        emit('file.exists')
+        emit(" codeblock = corecode '; :(test.after)'")
+        emit(' compiled = code(codeblock)')
+        emit(' testlist = host(0)')
+        emit(' testlist pos(0) "-list" rpos(0) :f(test.numbers)')
+        emit(' listtests()')
+        emit(' :(end)')
+        emit('test.numbers')
+        emit(' ident(testlist) :f(test.loop)')
+        emit(" testlist = '" test_numbers "'")
+        emit('test.loop')
+        emit(' testitem = nextword(testlist)')
+        emit(' testno = testitem<1>')
+        emit(" :($('test.' testno))")
+        emit('test.after')
+        emit(' output = cmprep(description, result, expected)')
+        emit(' ident(testitem<2>) :s(tests.done)')
+        emit(' testlist = testitem<2>')
+        emit(' :(test.loop)')
+test_next
+        test_index  =  LT(test_index, test_count) test_index + 1                        :F(tests_done)
+        test_case  =  object_table(cases[test_index])
+        emit('test.' test_index)
+        emit('*#' test_index '. ' test_case['description'])
+        emit(' description = ' render(test_case['description']))
+        emit(' expected = ' render(test_case['expected']))
+        emit(' property = ' render(test_case['property']))
+        case_input  =  test_case['input']
+        input_index  =  0
+input_next
+        input_index  =  LT(input_index, object_size(case_input)) input_index + 1        :F(input_done)
+        input_key  =  object_keys(case_input)[input_index]
+        input_value  =  object_table(case_input)[input_key]
+        IDENT(DATATYPE(input_value), 'JSON_OBJECT')                                     :S(input_fields)
+        emit(' input.' input_key ' = ' render(input_value))                             :(input_next)
+input_fields
+        field_index  =  0
+input_field
+        field_index  =  LT(field_index, object_size(input_value)) field_index + 1       :F(input_next)
+        field_key  =  object_keys(input_value)[field_index]
+        emit(' input.' input_key '.' field_key ' = '
++            render(object_table(input_value)[field_key]))                              :(input_field)
+input_done
+        emit(' :<compiled>')
+        emit(' :(test.after)')
+        emit('test.' test_index '.end')                                                 :(test_next)
+tests_done
+        emit('tests.done')
+        emit(' output = test.count " tests. " pass.count " passes, " fail.count " failures."')
+        emit(' &CODE = fail.count')
+        emit('END')
+        OUTPUT(.test_file, 11, , exercise_dir '/test.sno')                              :F(no_test_file)
+write_next
+        write_index  =  LT(write_index, emitted_count) write_index + 1                  :F(write_done)
+        test_file  =  emitted[write_index]                                              :(write_next)
+write_done
+        ENDFILE(11)
+        output  =  slug ': ' test_count ' cases'                                        :(end)
+*-----------------------------------------------------------------------------------------------------------------------
+usage
+        terminal  =  'Usage: snobol4 -b -P 512k mktest.sno SPECS_DIR EXERCISE_DIR'
+        &CODE  =  2                                                                     :(end)
+no_json
+        terminal  =  'mktest.sno: cannot read ' json_path
+        &CODE  =  1                                                                     :(end)
+bad_json
+        terminal  =  'mktest.sno: ' json_path ' is not JSON'
+        &CODE  =  1                                                                     :(end)
+no_toml
+        terminal  =  'mktest.sno: cannot read ' exercise_dir '/.meta/tests.toml'
+        &CODE  =  1                                                                     :(end)
+no_test_file
+        terminal  =  'mktest.sno: cannot write ' exercise_dir '/test.sno'
+        &CODE  =  1
+end
