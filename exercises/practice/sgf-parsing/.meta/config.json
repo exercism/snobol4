@@ -1,0 +1,24 @@
+{
+  "authors": [
+    "LCherryholmes"
+  ],
+  "files": {
+    "solution": [
+      "sgf-parsing.sno"
+    ],
+    "test": [
+      "test.sno"
+    ],
+    "example": [
+      ".meta/example.sno"
+    ],
+    "invalidator": [
+      "lib/cmprep.sno",
+      "lib/inhale.sno",
+      "lib/listtests.sno",
+      "lib/nextword.sno",
+      "lib/whereami.sno"
+    ]
+  },
+  "blurb": "Parsing a Smart Game Format string."
+}

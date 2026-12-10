@@ -121,6 +121,54 @@
         "practices": [],
         "prerequisites": [],
         "difficulty": 3
+      },
+      {
+        "slug": "run-length-encoding",
+        "name": "Run-Length Encoding",
+        "uuid": "3f738b88-9537-46e8-a3c5-d6d62130239d",
+        "practices": [],
+        "prerequisites": [],
+        "difficulty": 3
+      },
+      {
+        "slug": "wordy",
+        "name": "Wordy",
+        "uuid": "28bb5048-ed6e-4648-a7e1-35509f40317c",
+        "practices": [],
+        "prerequisites": [],
+        "difficulty": 6
+      },
+      {
+        "slug": "pig-latin",
+        "name": "Pig Latin",
+        "uuid": "b557aa8e-6cd3-4497-a690-52cec712a2fb",
+        "practices": [],
+        "prerequisites": [],
+        "difficulty": 4
+      },
+      {
+        "slug": "series",
+        "name": "Series",
+        "uuid": "63ab3048-b5ee-4cac-bf0c-583dcc5fbcab",
+        "practices": [],
+        "prerequisites": [],
+        "difficulty": 2
+      },
+      {
+        "slug": "largest-series-product",
+        "name": "Largest Series Product",
+        "uuid": "f8014d08-8c51-46f9-be2c-722998bda04a",
+        "practices": [],
+        "prerequisites": [],
+        "difficulty": 3
+      },
+      {
+        "slug": "sgf-parsing",
+        "name": "SGF Parsing",
+        "uuid": "2f3c22f2-0d50-4221-ac6c-6b4c50c9dd55",
+        "practices": [],
+        "prerequisites": [],
+        "difficulty": 7
       }
     ]
   },

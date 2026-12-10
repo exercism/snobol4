@@ -1,0 +1,19 @@
+  DEFINE('keep_largest_product(window_digits)product,digit')  :(keep_largest_product_end)
+keep_largest_product product = 1
+next_digit window_digits LEN(1) . digit =  :F(compare_product)
+  product = product * digit  :(next_digit)
+compare_product RESULT = GT(product, RESULT) product
+  keep_largest_product = .dummy  :(NRETURN)
+keep_largest_product_end
+*-------------------------------------------------------------------------------
+  span_length = INPUT.SPAN
+  RESULT = 'span must not be negative'
+  LT(span_length, 0)  :S(done)
+  RESULT = 'span must not exceed string length'
+  GT(span_length, SIZE(INPUT.DIGITS))  :S(done)
+  RESULT = 'digits input must only contain digits'
+  INPUT.DIGITS NOTANY('0123456789')  :S(done)
+  RESULT = 0
+  INPUT.DIGITS LEN(span_length) $ window_digits $ *keep_largest_product(window_digits) FAIL
+done
+END

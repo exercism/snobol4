@@ -1,0 +1,43 @@
+ DEFINE('clear_text()')  :(clear_text_end)
+clear_text built_text =
+ clear_text = .dummy  :(NRETURN)
+clear_text_end
+*-------------------------------------------------------------------------------
+ DEFINE('append_run(run_text)run_length')  :(append_run_end)
+append_run run_length = SIZE(run_text)
+ run_length = EQ(run_length, 1) ''
+ built_text = built_text run_length SUBSTR(run_text, 1, 1)
+ append_run = .dummy  :(NRETURN)
+append_run_end
+*-------------------------------------------------------------------------------
+ DEFINE('append_decoded(run_count,run_character)')  :(append_decoded_end)
+append_decoded run_count = IDENT(run_count) 1
+ built_text = built_text DUPL(run_character, run_count)
+ append_decoded = .dummy  :(NRETURN)
+append_decoded_end
+*-------------------------------------------------------------------------------
+ character_run      =   ( LEN(1) $ run_character
++                         (SPAN(*run_character) | epsilon)
++                       ) . run_text
++                         . *append_run(run_text)
+
+ counted_character  =   ( (SPAN('0123456789') | epsilon) . run_count
++                         LEN(1)                         . run_character
++                       ) . *append_decoded(run_count, run_character)
+
+ source_text = INPUT.STRING
+ IDENT(PROPERTY, 'decode')  :S(decode_text)
+ source_text            POS(0) . *clear_text()
++                       ARBNO(character_run)
++                       RPOS(0)
+ IDENT(PROPERTY, 'consistency')  :F(done)
+ source_text = built_text
+*-------------------------------------------------------------------------------
+decode_text
+ source_text            POS(0) . *clear_text()
++                       ARBNO(counted_character)
++                       RPOS(0)
+*-------------------------------------------------------------------------------
+done
+ RESULT = built_text
+END

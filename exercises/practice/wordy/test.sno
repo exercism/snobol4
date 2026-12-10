@@ -1,0 +1,277 @@
+-include 'bq.sno'
+-include 'lib/inhale.sno'
+-include 'lib/whereami.sno'
+-include 'lib/cmprep.sno'
+-include 'lib/nextword.sno'
+-include 'lib/listtests.sno'
+ pass.count = 0
+ fail.count = 0
+ test.count = 0
+ corecode = inhale('./wordy.sno') :s(file.exists)
+ output = 'file ./wordy.sno not found' :(end)
+file.exists
+ codeblock = corecode '; :(test.after)'
+ compiled = code(codeblock)
+ testlist = host(0)
+ testlist pos(0) "-list" rpos(0) :f(test.numbers)
+ listtests()
+ :(end)
+test.numbers
+ ident(testlist) :f(test.loop)
+ testlist = '1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27'
+test.loop
+ testitem = nextword(testlist)
+ testno = testitem<1>
+ :($('test.' testno))
+test.after
+ output = cmprep(description, result, expected)
+ ident(testitem<2>) :s(tests.done)
+ testlist = testitem<2>
+ :(test.loop)
+test.1
+*#1. just a number
+ description = 'just a number'
+ expected = 5
+ property = 'answer'
+ input.question = 'What is 5?'
+ :<compiled>
+ :(test.after)
+test.1.end
+test.2
+*#2. just a zero
+ description = 'just a zero'
+ expected = 0
+ property = 'answer'
+ input.question = 'What is 0?'
+ :<compiled>
+ :(test.after)
+test.2.end
+test.3
+*#3. just a negative number
+ description = 'just a negative number'
+ expected = -123
+ property = 'answer'
+ input.question = 'What is -123?'
+ :<compiled>
+ :(test.after)
+test.3.end
+test.4
+*#4. addition
+ description = 'addition'
+ expected = 2
+ property = 'answer'
+ input.question = 'What is 1 plus 1?'
+ :<compiled>
+ :(test.after)
+test.4.end
+test.5
+*#5. addition with a left hand zero
+ description = 'addition with a left hand zero'
+ expected = 2
+ property = 'answer'
+ input.question = 'What is 0 plus 2?'
+ :<compiled>
+ :(test.after)
+test.5.end
+test.6
+*#6. addition with a right hand zero
+ description = 'addition with a right hand zero'
+ expected = 3
+ property = 'answer'
+ input.question = 'What is 3 plus 0?'
+ :<compiled>
+ :(test.after)
+test.6.end
+test.7
+*#7. more addition
+ description = 'more addition'
+ expected = 55
+ property = 'answer'
+ input.question = 'What is 53 plus 2?'
+ :<compiled>
+ :(test.after)
+test.7.end
+test.8
+*#8. addition with negative numbers
+ description = 'addition with negative numbers'
+ expected = -11
+ property = 'answer'
+ input.question = 'What is -1 plus -10?'
+ :<compiled>
+ :(test.after)
+test.8.end
+test.9
+*#9. large addition
+ description = 'large addition'
+ expected = 45801
+ property = 'answer'
+ input.question = 'What is 123 plus 45678?'
+ :<compiled>
+ :(test.after)
+test.9.end
+test.10
+*#10. subtraction
+ description = 'subtraction'
+ expected = 16
+ property = 'answer'
+ input.question = 'What is 4 minus -12?'
+ :<compiled>
+ :(test.after)
+test.10.end
+test.11
+*#11. multiplication
+ description = 'multiplication'
+ expected = -75
+ property = 'answer'
+ input.question = 'What is -3 multiplied by 25?'
+ :<compiled>
+ :(test.after)
+test.11.end
+test.12
+*#12. division
+ description = 'division'
+ expected = -11
+ property = 'answer'
+ input.question = 'What is 33 divided by -3?'
+ :<compiled>
+ :(test.after)
+test.12.end
+test.13
+*#13. multiple additions
+ description = 'multiple additions'
+ expected = 3
+ property = 'answer'
+ input.question = 'What is 1 plus 1 plus 1?'
+ :<compiled>
+ :(test.after)
+test.13.end
+test.14
+*#14. addition and subtraction
+ description = 'addition and subtraction'
+ expected = 8
+ property = 'answer'
+ input.question = 'What is 1 plus 5 minus -2?'
+ :<compiled>
+ :(test.after)
+test.14.end
+test.15
+*#15. multiple subtraction
+ description = 'multiple subtraction'
+ expected = 3
+ property = 'answer'
+ input.question = 'What is 20 minus 4 minus 13?'
+ :<compiled>
+ :(test.after)
+test.15.end
+test.16
+*#16. subtraction then addition
+ description = 'subtraction then addition'
+ expected = 14
+ property = 'answer'
+ input.question = 'What is 17 minus 6 plus 3?'
+ :<compiled>
+ :(test.after)
+test.16.end
+test.17
+*#17. multiple multiplication
+ description = 'multiple multiplication'
+ expected = -12
+ property = 'answer'
+ input.question = 'What is 2 multiplied by -2 multiplied by 3?'
+ :<compiled>
+ :(test.after)
+test.17.end
+test.18
+*#18. addition and multiplication
+ description = 'addition and multiplication'
+ expected = -8
+ property = 'answer'
+ input.question = 'What is -3 plus 7 multiplied by -2?'
+ :<compiled>
+ :(test.after)
+test.18.end
+test.19
+*#19. multiple division
+ description = 'multiple division'
+ expected = 2
+ property = 'answer'
+ input.question = 'What is -12 divided by 2 divided by -3?'
+ :<compiled>
+ :(test.after)
+test.19.end
+test.20
+*#20. unknown operation
+ description = 'unknown operation'
+ expected = 'unknown operation'
+ property = 'answer'
+ input.question = 'What is 52 cubed?'
+ :<compiled>
+ :(test.after)
+test.20.end
+test.21
+*#21. Non math question
+ description = 'Non math question'
+ expected = 'unknown operation'
+ property = 'answer'
+ input.question = 'Who is the President of the United States?'
+ :<compiled>
+ :(test.after)
+test.21.end
+test.22
+*#22. reject problem missing an operand
+ description = 'reject problem missing an operand'
+ expected = 'syntax error'
+ property = 'answer'
+ input.question = 'What is 1 plus?'
+ :<compiled>
+ :(test.after)
+test.22.end
+test.23
+*#23. reject problem with no operands or operators
+ description = 'reject problem with no operands or operators'
+ expected = 'syntax error'
+ property = 'answer'
+ input.question = 'What is?'
+ :<compiled>
+ :(test.after)
+test.23.end
+test.24
+*#24. reject two operations in a row
+ description = 'reject two operations in a row'
+ expected = 'syntax error'
+ property = 'answer'
+ input.question = 'What is 1 plus plus 2?'
+ :<compiled>
+ :(test.after)
+test.24.end
+test.25
+*#25. reject two numbers in a row
+ description = 'reject two numbers in a row'
+ expected = 'syntax error'
+ property = 'answer'
+ input.question = 'What is 1 plus 2 1?'
+ :<compiled>
+ :(test.after)
+test.25.end
+test.26
+*#26. reject postfix notation
+ description = 'reject postfix notation'
+ expected = 'syntax error'
+ property = 'answer'
+ input.question = 'What is 1 2 plus?'
+ :<compiled>
+ :(test.after)
+test.26.end
+test.27
+*#27. reject prefix notation
+ description = 'reject prefix notation'
+ expected = 'syntax error'
+ property = 'answer'
+ input.question = 'What is plus 1 2?'
+ :<compiled>
+ :(test.after)
+test.27.end
+tests.done
+ output = test.count " tests. " pass.count " passes, " fail.count " failures."
+ &CODE = fail.count
+END

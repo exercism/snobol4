@@ -1,0 +1,241 @@
+-include 'bq.sno'
+-include 'lib/inhale.sno'
+-include 'lib/whereami.sno'
+-include 'lib/cmprep.sno'
+-include 'lib/nextword.sno'
+-include 'lib/listtests.sno'
+ pass.count = 0
+ fail.count = 0
+ test.count = 0
+ corecode = inhale('./sgf-parsing.sno') :s(file.exists)
+ output = 'file ./sgf-parsing.sno not found' :(end)
+file.exists
+ codeblock = corecode '; :(test.after)'
+ compiled = code(codeblock)
+ testlist = host(0)
+ testlist pos(0) "-list" rpos(0) :f(test.numbers)
+ listtests()
+ :(end)
+test.numbers
+ ident(testlist) :f(test.loop)
+ testlist = '1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23'
+test.loop
+ testitem = nextword(testlist)
+ testno = testitem[1]
+ :($('test.' testno))
+test.after
+ output = cmprep(description, result, expected)
+ ident(testitem[2]) :s(tests.done)
+ testlist = testitem[2]
+ :(test.loop)
+test.1
+*#1. empty input
+ description = 'empty input'
+ expected = 'tree missing'
+ property = 'parse'
+ input.encoded = ''
+ :<compiled>
+ :(test.after)
+test.1.end
+test.2
+*#2. tree with no nodes
+ description = 'tree with no nodes'
+ expected = 'tree with no nodes'
+ property = 'parse'
+ input.encoded = '()'
+ :<compiled>
+ :(test.after)
+test.2.end
+test.3
+*#3. node without tree
+ description = 'node without tree'
+ expected = 'tree missing'
+ property = 'parse'
+ input.encoded = ';'
+ :<compiled>
+ :(test.after)
+test.3.end
+test.4
+*#4. node without properties
+ description = 'node without properties'
+ expected = '()'
+ property = 'parse'
+ input.encoded = '(;)'
+ :<compiled>
+ :(test.after)
+test.4.end
+test.5
+*#5. single node tree
+ description = 'single node tree'
+ expected = '(A[B])'
+ property = 'parse'
+ input.encoded = '(;A[B])'
+ :<compiled>
+ :(test.after)
+test.5.end
+test.6
+*#6. multiple properties
+ description = 'multiple properties'
+ expected = '(A[b]C[d])'
+ property = 'parse'
+ input.encoded = '(;A[b]C[d])'
+ :<compiled>
+ :(test.after)
+test.6.end
+test.7
+*#7. properties without delimiter
+ description = 'properties without delimiter'
+ expected = 'properties without delimiter'
+ property = 'parse'
+ input.encoded = '(;A)'
+ :<compiled>
+ :(test.after)
+test.7.end
+test.8
+*#8. all lowercase property
+ description = 'all lowercase property'
+ expected = 'property must be in uppercase'
+ property = 'parse'
+ input.encoded = '(;a[b])'
+ :<compiled>
+ :(test.after)
+test.8.end
+test.9
+*#9. upper and lowercase property
+ description = 'upper and lowercase property'
+ expected = 'property must be in uppercase'
+ property = 'parse'
+ input.encoded = '(;Aa[b])'
+ :<compiled>
+ :(test.after)
+test.9.end
+test.10
+*#10. two nodes
+ description = 'two nodes'
+ expected = '(A[B](B[C]))'
+ property = 'parse'
+ input.encoded = '(;A[B];B[C])'
+ :<compiled>
+ :(test.after)
+test.10.end
+test.11
+*#11. two child trees
+ description = 'two child trees'
+ expected = '(A[B](B[C])(C[D]))'
+ property = 'parse'
+ input.encoded = '(;A[B](;B[C])(;C[D]))'
+ :<compiled>
+ :(test.after)
+test.11.end
+test.12
+*#12. multiple property values
+ description = 'multiple property values'
+ expected = '(A[b][c][d])'
+ property = 'parse'
+ input.encoded = '(;A[b][c][d])'
+ :<compiled>
+ :(test.after)
+test.12.end
+test.13
+*#13. within property values, whitespace characters such as tab are converted to spaces
+ description = 'within property values, whitespace characters such as tab are converted to spaces'
+ expected = '(A[hello  world])'
+ property = 'parse'
+ input.encoded = '(;A[hello' char(9) '' char(9) 'world])'
+ :<compiled>
+ :(test.after)
+test.13.end
+test.14
+*#14. within property values, newlines remain as newlines
+ description = 'within property values, newlines remain as newlines'
+ expected = '(A[hello' char(10) '' char(10) 'world])'
+ property = 'parse'
+ input.encoded = '(;A[hello' char(10) '' char(10) 'world])'
+ :<compiled>
+ :(test.after)
+test.14.end
+test.15
+*#15. escaped closing bracket within property value becomes just a closing bracket
+ description = 'escaped closing bracket within property value becomes just a closing bracket'
+ expected = '(A[]])'
+ property = 'parse'
+ input.encoded = '(;A[\]])'
+ :<compiled>
+ :(test.after)
+test.15.end
+test.16
+*#16. escaped backslash in property value becomes just a backslash
+ description = 'escaped backslash in property value becomes just a backslash'
+ expected = '(A[\])'
+ property = 'parse'
+ input.encoded = '(;A[\\])'
+ :<compiled>
+ :(test.after)
+test.16.end
+test.17
+*#17. opening bracket within property value doesn't need to be escaped
+ description = "opening bracket within property value doesn't need to be escaped"
+ expected = '(A[x[y]z][foo]B[bar](C[baz]))'
+ property = 'parse'
+ input.encoded = '(;A[x[y\]z][foo]B[bar];C[baz])'
+ :<compiled>
+ :(test.after)
+test.17.end
+test.18
+*#18. semicolon in property value doesn't need to be escaped
+ description = "semicolon in property value doesn't need to be escaped"
+ expected = '(A[a;b][foo]B[bar](C[baz]))'
+ property = 'parse'
+ input.encoded = '(;A[a;b][foo]B[bar];C[baz])'
+ :<compiled>
+ :(test.after)
+test.18.end
+test.19
+*#19. parentheses in property value don't need to be escaped
+ description = "parentheses in property value don't need to be escaped"
+ expected = '(A[x(y)z][foo]B[bar](C[baz]))'
+ property = 'parse'
+ input.encoded = '(;A[x(y)z][foo]B[bar];C[baz])'
+ :<compiled>
+ :(test.after)
+test.19.end
+test.20
+*#20. escaped tab in property value is converted to space
+ description = 'escaped tab in property value is converted to space'
+ expected = '(A[hello world])'
+ property = 'parse'
+ input.encoded = '(;A[hello\' char(9) 'world])'
+ :<compiled>
+ :(test.after)
+test.20.end
+test.21
+*#21. escaped newline in property value is converted to nothing at all
+ description = 'escaped newline in property value is converted to nothing at all'
+ expected = '(A[helloworld])'
+ property = 'parse'
+ input.encoded = '(;A[hello\' char(10) 'world])'
+ :<compiled>
+ :(test.after)
+test.21.end
+test.22
+*#22. escaped t and n in property value are just letters, not whitespace
+ description = 'escaped t and n in property value are just letters, not whitespace'
+ expected = '(A[t = t and n = n])'
+ property = 'parse'
+ input.encoded = '(;A[\t = t and \n = n])'
+ :<compiled>
+ :(test.after)
+test.22.end
+test.23
+*#23. mixing various kinds of whitespace and escaped characters in property value
+ description = 'mixing various kinds of whitespace and escaped characters in property value'
+ expected = '(A[]b' char(10) 'cd  e\ ]])'
+ property = 'parse'
+ input.encoded = '(;A[\]b' char(10) 'c\' char(10) 'd' char(9) '' char(9) 'e\\ \' char(10) '\]])'
+ :<compiled>
+ :(test.after)
+test.23.end
+tests.done
+ output = test.count " tests. " pass.count " passes, " fail.count " failures."
+ &CODE = fail.count
+END

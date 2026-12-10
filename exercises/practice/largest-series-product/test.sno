@@ -1,0 +1,184 @@
+-include 'bq.sno'
+-include 'lib/inhale.sno'
+-include 'lib/whereami.sno'
+-include 'lib/cmprep.sno'
+-include 'lib/nextword.sno'
+-include 'lib/listtests.sno'
+ pass.count = 0
+ fail.count = 0
+ test.count = 0
+ corecode = inhale('./largest-series-product.sno') :s(file.exists)
+ output = 'file ./largest-series-product.sno not found' :(end)
+file.exists
+ codeblock = corecode '; :(test.after)'
+ compiled = code(codeblock)
+ testlist = host(0)
+ testlist pos(0) "-list" rpos(0) :f(test.numbers)
+ listtests()
+ :(end)
+test.numbers
+ ident(testlist) :f(test.loop)
+ testlist = '1 2 3 4 5 6 7 8 9 10 11 12 13 14 15'
+test.loop
+ testitem = nextword(testlist)
+ testno = testitem<1>
+ :($('test.' testno))
+test.after
+ output = cmprep(description, result, expected)
+ ident(testitem<2>) :s(tests.done)
+ testlist = testitem<2>
+ :(test.loop)
+test.1
+*#1. finds the largest product if span equals length
+ description = 'finds the largest product if span equals length'
+ expected = 18
+ property = 'largestProduct'
+ input.digits = '29'
+ input.span = 2
+ :<compiled>
+ :(test.after)
+test.1.end
+test.2
+*#2. can find the largest product of 2 with numbers in order
+ description = 'can find the largest product of 2 with numbers in order'
+ expected = 72
+ property = 'largestProduct'
+ input.digits = '0123456789'
+ input.span = 2
+ :<compiled>
+ :(test.after)
+test.2.end
+test.3
+*#3. can find the largest product of 2
+ description = 'can find the largest product of 2'
+ expected = 48
+ property = 'largestProduct'
+ input.digits = '576802143'
+ input.span = 2
+ :<compiled>
+ :(test.after)
+test.3.end
+test.4
+*#4. can find the largest product of 3 with numbers in order
+ description = 'can find the largest product of 3 with numbers in order'
+ expected = 504
+ property = 'largestProduct'
+ input.digits = '0123456789'
+ input.span = 3
+ :<compiled>
+ :(test.after)
+test.4.end
+test.5
+*#5. can find the largest product of 3
+ description = 'can find the largest product of 3'
+ expected = 270
+ property = 'largestProduct'
+ input.digits = '1027839564'
+ input.span = 3
+ :<compiled>
+ :(test.after)
+test.5.end
+test.6
+*#6. can find the largest product of 5 with numbers in order
+ description = 'can find the largest product of 5 with numbers in order'
+ expected = 15120
+ property = 'largestProduct'
+ input.digits = '0123456789'
+ input.span = 5
+ :<compiled>
+ :(test.after)
+test.6.end
+test.7
+*#7. can get the largest product of a big number
+ description = 'can get the largest product of a big number'
+ expected = 23520
+ property = 'largestProduct'
+ input.digits = '73167176531330624919225119674426574742355349194934'
+ input.span = 6
+ :<compiled>
+ :(test.after)
+test.7.end
+test.8
+*#8. reports zero if the only digits are zero
+ description = 'reports zero if the only digits are zero'
+ expected = 0
+ property = 'largestProduct'
+ input.digits = '0000'
+ input.span = 2
+ :<compiled>
+ :(test.after)
+test.8.end
+test.9
+*#9. reports zero if all spans include zero
+ description = 'reports zero if all spans include zero'
+ expected = 0
+ property = 'largestProduct'
+ input.digits = '99099'
+ input.span = 3
+ :<compiled>
+ :(test.after)
+test.9.end
+test.10
+*#10. rejects span longer than string length
+ description = 'rejects span longer than string length'
+ expected = 'span must not exceed string length'
+ property = 'largestProduct'
+ input.digits = '123'
+ input.span = 4
+ :<compiled>
+ :(test.after)
+test.10.end
+test.11
+*#11. reports 1 for empty string and empty product (0 span)
+ description = 'reports 1 for empty string and empty product (0 span)'
+ expected = 1
+ property = 'largestProduct'
+ input.digits = ''
+ input.span = 0
+ :<compiled>
+ :(test.after)
+test.11.end
+test.12
+*#12. reports 1 for nonempty string and empty product (0 span)
+ description = 'reports 1 for nonempty string and empty product (0 span)'
+ expected = 1
+ property = 'largestProduct'
+ input.digits = '123'
+ input.span = 0
+ :<compiled>
+ :(test.after)
+test.12.end
+test.13
+*#13. rejects empty string and nonzero span
+ description = 'rejects empty string and nonzero span'
+ expected = 'span must not exceed string length'
+ property = 'largestProduct'
+ input.digits = ''
+ input.span = 1
+ :<compiled>
+ :(test.after)
+test.13.end
+test.14
+*#14. rejects invalid character in digits
+ description = 'rejects invalid character in digits'
+ expected = 'digits input must only contain digits'
+ property = 'largestProduct'
+ input.digits = '1234a5'
+ input.span = 2
+ :<compiled>
+ :(test.after)
+test.14.end
+test.15
+*#15. rejects negative span
+ description = 'rejects negative span'
+ expected = 'span must not be negative'
+ property = 'largestProduct'
+ input.digits = '12345'
+ input.span = -1
+ :<compiled>
+ :(test.after)
+test.15.end
+tests.done
+ output = test.count " tests. " pass.count " passes, " fail.count " failures."
+ &CODE = fail.count
+END
