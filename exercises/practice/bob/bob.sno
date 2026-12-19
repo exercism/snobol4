@@ -1,4 +1,4 @@
- INPUT.HEYBOB = IDENT(DESCRIPTION) INPUT
-* Output to RESULT
+* STRING data from INPUT.HEYBOB
+* Output to RESULT as STRING
  RESULT = 'Whatever.'
 END

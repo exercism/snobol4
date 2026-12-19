@@ -41,7 +41,7 @@
         "uuid": "75a43637-950f-4711-ad78-5238ce0857a4",
         "practices": [],
         "prerequisites": [],
-        "difficulty": 1
+        "difficulty": 3
       },
       {
         "slug": "hello-world",
@@ -65,7 +65,7 @@
         "uuid": "504253bc-e809-436a-a5c1-de79cdeb0897",
         "practices": [],
         "prerequisites": [],
-        "difficulty": 2
+        "difficulty": 3
       },
       {
         "slug": "raindrops",
@@ -89,7 +89,7 @@
         "uuid": "037d7a32-c202-43e3-ab3f-ec9406d0b84d",
         "practices": [],
         "prerequisites": [],
-        "difficulty": 2
+        "difficulty": 3
       },
       {
         "slug": "bob",
@@ -97,7 +97,7 @@
         "uuid": "73aaf2aa-7984-48b2-9dd4-273d7519963b",
         "practices": [],
         "prerequisites": [],
-        "difficulty": 1
+        "difficulty": 4
       },
       {
         "slug": "collatz-conjecture",
@@ -113,7 +113,7 @@
         "uuid": "5b4aa8b2-a9e7-4f3a-bf1e-97ecb2c14e42",
         "practices": [],
         "prerequisites": [],
-        "difficulty": 2
+        "difficulty": 3
       },
       {
         "slug": "matching-brackets",
@@ -121,14 +121,14 @@
         "uuid": "f3c66d57-acc4-4933-a2d6-03033ce1c2c9",
         "practices": [],
         "prerequisites": [],
-        "difficulty": 2
+        "difficulty": 4
       },{
         "slug": "circular-buffer",
         "name": "Circular Buffer",
         "uuid": "cb5447ae-3e4f-4302-9eb4-f0449efcebab",
         "practices": [],
         "prerequisites": [],
-        "difficulty": 3
+        "difficulty": 6
       },
       {
         "slug": "run-length-encoding",
@@ -136,7 +136,7 @@
         "uuid": "3f738b88-9537-46e8-a3c5-d6d62130239d",
         "practices": [],
         "prerequisites": [],
-        "difficulty": 3
+        "difficulty": 7
       },
       {
         "slug": "wordy",
@@ -144,7 +144,7 @@
         "uuid": "28bb5048-ed6e-4648-a7e1-35509f40317c",
         "practices": [],
         "prerequisites": [],
-        "difficulty": 6
+        "difficulty": 8
       },
       {
         "slug": "pig-latin",
@@ -152,7 +152,7 @@
         "uuid": "b557aa8e-6cd3-4497-a690-52cec712a2fb",
         "practices": [],
         "prerequisites": [],
-        "difficulty": 4
+        "difficulty": 6
       },
       {
         "slug": "series",
@@ -160,7 +160,7 @@
         "uuid": "63ab3048-b5ee-4cac-bf0c-583dcc5fbcab",
         "practices": [],
         "prerequisites": [],
-        "difficulty": 2
+        "difficulty": 4
       },
       {
         "slug": "largest-series-product",
@@ -168,7 +168,7 @@
         "uuid": "f8014d08-8c51-46f9-be2c-722998bda04a",
         "practices": [],
         "prerequisites": [],
-        "difficulty": 3
+        "difficulty": 5
       },
       {
         "slug": "sgf-parsing",
@@ -176,7 +176,7 @@
         "uuid": "2f3c22f2-0d50-4221-ac6c-6b4c50c9dd55",
         "practices": [],
         "prerequisites": [],
-        "difficulty": 7
+        "difficulty": 10
       },
       {
         "slug": "two-fer",
@@ -192,7 +192,7 @@
         "uuid": "1b784215-18cc-417d-8b74-cd13537518cd",
         "practices": [],
         "prerequisites": [],
-        "difficulty": 1
+        "difficulty": 3
       },
       {
         "slug": "kindergarten-garden",
@@ -200,7 +200,7 @@
         "uuid": "1a9a9c0a-89a7-4984-957e-c8c5c2567d1c",
         "practices": [],
         "prerequisites": [],
-        "difficulty": 2
+        "difficulty": 5
       },
       {
         "slug": "sublist",
@@ -208,7 +208,7 @@
         "uuid": "44529a3c-9823-4155-8d9c-af80317a8ad1",
         "practices": [],
         "prerequisites": [],
-        "difficulty": 2
+        "difficulty": 5
       },
       {
         "slug": "micro-blog",
@@ -216,7 +216,7 @@
         "uuid": "670de1f1-c15a-4a98-bbcc-3e9f07e51cc6",
         "practices": [],
         "prerequisites": [],
-        "difficulty": 2
+        "difficulty": 3
       },
       {
         "slug": "affine-cipher",
@@ -224,7 +224,7 @@
         "uuid": "627d9f54-e10c-49b2-b965-b0a71ad363b2",
         "practices": [],
         "prerequisites": [],
-        "difficulty": 3
+        "difficulty": 8
       }
     ]
   },
