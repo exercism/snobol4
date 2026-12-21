@@ -8,8 +8,8 @@ A pattern is a value: you build it from smaller patterns, store it in a variable
 Patterns backtrack, and they can call themselves, so they match nested text that no regular expression can, such as balanced parentheses:
 
 ```snobol4
-        balanced  =  ('(' ARBNO(NOTANY('()') | *balanced) ')') . OUTPUT
-        '(a(b)(b)a)'  ?  POS(0) balanced RPOS(0)
+ balanced  =  ('(' ARBNO(NOTANY('()') | *balanced) ')') . OUTPUT
+ '(a(b)(b)a)'  ?  POS(0) balanced RPOS(0)
 ```
 
 `. OUTPUT` prints each balanced group in the order its closing parenthesis is found, once the whole match succeeds:
@@ -23,8 +23,8 @@ Patterns backtrack, and they can call themselves, so they match nested text that
 The same idea splits a string into words, one per line, in a single statement:
 
 ```snobol4
-        subject = "Don't stop -- well-known words, here!"
-        subject ? POS(0) ARBNO(SPAN(&LCASE &UCASE "-'") . OUTPUT | NOTANY(&LCASE &UCASE "-'")) RPOS(0)
+ subject = "Don't stop -- well-known words, here!"
+ subject ? POS(0) ARBNO(SPAN(&LCASE &UCASE "-'") . OUTPUT | NOTANY(&LCASE &UCASE "-'")) RPOS(0)
 ```
 
 It prints:
