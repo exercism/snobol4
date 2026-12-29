@@ -1,0 +1,6 @@
+* STRING data from INPUT.MSG
+* INTEGER data from INPUT.RAILS
+* STRING data from PROPERTY
+* Output to RESULT as STRING
+ RESULT = ''
+END

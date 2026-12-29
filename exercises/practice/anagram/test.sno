@@ -1,0 +1,204 @@
+-include 'bq.sno'
+-include 'lib/inhale.sno'
+-include 'lib/whereami.sno'
+-include 'lib/cmprep.sno'
+-include 'lib/nextword.sno'
+-include 'lib/listtests.sno'
+ pass.count = 0
+ fail.count = 0
+ test.count = 0
+ corecode = inhale('./anagram.sno') :s(file.exists)
+ output = 'file ./anagram.sno not found' :(end)
+file.exists
+ codeblock = corecode '; :(test.after)'
+ compiled = code(codeblock)
+ testlist = host(0)
+ testlist pos(0) "-list" rpos(0) :f(test.numbers)
+ listtests()
+ :(end)
+test.numbers
+ ident(testlist) :f(test.loop)
+ testlist = '1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17'
+test.loop
+ testitem = nextword(testlist)
+ testno = testitem<1>
+ :($('test.' testno))
+test.after
+ output = cmprep(description, result, expected)
+ ident(testitem<2>) :s(tests.done)
+ testlist = testitem<2>
+ :(test.loop)
+test.1
+*#1. no matches
+ description = 'no matches'
+ expected = ''
+ property = 'findAnagrams'
+ input.subject = 'diaper'
+ input.candidates = 'hello;world;zombies;pants'
+ :<compiled>
+ :(test.after)
+test.1.end
+test.2
+*#2. detects two anagrams
+ description = 'detects two anagrams'
+ expected = 'lemons;melons'
+ property = 'findAnagrams'
+ input.subject = 'solemn'
+ input.candidates = 'lemons;cherry;melons'
+ :<compiled>
+ :(test.after)
+test.2.end
+test.3
+*#3. does not detect anagram subsets
+ description = 'does not detect anagram subsets'
+ expected = ''
+ property = 'findAnagrams'
+ input.subject = 'good'
+ input.candidates = 'dog;goody'
+ :<compiled>
+ :(test.after)
+test.3.end
+test.4
+*#4. detects anagram
+ description = 'detects anagram'
+ expected = 'inlets'
+ property = 'findAnagrams'
+ input.subject = 'listen'
+ input.candidates = 'enlists;google;inlets;banana'
+ :<compiled>
+ :(test.after)
+test.4.end
+test.5
+*#5. detects three anagrams
+ description = 'detects three anagrams'
+ expected = 'gallery;regally;largely'
+ property = 'findAnagrams'
+ input.subject = 'allergy'
+ input.candidates = 'gallery;ballerina;regally;clergy;largely;leading'
+ :<compiled>
+ :(test.after)
+test.5.end
+test.6
+*#6. detects multiple anagrams with different case
+ description = 'detects multiple anagrams with different case'
+ expected = 'Eons;ONES'
+ property = 'findAnagrams'
+ input.subject = 'nose'
+ input.candidates = 'Eons;ONES'
+ :<compiled>
+ :(test.after)
+test.6.end
+test.7
+*#7. does not detect non-anagrams with identical checksum
+ description = 'does not detect non-anagrams with identical checksum'
+ expected = ''
+ property = 'findAnagrams'
+ input.subject = 'mass'
+ input.candidates = 'last'
+ :<compiled>
+ :(test.after)
+test.7.end
+test.8
+*#8. detects anagrams case-insensitively
+ description = 'detects anagrams case-insensitively'
+ expected = 'Carthorse'
+ property = 'findAnagrams'
+ input.subject = 'Orchestra'
+ input.candidates = 'cashregister;Carthorse;radishes'
+ :<compiled>
+ :(test.after)
+test.8.end
+test.9
+*#9. detects anagrams using case-insensitive subject
+ description = 'detects anagrams using case-insensitive subject'
+ expected = 'carthorse'
+ property = 'findAnagrams'
+ input.subject = 'Orchestra'
+ input.candidates = 'cashregister;carthorse;radishes'
+ :<compiled>
+ :(test.after)
+test.9.end
+test.10
+*#10. detects anagrams using case-insensitive possible matches
+ description = 'detects anagrams using case-insensitive possible matches'
+ expected = 'Carthorse'
+ property = 'findAnagrams'
+ input.subject = 'orchestra'
+ input.candidates = 'cashregister;Carthorse;radishes'
+ :<compiled>
+ :(test.after)
+test.10.end
+test.11
+*#11. does not detect an anagram if the original word is repeated
+ description = 'does not detect an anagram if the original word is repeated'
+ expected = ''
+ property = 'findAnagrams'
+ input.subject = 'go'
+ input.candidates = 'goGoGO'
+ :<compiled>
+ :(test.after)
+test.11.end
+test.12
+*#12. anagrams must use all letters exactly once
+ description = 'anagrams must use all letters exactly once'
+ expected = ''
+ property = 'findAnagrams'
+ input.subject = 'tapper'
+ input.candidates = 'patter'
+ :<compiled>
+ :(test.after)
+test.12.end
+test.13
+*#13. words are not anagrams of themselves
+ description = 'words are not anagrams of themselves'
+ expected = ''
+ property = 'findAnagrams'
+ input.subject = 'BANANA'
+ input.candidates = 'BANANA'
+ :<compiled>
+ :(test.after)
+test.13.end
+test.14
+*#14. words are not anagrams of themselves even if letter case is partially different
+ description = 'words are not anagrams of themselves even if letter case is partially different'
+ expected = ''
+ property = 'findAnagrams'
+ input.subject = 'BANANA'
+ input.candidates = 'Banana'
+ :<compiled>
+ :(test.after)
+test.14.end
+test.15
+*#15. words are not anagrams of themselves even if letter case is completely different
+ description = 'words are not anagrams of themselves even if letter case is completely different'
+ expected = ''
+ property = 'findAnagrams'
+ input.subject = 'BANANA'
+ input.candidates = 'banana'
+ :<compiled>
+ :(test.after)
+test.15.end
+test.16
+*#16. words other than themselves can be anagrams
+ description = 'words other than themselves can be anagrams'
+ expected = 'Silent'
+ property = 'findAnagrams'
+ input.subject = 'LISTEN'
+ input.candidates = 'LISTEN;Silent'
+ :<compiled>
+ :(test.after)
+test.16.end
+test.17
+*#17. different characters may have the same bytes
+ description = 'different characters may have the same bytes'
+ expected = ''
+ property = 'findAnagrams'
+ input.subject = 'a⬂'
+ input.candidates = '€a'
+ :<compiled>
+ :(test.after)
+test.17.end
+tests.done
+ output = test.count " tests. " pass.count " passes, " fail.count " failures."
+ &CODE = fail.count
+END

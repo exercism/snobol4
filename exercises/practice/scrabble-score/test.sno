@@ -1,0 +1,133 @@
+-include 'bq.sno'
+-include 'lib/inhale.sno'
+-include 'lib/whereami.sno'
+-include 'lib/cmprep.sno'
+-include 'lib/nextword.sno'
+-include 'lib/listtests.sno'
+ pass.count = 0
+ fail.count = 0
+ test.count = 0
+ corecode = inhale('./scrabble-score.sno') :s(file.exists)
+ output = 'file ./scrabble-score.sno not found' :(end)
+file.exists
+ codeblock = corecode '; :(test.after)'
+ compiled = code(codeblock)
+ testlist = host(0)
+ testlist pos(0) "-list" rpos(0) :f(test.numbers)
+ listtests()
+ :(end)
+test.numbers
+ ident(testlist) :f(test.loop)
+ testlist = '1 2 3 4 5 6 7 8 9 10 11'
+test.loop
+ testitem = nextword(testlist)
+ testno = testitem<1>
+ :($('test.' testno))
+test.after
+ output = cmprep(description, result, expected)
+ ident(testitem<2>) :s(tests.done)
+ testlist = testitem<2>
+ :(test.loop)
+test.1
+*#1. lowercase letter
+ description = 'lowercase letter'
+ expected = 1
+ property = 'score'
+ input.word = 'a'
+ :<compiled>
+ :(test.after)
+test.1.end
+test.2
+*#2. uppercase letter
+ description = 'uppercase letter'
+ expected = 1
+ property = 'score'
+ input.word = 'A'
+ :<compiled>
+ :(test.after)
+test.2.end
+test.3
+*#3. valuable letter
+ description = 'valuable letter'
+ expected = 4
+ property = 'score'
+ input.word = 'f'
+ :<compiled>
+ :(test.after)
+test.3.end
+test.4
+*#4. short word
+ description = 'short word'
+ expected = 2
+ property = 'score'
+ input.word = 'at'
+ :<compiled>
+ :(test.after)
+test.4.end
+test.5
+*#5. short, valuable word
+ description = 'short, valuable word'
+ expected = 12
+ property = 'score'
+ input.word = 'zoo'
+ :<compiled>
+ :(test.after)
+test.5.end
+test.6
+*#6. medium word
+ description = 'medium word'
+ expected = 6
+ property = 'score'
+ input.word = 'street'
+ :<compiled>
+ :(test.after)
+test.6.end
+test.7
+*#7. medium, valuable word
+ description = 'medium, valuable word'
+ expected = 22
+ property = 'score'
+ input.word = 'quirky'
+ :<compiled>
+ :(test.after)
+test.7.end
+test.8
+*#8. long, mixed-case word
+ description = 'long, mixed-case word'
+ expected = 41
+ property = 'score'
+ input.word = 'OxyphenButazone'
+ :<compiled>
+ :(test.after)
+test.8.end
+test.9
+*#9. english-like word
+ description = 'english-like word'
+ expected = 8
+ property = 'score'
+ input.word = 'pinata'
+ :<compiled>
+ :(test.after)
+test.9.end
+test.10
+*#10. empty input
+ description = 'empty input'
+ expected = 0
+ property = 'score'
+ input.word = ''
+ :<compiled>
+ :(test.after)
+test.10.end
+test.11
+*#11. entire alphabet available
+ description = 'entire alphabet available'
+ expected = 87
+ property = 'score'
+ input.word = 'abcdefghijklmnopqrstuvwxyz'
+ :<compiled>
+ :(test.after)
+test.11.end
+tests.done
+ output = test.count " tests. " pass.count " passes, " fail.count " failures."
+ &CODE = fail.count
+END

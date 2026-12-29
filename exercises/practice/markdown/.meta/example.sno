@@ -1,0 +1,31 @@
+  DEFINE('inline(text)inside')  :(inline_end)
+inline
+  text ? '__' BREAK('_') . inside '__' = '<strong>' inside '</strong>'
++                                                               :S(inline)
+inline_em
+  text ? '_' BREAK('_') . inside '_' = '<em>' inside '</em>'
++                                                               :S(inline_em)
+  inline = text  :(RETURN)
+inline_end
+*-------------------------------------------------------------------------------
+  line_feed = CHAR(10)
+  lines = INPUT.MARKDOWN line_feed
+  RESULT =
+  in_list =
+next_line
+  lines ? POS(0) BREAK(line_feed) . line line_feed =  :F(finish)
+  line ? POS(0) '* ' REM . item  :S(list_item)
+  RESULT = DIFFER(in_list) RESULT '</ul>'
+  in_list =
+  line ? POS(0) SPAN('#') . marks ' ' REM . title  :F(paragraph)
+  level = LE(SIZE(marks), 6) SIZE(marks)  :F(paragraph)
+  RESULT = RESULT '<h' level '>' inline(title) '</h' level '>'  :(next_line)
+paragraph
+  RESULT = RESULT '<p>' inline(line) '</p>'  :(next_line)
+list_item
+  RESULT = IDENT(in_list) RESULT '<ul>'
+  in_list = 1
+  RESULT = RESULT '<li>' inline(item) '</li>'  :(next_line)
+finish
+  RESULT = DIFFER(in_list) RESULT '</ul>'
+END

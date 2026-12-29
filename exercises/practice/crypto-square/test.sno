@@ -1,0 +1,106 @@
+-include 'bq.sno'
+-include 'lib/inhale.sno'
+-include 'lib/whereami.sno'
+-include 'lib/cmprep.sno'
+-include 'lib/nextword.sno'
+-include 'lib/listtests.sno'
+ pass.count = 0
+ fail.count = 0
+ test.count = 0
+ corecode = inhale('./crypto-square.sno') :s(file.exists)
+ output = 'file ./crypto-square.sno not found' :(end)
+file.exists
+ codeblock = corecode '; :(test.after)'
+ compiled = code(codeblock)
+ testlist = host(0)
+ testlist pos(0) "-list" rpos(0) :f(test.numbers)
+ listtests()
+ :(end)
+test.numbers
+ ident(testlist) :f(test.loop)
+ testlist = '1 2 3 4 5 6 7 8'
+test.loop
+ testitem = nextword(testlist)
+ testno = testitem<1>
+ :($('test.' testno))
+test.after
+ output = cmprep(description, result, expected)
+ ident(testitem<2>) :s(tests.done)
+ testlist = testitem<2>
+ :(test.loop)
+test.1
+*#1. empty plaintext results in an empty ciphertext
+ description = 'empty plaintext results in an empty ciphertext'
+ expected = ''
+ property = 'ciphertext'
+ input.plaintext = ''
+ :<compiled>
+ :(test.after)
+test.1.end
+test.2
+*#2. normalization results in empty plaintext
+ description = 'normalization results in empty plaintext'
+ expected = ''
+ property = 'ciphertext'
+ input.plaintext = '... --- ...'
+ :<compiled>
+ :(test.after)
+test.2.end
+test.3
+*#3. Lowercase
+ description = 'Lowercase'
+ expected = 'a'
+ property = 'ciphertext'
+ input.plaintext = 'A'
+ :<compiled>
+ :(test.after)
+test.3.end
+test.4
+*#4. Remove spaces
+ description = 'Remove spaces'
+ expected = 'b'
+ property = 'ciphertext'
+ input.plaintext = '  b '
+ :<compiled>
+ :(test.after)
+test.4.end
+test.5
+*#5. Remove punctuation
+ description = 'Remove punctuation'
+ expected = '1'
+ property = 'ciphertext'
+ input.plaintext = '@1,%!'
+ :<compiled>
+ :(test.after)
+test.5.end
+test.6
+*#6. 9 character plaintext results in 3 chunks of 3 characters
+ description = '9 character plaintext results in 3 chunks of 3 characters'
+ expected = 'tsf hiu isn'
+ property = 'ciphertext'
+ input.plaintext = 'This is fun!'
+ :<compiled>
+ :(test.after)
+test.6.end
+test.7
+*#7. 8 character plaintext results in 3 chunks, the last one with a trailing space
+ description = '8 character plaintext results in 3 chunks, the last one with a trailing space'
+ expected = 'clu hlt io '
+ property = 'ciphertext'
+ input.plaintext = 'Chill out.'
+ :<compiled>
+ :(test.after)
+test.7.end
+test.8
+*#8. 54 character plaintext results in 8 chunks, the last two with trailing spaces
+ description = '54 character plaintext results in 8 chunks, the last two with trailing spaces'
+ expected = 'imtgdvs fearwer mayoogo anouuio ntnnlvt wttddes aohghn  sseoau '
+ property = 'ciphertext'
+ input.plaintext = 'If man was meant to stay on the ground, god would have given us roots.'
+ :<compiled>
+ :(test.after)
+test.8.end
+tests.done
+ output = test.count " tests. " pass.count " passes, " fail.count " failures."
+ &CODE = fail.count
+END

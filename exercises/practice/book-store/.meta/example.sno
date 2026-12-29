@@ -1,0 +1,16 @@
+  basket = INPUT.BASKET
+  groups = ARRAY(5, 0)
+next_group
+  size = 0
+  title = 0
+next_title
+  title = LT(title, 5) title + 1  :F(count_group)
+  basket ? title =  :F(next_title)
+  size = size + 1  :(next_title)
+count_group
+  groups[size] = groups[size] + 1  :S(next_group)
+  swap = groups[3]
+  swap = LT(groups[5], groups[3]) groups[5]
+  RESULT = groups[1] * 800 + groups[2] * 1520 + (groups[3] - swap) * 2160
+  RESULT = RESULT + (groups[4] + 2 * swap) * 2560 + (groups[5] - swap) * 3000
+END

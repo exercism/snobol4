@@ -1,0 +1,18 @@
+  size = SIZE(INPUT.MSG)
+  places = SUBSTR(&ALPHABET, 2, size)
+  period = 2 * (INPUT.RAILS - 1)
+  scrambled =
+  rail = -1
+next_rail
+  rail = LT(rail, INPUT.RAILS - 1) rail + 1  :F(show)
+  place = -1
+next_place
+  place = LT(place, size - 1) place + 1  :F(next_rail)
+  step = REMDR(place, period)
+  step = GE(step, INPUT.RAILS) period - step
+  mark = SUBSTR(places, place + 1, 1)
+  scrambled = EQ(step, rail) scrambled mark  :(next_place)
+show
+  RESULT = IDENT(PROPERTY, 'encode') REPLACE(scrambled, places, INPUT.MSG)
+  RESULT = IDENT(PROPERTY, 'decode') REPLACE(places, scrambled, INPUT.MSG)
+END

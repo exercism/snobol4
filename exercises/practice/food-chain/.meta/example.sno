@@ -1,0 +1,27 @@
+  animals = 'fly;spider;bird;cat;dog;goat;cow;horse;'
+  remarks = ';It wriggled and jiggled and tickled inside her.;'
++           'How absurd to swallow a bird!;Imagine that, to swallow a cat!;'
++           'What a hog, to swallow a dog!;'
++           'Just opened her throat and swallowed a goat!;'
++           "I don't know how she swallowed a cow!;She's dead, of course!;"
+  chain = "I don't know why she swallowed the fly. Perhaps she'll die."
+  wriggler = 'spider that wriggled and jiggled and tickled inside her'
+  previous =
+  verse = 0
+  RESULT =
+next_verse
+  animals ? POS(0) BREAK(';') . animal ';' =  :F(done)
+  remarks ? POS(0) BREAK(';') . remark ';' =
+  verse = verse + 1
+  caught = previous
+  caught = IDENT(previous, 'spider') wriggler
+  chain = DIFFER(previous)
++         'She swallowed the ' animal ' to catch the ' caught '.;' chain
+  previous = animal
+  (GE(verse, INPUT.STARTVERSE) LE(verse, INPUT.ENDVERSE))  :F(next_verse)
+  RESULT = DIFFER(RESULT) RESULT ';;'
+  RESULT = RESULT 'I know an old lady who swallowed a ' animal '.'
+  RESULT = DIFFER(remark) RESULT ';' remark
+  RESULT = DIFFER(animal, 'horse') RESULT ';' chain  :(next_verse)
+done
+END

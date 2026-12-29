@@ -1,0 +1,4 @@
+* INTEGER data from INPUT.RADICAND
+* Output to RESULT as INTEGER
+ RESULT = 0
+END

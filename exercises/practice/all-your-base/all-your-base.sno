@@ -1,0 +1,6 @@
+* INTEGER data from INPUT.INPUTBASE
+* STRING data from INPUT.DIGITS
+* INTEGER data from INPUT.OUTPUTBASE
+* Output to RESULT as STRING
+ RESULT = ''
+END

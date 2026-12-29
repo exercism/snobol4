@@ -1,0 +1,27 @@
+  DEFINE('connects(mark,start,goal)field,at')  :(connects_end)
+connects
+  field = board
+seed
+  field ? start  :F(grow)
+  field ? POS(at) LEN(1) = '#'  :(seed)
+grow
+  field ? '#' gap @at mark | @at mark gap '#'  :F(judge)
+  field ? POS(at) LEN(1) = '#'  :(grow)
+judge
+  field ? goal  :S(RETURN)F(FRETURN)
+connects_end
+*-------------------------------------------------------------------------------
+  board = INPUT.BOARD ';'
+strip
+  board ? ' ' =  :S(strip)
+  board ? POS(0) BREAK(';') . row
+  stride = SIZE(row) + 1
+  gap    = LEN(0) | LEN(stride - 2) | LEN(stride - 1)
+  top    = POS(0) BREAK(';O') @at 'O'
+  bottom = '#' BREAK(';') ';' RPOS(0)
+  left   = (POS(0) | ';') @at 'X'
+  right  = '#;'
+  RESULT =
+  RESULT = connects('O', top, bottom) 'O'
+  RESULT = connects('X', left, right) 'X'
+END

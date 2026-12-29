@@ -1,0 +1,6 @@
+* STRING data from INPUT.STRING
+* INTEGER data from INPUT.INDEX
+* STRING data from PROPERTY
+* Output to RESULT as STRING
+ RESULT = ''
+END

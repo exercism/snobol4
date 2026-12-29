@@ -1,0 +1,20 @@
+  year = INPUT.YEAR
+  month = INPUT.MONTH
+  lengths = '312831303130313130313031'
+  lengths ? POS(2 * month - 2) LEN(2) . length
+  length = EQ(month, 2) EQ(REMDR(year, 4), 0) 29
+  length = EQ(month, 2) EQ(REMDR(year, 100), 0) NE(REMDR(year, 400), 0) 28
+  starts = 'first:1;second:8;third:15;fourth:22;teenth:13;'
+  start = length - 6
+  starts ? INPUT.WEEK ':' BREAK(';') . start
+  names = 'Monday0Tuesday1Wednesday2Thursday3Friday4Saturday5Sunday6'
+  names ? INPUT.DAYOFWEEK LEN(1) . wanted
+  march_year = year
+  march_year = LE(month, 2) year - 1
+  march_month = REMDR(month + 9, 12)
+  days = march_year * 365 + march_year / 4 - march_year / 100
+  days = days + march_year / 400 + (153 * march_month + 2) / 5 + start - 1
+  weekday = REMDR(days + 2, 7)
+  day = start + REMDR(wanted - weekday + 7, 7)
+  RESULT = year '-' LPAD(month, 2, '0') '-' LPAD(day, 2, '0')
+END

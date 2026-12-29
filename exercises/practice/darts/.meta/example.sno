@@ -1,0 +1,6 @@
+  squared_distance  = INPUT.X * INPUT.X + INPUT.Y * INPUT.Y
+  RESULT            = 0
+  RESULT            = LE(squared_distance, 100) 1
+  RESULT            = LE(squared_distance, 25) 5
+  RESULT            = LE(squared_distance, 1) 10
+END

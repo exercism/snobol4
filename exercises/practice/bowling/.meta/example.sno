@@ -1,0 +1,47 @@
+  rolls = INPUT.PREVIOUSROLLS
+  rolls = DIFFER(rolls) rolls ';'
+  rolls = IDENT(PROPERTY, 'roll') rolls INPUT.ROLL ';'
+  frame = 1
+  ball = 1
+  pins = 10
+  left = 2
+  score = 0
+  owed = 0
+  owed_later = 0
+  extended =
+  over =
+next_roll
+  rolls ? POS(0) BREAK(';') . roll ';' =  :F(finish)
+  RESULT = 'Cannot roll after game is over'
+  DIFFER(over)  :S(done)
+  RESULT = 'Negative roll is invalid'
+  LT(roll, 0)  :S(done)
+  RESULT = 'Pin count exceeds pins on the lane'
+  GT(roll, pins)  :S(done)
+  score = score + roll * (1 + owed)
+  owed = owed_later
+  owed_later = 0
+  pins = pins - roll
+  EQ(frame, 10)  :S(last_frame)
+  (EQ(ball, 1) EQ(pins, 0))  :S(strike)
+  ball = EQ(ball, 1) 2  :S(next_roll)
+  owed = EQ(pins, 0) owed + 1  :(next_frame)
+strike
+  owed = owed + 1
+  owed_later = 1
+next_frame
+  frame = frame + 1
+  ball = 1
+  pins = 10  :(next_roll)
+last_frame
+  left = left - 1
+  left = EQ(pins, 0) IDENT(extended) left + 1
+  extended = EQ(pins, 0) 1
+  pins = EQ(pins, 0) 10
+  over = EQ(left, 0) 1  :(next_roll)
+finish
+  RESULT = 'Score cannot be taken until the end of the game'
+  RESULT = DIFFER(over) score
+  RESULT = IDENT(PROPERTY, 'roll')
+done
+END

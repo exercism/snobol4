@@ -1,0 +1,88 @@
+-include 'bq.sno'
+-include 'lib/inhale.sno'
+-include 'lib/whereami.sno'
+-include 'lib/cmprep.sno'
+-include 'lib/nextword.sno'
+-include 'lib/listtests.sno'
+ pass.count = 0
+ fail.count = 0
+ test.count = 0
+ corecode = inhale('./square-root.sno') :s(file.exists)
+ output = 'file ./square-root.sno not found' :(end)
+file.exists
+ codeblock = corecode '; :(test.after)'
+ compiled = code(codeblock)
+ testlist = host(0)
+ testlist pos(0) "-list" rpos(0) :f(test.numbers)
+ listtests()
+ :(end)
+test.numbers
+ ident(testlist) :f(test.loop)
+ testlist = '1 2 3 4 5 6'
+test.loop
+ testitem = nextword(testlist)
+ testno = testitem<1>
+ :($('test.' testno))
+test.after
+ output = cmprep(description, result, expected)
+ ident(testitem<2>) :s(tests.done)
+ testlist = testitem<2>
+ :(test.loop)
+test.1
+*#1. root of 1
+ description = 'root of 1'
+ expected = 1
+ property = 'squareRoot'
+ input.radicand = 1
+ :<compiled>
+ :(test.after)
+test.1.end
+test.2
+*#2. root of 4
+ description = 'root of 4'
+ expected = 2
+ property = 'squareRoot'
+ input.radicand = 4
+ :<compiled>
+ :(test.after)
+test.2.end
+test.3
+*#3. root of 25
+ description = 'root of 25'
+ expected = 5
+ property = 'squareRoot'
+ input.radicand = 25
+ :<compiled>
+ :(test.after)
+test.3.end
+test.4
+*#4. root of 81
+ description = 'root of 81'
+ expected = 9
+ property = 'squareRoot'
+ input.radicand = 81
+ :<compiled>
+ :(test.after)
+test.4.end
+test.5
+*#5. root of 196
+ description = 'root of 196'
+ expected = 14
+ property = 'squareRoot'
+ input.radicand = 196
+ :<compiled>
+ :(test.after)
+test.5.end
+test.6
+*#6. root of 65025
+ description = 'root of 65025'
+ expected = 255
+ property = 'squareRoot'
+ input.radicand = 65025
+ :<compiled>
+ :(test.after)
+test.6.end
+tests.done
+ output = test.count " tests. " pass.count " passes, " fail.count " failures."
+ &CODE = fail.count
+END

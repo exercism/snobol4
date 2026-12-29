@@ -1,0 +1,73 @@
+  DEFINE('weekday(year,month,day)')  :(weekday_end)
+weekday
+  year = LE(month, 2) year - 1
+  month = REMDR(month + 9, 12)
+  weekday = year * 365 + year / 4 - year / 100 + year / 400
+  weekday = REMDR(weekday + (153 * month + 2) / 5 + day + 1, 7)  :(RETURN)
+weekday_end
+*-------------------------------------------------------------------------------
+  DEFINE('month_length(year,month)')  :(month_length_end)
+month_length
+  lengths ? POS(2 * month - 2) LEN(2) . month_length
+  month_length = EQ(month, 2) EQ(REMDR(year, 4), 0) 29
+  month_length = EQ(month, 2) EQ(REMDR(year, 100), 0)
++                NE(REMDR(year, 400), 0) 28  :(RETURN)
+month_length_end
+*-------------------------------------------------------------------------------
+  DEFINE('forward(count)')  :(forward_end)
+forward
+  count = GT(count, 0) count - 1  :F(RETURN)
+  day = day + 1
+  LE(day, month_length(year, month))  :S(forward)
+  day = 1
+  month = month + 1
+  LE(month, 12)  :S(forward)
+  month = 1
+  year = year + 1  :(forward)
+forward_end
+*-------------------------------------------------------------------------------
+  lengths = '312831303130313130313031'
+  digits = '0123456789'
+  number = SPAN(digits)
+  start = INPUT.MEETINGSTART
+  start ? POS(0) number . year '-' number . month '-' number . day 'T'
++         number . hour REM . rest
+  year = +year
+  month = +month
+  day = +day
+  today = weekday(year, month, day)
+  task = INPUT.DESCRIPTION
+  time = '08:00:00'
+  IDENT(task, 'NOW')  :S(now)
+  IDENT(task, 'ASAP')  :S(asap)
+  IDENT(task, 'EOW')  :S(end_of_week)
+  task ? POS(0) 'Q' number . quarter  :S(quarter)
+  task ? POS(0) number . wanted 'M'
+  year = GE(month, wanted) year + 1
+  month = +wanted
+  day = 1
+  today = weekday(year, month, day)
+  day = EQ(today, 5) 3
+  day = EQ(today, 6) 2  :(show)
+quarter
+  year = GT(month, quarter * 3) year + 1
+  month = quarter * 3
+  day = month_length(year, month)
+  today = weekday(year, month, day)
+  day = EQ(today, 5) day - 1
+  day = EQ(today, 6) day - 2  :(show)
+now
+  time = LPAD(hour + 2, 2, '0') rest  :(show)
+asap
+  time = '17:00:00'
+  LT(hour, 13)  :S(show)
+  time = '13:00:00'
+  forward(1)  :(show)
+end_of_week
+  time = '17:00:00'
+  (LE(today, 2) forward(4 - today))  :S(show)
+  time = '20:00:00'
+  forward(6 - today)
+show
+  RESULT = year '-' LPAD(month, 2, '0') '-' LPAD(day, 2, '0') 'T' time
+END

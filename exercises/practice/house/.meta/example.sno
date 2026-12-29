@@ -1,0 +1,19 @@
+  parts = 'malt:lay in;rat:ate;cat:killed;dog:worried;'
++         'cow with the crumpled horn:tossed;maiden all forlorn:milked;'
++         'man all tattered and torn:kissed;'
++         'priest all shaven and shorn:married;'
++         'rooster that crowed in the morn:woke;farmer sowing his corn:kept;'
++         'horse and the hound and the horn:belonged to;'
+  tail = 'house that Jack built.'
+  verse = 0
+  RESULT =
+next_verse
+  verse = verse + 1
+  (GE(verse, INPUT.STARTVERSE) LE(verse, INPUT.ENDVERSE))  :F(grow)
+  RESULT = DIFFER(RESULT) RESULT ';'
+  RESULT = RESULT 'This is the ' tail
+grow
+  parts ? POS(0) BREAK(':') . thing ':' BREAK(';') . deed ';' =  :F(done)
+  tail = thing ' that ' deed ' the ' tail  :(next_verse)
+done
+END

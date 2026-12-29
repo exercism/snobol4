@@ -1,0 +1,8 @@
+* STRING data from INPUT.SET
+* INTEGER data from INPUT.ELEMENT
+* STRING data from INPUT.SET1
+* STRING data from INPUT.SET2
+* STRING data from PROPERTY
+* Output to RESULT as INTEGER or STRING
+ RESULT = 0
+END

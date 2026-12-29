@@ -1,0 +1,5 @@
+* STRING data from INPUT.TEXT
+* INTEGER data from INPUT.SHIFTKEY
+* Output to RESULT as STRING
+ RESULT = ''
+END

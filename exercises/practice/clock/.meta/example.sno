@@ -1,0 +1,18 @@
+  DEFINE('show_time(hour,minute)minutes')  :(show_time_end)
+show_time
+  minutes = REMDR(REMDR(hour * 60 + minute, 1440) + 1440, 1440)
+  show_time = LPAD(minutes / 60, 2, '0') ':'
+  show_time = show_time LPAD(REMDR(minutes, 60), 2, '0')  :(RETURN)
+show_time_end
+*-------------------------------------------------------------------------------
+  change = 0
+  change = IDENT(PROPERTY, 'add') INPUT.VALUE
+  change = IDENT(PROPERTY, 'subtract') 0 - INPUT.VALUE
+  RESULT = show_time(INPUT.HOUR, INPUT.MINUTE + change)
+  IDENT(PROPERTY, 'equal')  :F(done)
+  first = show_time(INPUT.CLOCK1.HOUR, INPUT.CLOCK1.MINUTE)
+  second = show_time(INPUT.CLOCK2.HOUR, INPUT.CLOCK2.MINUTE)
+  RESULT = 0
+  RESULT = IDENT(first, second) 1
+done
+END

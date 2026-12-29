@@ -1,0 +1,142 @@
+-include 'bq.sno'
+-include 'lib/inhale.sno'
+-include 'lib/whereami.sno'
+-include 'lib/cmprep.sno'
+-include 'lib/nextword.sno'
+-include 'lib/listtests.sno'
+ pass.count = 0
+ fail.count = 0
+ test.count = 0
+ corecode = inhale('./connect.sno') :s(file.exists)
+ output = 'file ./connect.sno not found' :(end)
+file.exists
+ codeblock = corecode '; :(test.after)'
+ compiled = code(codeblock)
+ testlist = host(0)
+ testlist pos(0) "-list" rpos(0) :f(test.numbers)
+ listtests()
+ :(end)
+test.numbers
+ ident(testlist) :f(test.loop)
+ testlist = '1 2 3 4 5 6 7 8 9 10 11 12'
+test.loop
+ testitem = nextword(testlist)
+ testno = testitem<1>
+ :($('test.' testno))
+test.after
+ output = cmprep(description, result, expected)
+ ident(testitem<2>) :s(tests.done)
+ testlist = testitem<2>
+ :(test.loop)
+test.1
+*#1. an empty board has no winner
+ description = 'an empty board has no winner'
+ expected = ''
+ property = 'winner'
+ input.board = '. . . . .; . . . . .;  . . . . .;   . . . . .;    . . . . .'
+ :<compiled>
+ :(test.after)
+test.1.end
+test.2
+*#2. X can win on a 1x1 board
+ description = 'X can win on a 1x1 board'
+ expected = 'X'
+ property = 'winner'
+ input.board = 'X'
+ :<compiled>
+ :(test.after)
+test.2.end
+test.3
+*#3. O can win on a 1x1 board
+ description = 'O can win on a 1x1 board'
+ expected = 'O'
+ property = 'winner'
+ input.board = 'O'
+ :<compiled>
+ :(test.after)
+test.3.end
+test.4
+*#4. only edges does not make a winner
+ description = 'only edges does not make a winner'
+ expected = ''
+ property = 'winner'
+ input.board = 'O O O X; X . . X;  X . . X;   X O O O'
+ :<compiled>
+ :(test.after)
+test.4.end
+test.5
+*#5. illegal diagonal does not make a winner
+ description = 'illegal diagonal does not make a winner'
+ expected = ''
+ property = 'winner'
+ input.board = 'X O . .; O X X X;  O X O .;   . O X .;    X X O O'
+ :<compiled>
+ :(test.after)
+test.5.end
+test.6
+*#6. nobody wins crossing adjacent angles
+ description = 'nobody wins crossing adjacent angles'
+ expected = ''
+ property = 'winner'
+ input.board = 'X . . .; . X O .;  O . X O;   . O . X;    . . O .'
+ :<compiled>
+ :(test.after)
+test.6.end
+test.7
+*#7. X wins crossing from left to right
+ description = 'X wins crossing from left to right'
+ expected = 'X'
+ property = 'winner'
+ input.board = '. O . .; O X X X;  O X O .;   X X O X;    . O X .'
+ :<compiled>
+ :(test.after)
+test.7.end
+test.8
+*#8. X wins with left-hand dead end fork
+ description = 'X wins with left-hand dead end fork'
+ expected = 'X'
+ property = 'winner'
+ input.board = '. . X .; X X . .;  . X X X;   O O O O'
+ :<compiled>
+ :(test.after)
+test.8.end
+test.9
+*#9. X wins with right-hand dead end fork
+ description = 'X wins with right-hand dead end fork'
+ expected = 'X'
+ property = 'winner'
+ input.board = '. . X X; X X . .;  . X X .;   O O O O'
+ :<compiled>
+ :(test.after)
+test.9.end
+test.10
+*#10. O wins crossing from top to bottom
+ description = 'O wins crossing from top to bottom'
+ expected = 'O'
+ property = 'winner'
+ input.board = '. O . .; O X X X;  O O O .;   X X O X;    . O X .'
+ :<compiled>
+ :(test.after)
+test.10.end
+test.11
+*#11. X wins using a convoluted path
+ description = 'X wins using a convoluted path'
+ expected = 'X'
+ property = 'winner'
+ input.board = '. X X . .; X . X . X;  . X . X .;   . X X . .;    O O O O O'
+ :<compiled>
+ :(test.after)
+test.11.end
+test.12
+*#12. X wins using a spiral path
+ description = 'X wins using a spiral path'
+ expected = 'X'
+ property = 'winner'
+ input.board = 'O X X X X X X X X; O X O O O O O O O;  O X O X X X X X O;   O X O X O O O X O;    O X O X X X O X O;     O X O O O X O X O;      O X X X X X O X O;       O O O O O O O X O;        X X X X X X X X O'
+ :<compiled>
+ :(test.after)
+test.12.end
+tests.done
+ output = test.count " tests. " pass.count " passes, " fail.count " failures."
+ &CODE = fail.count
+END

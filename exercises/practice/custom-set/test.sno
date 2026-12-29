@@ -1,0 +1,422 @@
+-include 'bq.sno'
+-include 'lib/inhale.sno'
+-include 'lib/whereami.sno'
+-include 'lib/cmprep.sno'
+-include 'lib/nextword.sno'
+-include 'lib/listtests.sno'
+ pass.count = 0
+ fail.count = 0
+ test.count = 0
+ corecode = inhale('./custom-set.sno') :s(file.exists)
+ output = 'file ./custom-set.sno not found' :(end)
+file.exists
+ codeblock = corecode '; :(test.after)'
+ compiled = code(codeblock)
+ testlist = host(0)
+ testlist pos(0) "-list" rpos(0) :f(test.numbers)
+ listtests()
+ :(end)
+test.numbers
+ ident(testlist) :f(test.loop)
+ testlist = '1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39'
+test.loop
+ testitem = nextword(testlist)
+ testno = testitem<1>
+ :($('test.' testno))
+test.after
+ output = cmprep(description, result, expected)
+ ident(testitem<2>) :s(tests.done)
+ testlist = testitem<2>
+ :(test.loop)
+test.1
+*#1. sets with no elements are empty
+ description = 'sets with no elements are empty'
+ expected = 1
+ property = 'empty'
+ input.set = ''
+ :<compiled>
+ :(test.after)
+test.1.end
+test.2
+*#2. sets with elements are not empty
+ description = 'sets with elements are not empty'
+ expected = 0
+ property = 'empty'
+ input.set = '1'
+ :<compiled>
+ :(test.after)
+test.2.end
+test.3
+*#3. nothing is contained in an empty set
+ description = 'nothing is contained in an empty set'
+ expected = 0
+ property = 'contains'
+ input.set = ''
+ input.element = 1
+ :<compiled>
+ :(test.after)
+test.3.end
+test.4
+*#4. when the element is in the set
+ description = 'when the element is in the set'
+ expected = 1
+ property = 'contains'
+ input.set = '1;2;3'
+ input.element = 1
+ :<compiled>
+ :(test.after)
+test.4.end
+test.5
+*#5. when the element is not in the set
+ description = 'when the element is not in the set'
+ expected = 0
+ property = 'contains'
+ input.set = '1;2;3'
+ input.element = 4
+ :<compiled>
+ :(test.after)
+test.5.end
+test.6
+*#6. empty set is a subset of another empty set
+ description = 'empty set is a subset of another empty set'
+ expected = 1
+ property = 'subset'
+ input.set1 = ''
+ input.set2 = ''
+ :<compiled>
+ :(test.after)
+test.6.end
+test.7
+*#7. empty set is a subset of non-empty set
+ description = 'empty set is a subset of non-empty set'
+ expected = 1
+ property = 'subset'
+ input.set1 = ''
+ input.set2 = '1'
+ :<compiled>
+ :(test.after)
+test.7.end
+test.8
+*#8. non-empty set is not a subset of empty set
+ description = 'non-empty set is not a subset of empty set'
+ expected = 0
+ property = 'subset'
+ input.set1 = '1'
+ input.set2 = ''
+ :<compiled>
+ :(test.after)
+test.8.end
+test.9
+*#9. set is a subset of set with exact same elements
+ description = 'set is a subset of set with exact same elements'
+ expected = 1
+ property = 'subset'
+ input.set1 = '1;2;3'
+ input.set2 = '1;2;3'
+ :<compiled>
+ :(test.after)
+test.9.end
+test.10
+*#10. set is a subset of larger set with same elements
+ description = 'set is a subset of larger set with same elements'
+ expected = 1
+ property = 'subset'
+ input.set1 = '1;2;3'
+ input.set2 = '4;1;2;3'
+ :<compiled>
+ :(test.after)
+test.10.end
+test.11
+*#11. set is not a subset of set that does not contain its elements
+ description = 'set is not a subset of set that does not contain its elements'
+ expected = 0
+ property = 'subset'
+ input.set1 = '1;2;3'
+ input.set2 = '4;1;3'
+ :<compiled>
+ :(test.after)
+test.11.end
+test.12
+*#12. the empty set is disjoint with itself
+ description = 'the empty set is disjoint with itself'
+ expected = 1
+ property = 'disjoint'
+ input.set1 = ''
+ input.set2 = ''
+ :<compiled>
+ :(test.after)
+test.12.end
+test.13
+*#13. empty set is disjoint with non-empty set
+ description = 'empty set is disjoint with non-empty set'
+ expected = 1
+ property = 'disjoint'
+ input.set1 = ''
+ input.set2 = '1'
+ :<compiled>
+ :(test.after)
+test.13.end
+test.14
+*#14. non-empty set is disjoint with empty set
+ description = 'non-empty set is disjoint with empty set'
+ expected = 1
+ property = 'disjoint'
+ input.set1 = '1'
+ input.set2 = ''
+ :<compiled>
+ :(test.after)
+test.14.end
+test.15
+*#15. sets are not disjoint if they share an element
+ description = 'sets are not disjoint if they share an element'
+ expected = 0
+ property = 'disjoint'
+ input.set1 = '1;2'
+ input.set2 = '2;3'
+ :<compiled>
+ :(test.after)
+test.15.end
+test.16
+*#16. sets are disjoint if they share no elements
+ description = 'sets are disjoint if they share no elements'
+ expected = 1
+ property = 'disjoint'
+ input.set1 = '1;2'
+ input.set2 = '3;4'
+ :<compiled>
+ :(test.after)
+test.16.end
+test.17
+*#17. empty sets are equal
+ description = 'empty sets are equal'
+ expected = 1
+ property = 'equal'
+ input.set1 = ''
+ input.set2 = ''
+ :<compiled>
+ :(test.after)
+test.17.end
+test.18
+*#18. empty set is not equal to non-empty set
+ description = 'empty set is not equal to non-empty set'
+ expected = 0
+ property = 'equal'
+ input.set1 = ''
+ input.set2 = '1;2;3'
+ :<compiled>
+ :(test.after)
+test.18.end
+test.19
+*#19. non-empty set is not equal to empty set
+ description = 'non-empty set is not equal to empty set'
+ expected = 0
+ property = 'equal'
+ input.set1 = '1;2;3'
+ input.set2 = ''
+ :<compiled>
+ :(test.after)
+test.19.end
+test.20
+*#20. sets with the same elements are equal
+ description = 'sets with the same elements are equal'
+ expected = 1
+ property = 'equal'
+ input.set1 = '1;2'
+ input.set2 = '2;1'
+ :<compiled>
+ :(test.after)
+test.20.end
+test.21
+*#21. sets with different elements are not equal
+ description = 'sets with different elements are not equal'
+ expected = 0
+ property = 'equal'
+ input.set1 = '1;2;3'
+ input.set2 = '1;2;4'
+ :<compiled>
+ :(test.after)
+test.21.end
+test.22
+*#22. set is not equal to larger set with same elements
+ description = 'set is not equal to larger set with same elements'
+ expected = 0
+ property = 'equal'
+ input.set1 = '1;2;3'
+ input.set2 = '1;2;3;4'
+ :<compiled>
+ :(test.after)
+test.22.end
+test.23
+*#23. set is equal to a set constructed from an array with duplicates
+ description = 'set is equal to a set constructed from an array with duplicates'
+ expected = 1
+ property = 'equal'
+ input.set1 = '1'
+ input.set2 = '1;1'
+ :<compiled>
+ :(test.after)
+test.23.end
+test.24
+*#24. add to empty set
+ description = 'add to empty set'
+ expected = '3'
+ property = 'add'
+ input.set = ''
+ input.element = 3
+ :<compiled>
+ :(test.after)
+test.24.end
+test.25
+*#25. add to non-empty set
+ description = 'add to non-empty set'
+ expected = '1;2;3;4'
+ property = 'add'
+ input.set = '1;2;4'
+ input.element = 3
+ :<compiled>
+ :(test.after)
+test.25.end
+test.26
+*#26. adding an existing element does not change the set
+ description = 'adding an existing element does not change the set'
+ expected = '1;2;3'
+ property = 'add'
+ input.set = '1;2;3'
+ input.element = 3
+ :<compiled>
+ :(test.after)
+test.26.end
+test.27
+*#27. intersection of two empty sets is an empty set
+ description = 'intersection of two empty sets is an empty set'
+ expected = ''
+ property = 'intersection'
+ input.set1 = ''
+ input.set2 = ''
+ :<compiled>
+ :(test.after)
+test.27.end
+test.28
+*#28. intersection of an empty set and non-empty set is an empty set
+ description = 'intersection of an empty set and non-empty set is an empty set'
+ expected = ''
+ property = 'intersection'
+ input.set1 = ''
+ input.set2 = '3;2;5'
+ :<compiled>
+ :(test.after)
+test.28.end
+test.29
+*#29. intersection of a non-empty set and an empty set is an empty set
+ description = 'intersection of a non-empty set and an empty set is an empty set'
+ expected = ''
+ property = 'intersection'
+ input.set1 = '1;2;3;4'
+ input.set2 = ''
+ :<compiled>
+ :(test.after)
+test.29.end
+test.30
+*#30. intersection of two sets with no shared elements is an empty set
+ description = 'intersection of two sets with no shared elements is an empty set'
+ expected = ''
+ property = 'intersection'
+ input.set1 = '1;2;3'
+ input.set2 = '4;5;6'
+ :<compiled>
+ :(test.after)
+test.30.end
+test.31
+*#31. intersection of two sets with shared elements is a set of the shared elements
+ description = 'intersection of two sets with shared elements is a set of the shared elements'
+ expected = '2;3'
+ property = 'intersection'
+ input.set1 = '1;2;3;4'
+ input.set2 = '3;2;5'
+ :<compiled>
+ :(test.after)
+test.31.end
+test.32
+*#32. difference of two empty sets is an empty set
+ description = 'difference of two empty sets is an empty set'
+ expected = ''
+ property = 'difference'
+ input.set1 = ''
+ input.set2 = ''
+ :<compiled>
+ :(test.after)
+test.32.end
+test.33
+*#33. difference of empty set and non-empty set is an empty set
+ description = 'difference of empty set and non-empty set is an empty set'
+ expected = ''
+ property = 'difference'
+ input.set1 = ''
+ input.set2 = '3;2;5'
+ :<compiled>
+ :(test.after)
+test.33.end
+test.34
+*#34. difference of a non-empty set and an empty set is the non-empty set
+ description = 'difference of a non-empty set and an empty set is the non-empty set'
+ expected = '1;2;3;4'
+ property = 'difference'
+ input.set1 = '1;2;3;4'
+ input.set2 = ''
+ :<compiled>
+ :(test.after)
+test.34.end
+test.35
+*#35. difference of two non-empty sets is a set of elements that are only in the first set
+ description = 'difference of two non-empty sets is a set of elements that are only in the first set'
+ expected = '1;3'
+ property = 'difference'
+ input.set1 = '3;2;1'
+ input.set2 = '2;4'
+ :<compiled>
+ :(test.after)
+test.35.end
+test.36
+*#36. difference removes all duplicates in the first set
+ description = 'difference removes all duplicates in the first set'
+ expected = ''
+ property = 'difference'
+ input.set1 = '1;1'
+ input.set2 = '1'
+ :<compiled>
+ :(test.after)
+test.36.end
+test.37
+*#37. union of empty sets is an empty set
+ description = 'union of empty sets is an empty set'
+ expected = ''
+ property = 'union'
+ input.set1 = ''
+ input.set2 = ''
+ :<compiled>
+ :(test.after)
+test.37.end
+test.38
+*#38. union of an empty set and non-empty set is the non-empty set
+ description = 'union of an empty set and non-empty set is the non-empty set'
+ expected = '2'
+ property = 'union'
+ input.set1 = ''
+ input.set2 = '2'
+ :<compiled>
+ :(test.after)
+test.38.end
+test.39
+*#39. union of a non-empty set and empty set is the non-empty set
+ description = 'union of a non-empty set and empty set is the non-empty set'
+ expected = '1;3'
+ property = 'union'
+ input.set1 = '1;3'
+ input.set2 = ''
+ :<compiled>
+ :(test.after)
+test.39.end
+tests.done
+ output = test.count " tests. " pass.count " passes, " fail.count " failures."
+ &CODE = fail.count
+END

@@ -1,0 +1,5 @@
+* STRING data from INPUT.DICE
+* STRING data from INPUT.CATEGORY
+* Output to RESULT as INTEGER
+ RESULT = 0
+END

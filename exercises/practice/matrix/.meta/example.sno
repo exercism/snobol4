@@ -1,0 +1,20 @@
+  line_feed = CHAR(10)
+  rows = INPUT.STRING line_feed
+  RESULT =
+  row_number = 0
+next_row
+  rows ? POS(0) BREAK(line_feed) . row line_feed =  :F(done)
+  row_number = row_number + 1
+  IDENT(PROPERTY, 'column')  :S(column)
+  RESULT = EQ(row_number, INPUT.INDEX) REPLACE(row, ' ', ';')  :(next_row)
+column
+  row = row ' '
+  place = 0
+next_item
+  row ? POS(0) BREAK(' ') . item ' ' =
+  place = place + 1
+  LT(place, INPUT.INDEX)  :S(next_item)
+  RESULT = DIFFER(RESULT) RESULT ';'
+  RESULT = RESULT item  :(next_row)
+done
+END

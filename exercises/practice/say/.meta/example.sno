@@ -1,0 +1,38 @@
+  DEFINE('nth(list,place)')  :(nth_end)
+nth
+  list ? POS(0) BREAK(' ') . nth ' ' =
+  place = GT(place, 1) place - 1  :S(nth)F(RETURN)
+nth_end
+*-------------------------------------------------------------------------------
+  DEFINE('below_thousand(number)')  :(below_thousand_end)
+below_thousand
+  below_thousand = GE(number, 100) nth(names, number / 100) ' hundred'
+  number = REMDR(number, 100)
+  EQ(number, 0)  :S(RETURN)
+  below_thousand = DIFFER(below_thousand) below_thousand ' '
+  below_thousand = LT(number, 20) below_thousand nth(names, number)  :S(RETURN)
+  below_thousand = below_thousand nth(tens, number / 10 - 1)
+  below_thousand = GT(REMDR(number, 10), 0)
++                  below_thousand '-' nth(names, REMDR(number, 10))  :(RETURN)
+below_thousand_end
+*-------------------------------------------------------------------------------
+  names   = 'one two three four five six seven eight nine ten eleven twelve '
++           'thirteen fourteen fifteen sixteen seventeen eighteen nineteen '
+  tens    = 'twenty thirty forty fifty sixty seventy eighty ninety '
+  scales  = ' billion; million; thousand;;'
+  number  = INPUT.NUMBER
+  RESULT  = 'input out of range'
+  (GE(number, 0) LT(number, 1000000000000))  :F(done)
+  RESULT  = 'zero'
+  EQ(number, 0)  :S(done)
+  RESULT  =
+  divisor = 1000000000
+next_scale
+  scales ? POS(0) BREAK(';') . scale ';' =  :F(done)
+  chunk = REMDR(number / divisor, 1000)
+  divisor = divisor / 1000
+  EQ(chunk, 0)  :S(next_scale)
+  RESULT = DIFFER(RESULT) RESULT ' '
+  RESULT = RESULT below_thousand(chunk) scale  :(next_scale)
+done
+END

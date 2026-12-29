@@ -1,0 +1,13 @@
+  factors = INPUT.FACTORS ';'
+  counted = TABLE()
+  RESULT = 0
+next_factor
+  factors ? POS(0) BREAK(';') . factor ';' =  :F(done)
+  multiple = GT(factor, 0) +factor  :F(next_factor)
+next_multiple
+  LT(multiple, INPUT.LIMIT)  :F(next_factor)
+  RESULT = IDENT(counted[multiple]) RESULT + multiple
+  counted[multiple] = 1
+  multiple = multiple + factor  :(next_multiple)
+done
+END

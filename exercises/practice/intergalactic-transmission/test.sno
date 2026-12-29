@@ -1,0 +1,268 @@
+-include 'bq.sno'
+-include 'lib/inhale.sno'
+-include 'lib/whereami.sno'
+-include 'lib/cmprep.sno'
+-include 'lib/nextword.sno'
+-include 'lib/listtests.sno'
+ pass.count = 0
+ fail.count = 0
+ test.count = 0
+ corecode = inhale('./intergalactic-transmission.sno') :s(file.exists)
+ output = 'file ./intergalactic-transmission.sno not found' :(end)
+file.exists
+ codeblock = corecode '; :(test.after)'
+ compiled = code(codeblock)
+ testlist = host(0)
+ testlist pos(0) "-list" rpos(0) :f(test.numbers)
+ listtests()
+ :(end)
+test.numbers
+ ident(testlist) :f(test.loop)
+ testlist = '1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26'
+test.loop
+ testitem = nextword(testlist)
+ testno = testitem<1>
+ :($('test.' testno))
+test.after
+ output = cmprep(description, result, expected)
+ ident(testitem<2>) :s(tests.done)
+ testlist = testitem<2>
+ :(test.loop)
+test.1
+*#1. empty message
+ description = 'empty message'
+ expected = ''
+ property = 'transmitSequence'
+ input.message = ''
+ :<compiled>
+ :(test.after)
+test.1.end
+test.2
+*#2. 0x00 is transmitted as 0x0000
+ description = '0x00 is transmitted as 0x0000'
+ expected = '0x00;0x00'
+ property = 'transmitSequence'
+ input.message = '0x00'
+ :<compiled>
+ :(test.after)
+test.2.end
+test.3
+*#3. 0x02 is transmitted as 0x0300
+ description = '0x02 is transmitted as 0x0300'
+ expected = '0x03;0x00'
+ property = 'transmitSequence'
+ input.message = '0x02'
+ :<compiled>
+ :(test.after)
+test.3.end
+test.4
+*#4. 0x06 is transmitted as 0x0600
+ description = '0x06 is transmitted as 0x0600'
+ expected = '0x06;0x00'
+ property = 'transmitSequence'
+ input.message = '0x06'
+ :<compiled>
+ :(test.after)
+test.4.end
+test.5
+*#5. 0x05 is transmitted as 0x0581
+ description = '0x05 is transmitted as 0x0581'
+ expected = '0x05;0x81'
+ property = 'transmitSequence'
+ input.message = '0x05'
+ :<compiled>
+ :(test.after)
+test.5.end
+test.6
+*#6. 0x29 is transmitted as 0x2881
+ description = '0x29 is transmitted as 0x2881'
+ expected = '0x28;0x81'
+ property = 'transmitSequence'
+ input.message = '0x29'
+ :<compiled>
+ :(test.after)
+test.6.end
+test.7
+*#7. 0xc001c0de is transmitted as 0xc000711be1
+ description = '0xc001c0de is transmitted as 0xc000711be1'
+ expected = '0xc0;0x00;0x71;0x1b;0xe1'
+ property = 'transmitSequence'
+ input.message = '0xc0;0x01;0xc0;0xde'
+ :<compiled>
+ :(test.after)
+test.7.end
+test.8
+*#8. six byte message
+ description = 'six byte message'
+ expected = '0x47;0xb8;0x99;0xac;0x17;0xa0;0x84'
+ property = 'transmitSequence'
+ input.message = '0x47;0x72;0x65;0x61;0x74;0x21'
+ :<compiled>
+ :(test.after)
+test.8.end
+test.9
+*#9. seven byte message
+ description = 'seven byte message'
+ expected = '0x47;0xb8;0x99;0xac;0x17;0xa0;0xc5;0x42'
+ property = 'transmitSequence'
+ input.message = '0x47;0x72;0x65;0x61;0x74;0x31;0x21'
+ :<compiled>
+ :(test.after)
+test.9.end
+test.10
+*#10. eight byte message
+ description = 'eight byte message'
+ expected = '0xc0;0x00;0x44;0x66;0x7d;0x06;0x78;0x42;0x21;0x81'
+ property = 'transmitSequence'
+ input.message = '0xc0;0x01;0x13;0x37;0xc0;0xde;0x21;0x21'
+ :<compiled>
+ :(test.after)
+test.10.end
+test.11
+*#11. twenty byte message
+ description = 'twenty byte message'
+ expected = '0x44;0xbd;0x18;0xaf;0x27;0x1b;0xa5;0xe7;0x6c;0x90;0x1b;0x2e;0x33;0x03;0x84;0xee;0x65;0xb8;0xdb;0xed;0xd7;0x28;0x84'
+ property = 'transmitSequence'
+ input.message = '0x45;0x78;0x65;0x72;0x63;0x69;0x73;0x6d;0x20;0x69;0x73;0x20;0x61;0x77;0x65;0x73;0x6f;0x6d;0x65;0x21'
+ :<compiled>
+ :(test.after)
+test.11.end
+test.12
+*#12. empty message
+ description = 'empty message'
+ expected = ''
+ property = 'decodeMessage'
+ input.message = ''
+ :<compiled>
+ :(test.after)
+test.12.end
+test.13
+*#13. zero message
+ description = 'zero message'
+ expected = '0x00'
+ property = 'decodeMessage'
+ input.message = '0x00;0x00'
+ :<compiled>
+ :(test.after)
+test.13.end
+test.14
+*#14. 0x0300 is decoded to 0x02
+ description = '0x0300 is decoded to 0x02'
+ expected = '0x02'
+ property = 'decodeMessage'
+ input.message = '0x03;0x00'
+ :<compiled>
+ :(test.after)
+test.14.end
+test.15
+*#15. 0x0581 is decoded to 0x05
+ description = '0x0581 is decoded to 0x05'
+ expected = '0x05'
+ property = 'decodeMessage'
+ input.message = '0x05;0x81'
+ :<compiled>
+ :(test.after)
+test.15.end
+test.16
+*#16. 0x2881 is decoded to 0x29
+ description = '0x2881 is decoded to 0x29'
+ expected = '0x29'
+ property = 'decodeMessage'
+ input.message = '0x28;0x81'
+ :<compiled>
+ :(test.after)
+test.16.end
+test.17
+*#17. first byte has wrong parity
+ description = 'first byte has wrong parity'
+ expected = 'wrong parity'
+ property = 'decodeMessage'
+ input.message = '0x07;0x00'
+ :<compiled>
+ :(test.after)
+test.17.end
+test.18
+*#18. second byte has wrong parity
+ description = 'second byte has wrong parity'
+ expected = 'wrong parity'
+ property = 'decodeMessage'
+ input.message = '0x03;0x68'
+ :<compiled>
+ :(test.after)
+test.18.end
+test.19
+*#19. 0xcf4b00 is decoded to 0xce94
+ description = '0xcf4b00 is decoded to 0xce94'
+ expected = '0xce;0x94'
+ property = 'decodeMessage'
+ input.message = '0xcf;0x4b;0x00'
+ :<compiled>
+ :(test.after)
+test.19.end
+test.20
+*#20. 0xe2566500 is decoded to 0xe2ad90
+ description = '0xe2566500 is decoded to 0xe2ad90'
+ expected = '0xe2;0xad;0x90'
+ property = 'decodeMessage'
+ input.message = '0xe2;0x56;0x65;0x00'
+ :<compiled>
+ :(test.after)
+test.20.end
+test.21
+*#21. six byte message
+ description = 'six byte message'
+ expected = '0x47;0x72;0x65;0x61;0x74;0x21'
+ property = 'decodeMessage'
+ input.message = '0x47;0xb8;0x99;0xac;0x17;0xa0;0x84'
+ :<compiled>
+ :(test.after)
+test.21.end
+test.22
+*#22. seven byte message
+ description = 'seven byte message'
+ expected = '0x47;0x72;0x65;0x61;0x74;0x31;0x21'
+ property = 'decodeMessage'
+ input.message = '0x47;0xb8;0x99;0xac;0x17;0xa0;0xc5;0x42'
+ :<compiled>
+ :(test.after)
+test.22.end
+test.23
+*#23. last byte has wrong parity
+ description = 'last byte has wrong parity'
+ expected = 'wrong parity'
+ property = 'decodeMessage'
+ input.message = '0x47;0xb8;0x99;0xac;0x17;0xa0;0xc5;0x43'
+ :<compiled>
+ :(test.after)
+test.23.end
+test.24
+*#24. eight byte message
+ description = 'eight byte message'
+ expected = '0xc0;0x01;0x13;0x37;0xc0;0xde;0x21;0x21'
+ property = 'decodeMessage'
+ input.message = '0xc0;0x00;0x44;0x66;0x7d;0x06;0x78;0x42;0x21;0x81'
+ :<compiled>
+ :(test.after)
+test.24.end
+test.25
+*#25. twenty byte message
+ description = 'twenty byte message'
+ expected = '0x45;0x78;0x65;0x72;0x63;0x69;0x73;0x6d;0x20;0x69;0x73;0x20;0x61;0x77;0x65;0x73;0x6f;0x6d;0x65;0x21'
+ property = 'decodeMessage'
+ input.message = '0x44;0xbd;0x18;0xaf;0x27;0x1b;0xa5;0xe7;0x6c;0x90;0x1b;0x2e;0x33;0x03;0x84;0xee;0x65;0xb8;0xdb;0xed;0xd7;0x28;0x84'
+ :<compiled>
+ :(test.after)
+test.25.end
+test.26
+*#26. wrong parity on 16th byte
+ description = 'wrong parity on 16th byte'
+ expected = 'wrong parity'
+ property = 'decodeMessage'
+ input.message = '0x44;0xbd;0x18;0xaf;0x27;0x1b;0xa5;0xe7;0x6c;0x90;0x1b;0x2e;0x33;0x03;0x84;0xef;0x65;0xb8;0xdb;0xed;0xd7;0x28;0x84'
+ :<compiled>
+ :(test.after)
+test.26.end
+tests.done
+ output = test.count " tests. " pass.count " passes, " fail.count " failures."
+ &CODE = fail.count
+END

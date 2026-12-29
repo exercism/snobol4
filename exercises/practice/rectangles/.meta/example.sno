@@ -1,0 +1,19 @@
+  DEFINE('descend(left,right)one,other')  :(descend_end)
+descend
+  descend = .dummy
+  left = left + stride
+  right = right + stride
+  grid ? POS(left) ANY('|+') . one  :F(NRETURN)
+  grid ? POS(right) ANY('|+') . other  :F(NRETURN)
+  IDENT(one other, '++')  :F(descend)
+  grid ? POS(left) ARBNO(ANY('+-')) POS(right)  :F(descend)
+  RESULT = RESULT + 1  :(descend)
+descend_end
+*-------------------------------------------------------------------------------
+  grid = INPUT.STRINGS
+  rows = grid ';'
+  rows ? POS(0) BREAK(';') . row
+  stride = SIZE(row) + 1
+  RESULT = 0
+  grid ? @left '+' ARBNO(ANY('+-')) @right '+' $ *descend(left, right) FAIL
+END

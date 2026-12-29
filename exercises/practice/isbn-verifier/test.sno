@@ -1,0 +1,223 @@
+-include 'bq.sno'
+-include 'lib/inhale.sno'
+-include 'lib/whereami.sno'
+-include 'lib/cmprep.sno'
+-include 'lib/nextword.sno'
+-include 'lib/listtests.sno'
+ pass.count = 0
+ fail.count = 0
+ test.count = 0
+ corecode = inhale('./isbn-verifier.sno') :s(file.exists)
+ output = 'file ./isbn-verifier.sno not found' :(end)
+file.exists
+ codeblock = corecode '; :(test.after)'
+ compiled = code(codeblock)
+ testlist = host(0)
+ testlist pos(0) "-list" rpos(0) :f(test.numbers)
+ listtests()
+ :(end)
+test.numbers
+ ident(testlist) :f(test.loop)
+ testlist = '1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21'
+test.loop
+ testitem = nextword(testlist)
+ testno = testitem<1>
+ :($('test.' testno))
+test.after
+ output = cmprep(description, result, expected)
+ ident(testitem<2>) :s(tests.done)
+ testlist = testitem<2>
+ :(test.loop)
+test.1
+*#1. valid isbn
+ description = 'valid isbn'
+ expected = 1
+ property = 'isValid'
+ input.isbn = '3-598-21508-8'
+ :<compiled>
+ :(test.after)
+test.1.end
+test.2
+*#2. invalid isbn check digit
+ description = 'invalid isbn check digit'
+ expected = 0
+ property = 'isValid'
+ input.isbn = '3-598-21508-9'
+ :<compiled>
+ :(test.after)
+test.2.end
+test.3
+*#3. valid isbn with a check digit of 10
+ description = 'valid isbn with a check digit of 10'
+ expected = 1
+ property = 'isValid'
+ input.isbn = '3-598-21507-X'
+ :<compiled>
+ :(test.after)
+test.3.end
+test.4
+*#4. check digit is a character other than X
+ description = 'check digit is a character other than X'
+ expected = 0
+ property = 'isValid'
+ input.isbn = '3-598-21507-A'
+ :<compiled>
+ :(test.after)
+test.4.end
+test.5
+*#5. invalid check digit in isbn is not treated as zero
+ description = 'invalid check digit in isbn is not treated as zero'
+ expected = 0
+ property = 'isValid'
+ input.isbn = '4-598-21507-B'
+ :<compiled>
+ :(test.after)
+test.5.end
+test.6
+*#6. invalid character in isbn is not treated as zero
+ description = 'invalid character in isbn is not treated as zero'
+ expected = 0
+ property = 'isValid'
+ input.isbn = '3-598-P1581-X'
+ :<compiled>
+ :(test.after)
+test.6.end
+test.7
+*#7. X is only valid as a check digit
+ description = 'X is only valid as a check digit'
+ expected = 0
+ property = 'isValid'
+ input.isbn = '3-598-2X507-9'
+ :<compiled>
+ :(test.after)
+test.7.end
+test.8
+*#8. only one check digit is allowed
+ description = 'only one check digit is allowed'
+ expected = 0
+ property = 'isValid'
+ input.isbn = '3-598-21508-96'
+ :<compiled>
+ :(test.after)
+test.8.end
+test.9
+*#9. X is not substituted by the value 10
+ description = 'X is not substituted by the value 10'
+ expected = 0
+ property = 'isValid'
+ input.isbn = '3-598-2X507-5'
+ :<compiled>
+ :(test.after)
+test.9.end
+test.10
+*#10. valid isbn without separating dashes
+ description = 'valid isbn without separating dashes'
+ expected = 1
+ property = 'isValid'
+ input.isbn = '3598215088'
+ :<compiled>
+ :(test.after)
+test.10.end
+test.11
+*#11. isbn without separating dashes and X as check digit
+ description = 'isbn without separating dashes and X as check digit'
+ expected = 1
+ property = 'isValid'
+ input.isbn = '359821507X'
+ :<compiled>
+ :(test.after)
+test.11.end
+test.12
+*#12. isbn without check digit and dashes
+ description = 'isbn without check digit and dashes'
+ expected = 0
+ property = 'isValid'
+ input.isbn = '359821507'
+ :<compiled>
+ :(test.after)
+test.12.end
+test.13
+*#13. too long isbn and no dashes
+ description = 'too long isbn and no dashes'
+ expected = 0
+ property = 'isValid'
+ input.isbn = '3598215078X'
+ :<compiled>
+ :(test.after)
+test.13.end
+test.14
+*#14. too short isbn
+ description = 'too short isbn'
+ expected = 0
+ property = 'isValid'
+ input.isbn = '00'
+ :<compiled>
+ :(test.after)
+test.14.end
+test.15
+*#15. isbn without check digit
+ description = 'isbn without check digit'
+ expected = 0
+ property = 'isValid'
+ input.isbn = '3-598-21507'
+ :<compiled>
+ :(test.after)
+test.15.end
+test.16
+*#16. check digit of X should not be used for 0
+ description = 'check digit of X should not be used for 0'
+ expected = 0
+ property = 'isValid'
+ input.isbn = '3-598-21515-X'
+ :<compiled>
+ :(test.after)
+test.16.end
+test.17
+*#17. empty isbn
+ description = 'empty isbn'
+ expected = 0
+ property = 'isValid'
+ input.isbn = ''
+ :<compiled>
+ :(test.after)
+test.17.end
+test.18
+*#18. input is 9 characters
+ description = 'input is 9 characters'
+ expected = 0
+ property = 'isValid'
+ input.isbn = '134456729'
+ :<compiled>
+ :(test.after)
+test.18.end
+test.19
+*#19. invalid characters are not ignored after checking length
+ description = 'invalid characters are not ignored after checking length'
+ expected = 0
+ property = 'isValid'
+ input.isbn = '3132P34035'
+ :<compiled>
+ :(test.after)
+test.19.end
+test.20
+*#20. invalid characters are not ignored before checking length
+ description = 'invalid characters are not ignored before checking length'
+ expected = 0
+ property = 'isValid'
+ input.isbn = '3598P215088'
+ :<compiled>
+ :(test.after)
+test.20.end
+test.21
+*#21. input is too long but contains a valid isbn
+ description = 'input is too long but contains a valid isbn'
+ expected = 0
+ property = 'isValid'
+ input.isbn = '98245726788'
+ :<compiled>
+ :(test.after)
+test.21.end
+tests.done
+ output = test.count " tests. " pass.count " passes, " fail.count " failures."
+ &CODE = fail.count
+END

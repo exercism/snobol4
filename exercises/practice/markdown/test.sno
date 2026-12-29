@@ -1,0 +1,187 @@
+-include 'bq.sno'
+-include 'lib/inhale.sno'
+-include 'lib/whereami.sno'
+-include 'lib/cmprep.sno'
+-include 'lib/nextword.sno'
+-include 'lib/listtests.sno'
+ pass.count = 0
+ fail.count = 0
+ test.count = 0
+ corecode = inhale('./markdown.sno') :s(file.exists)
+ output = 'file ./markdown.sno not found' :(end)
+file.exists
+ codeblock = corecode '; :(test.after)'
+ compiled = code(codeblock)
+ testlist = host(0)
+ testlist pos(0) "-list" rpos(0) :f(test.numbers)
+ listtests()
+ :(end)
+test.numbers
+ ident(testlist) :f(test.loop)
+ testlist = '1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17'
+test.loop
+ testitem = nextword(testlist)
+ testno = testitem<1>
+ :($('test.' testno))
+test.after
+ output = cmprep(description, result, expected)
+ ident(testitem<2>) :s(tests.done)
+ testlist = testitem<2>
+ :(test.loop)
+test.1
+*#1. parses normal text as a paragraph
+ description = 'parses normal text as a paragraph'
+ expected = '<p>This will be a paragraph</p>'
+ property = 'parse'
+ input.markdown = 'This will be a paragraph'
+ :<compiled>
+ :(test.after)
+test.1.end
+test.2
+*#2. parsing italics
+ description = 'parsing italics'
+ expected = '<p><em>This will be italic</em></p>'
+ property = 'parse'
+ input.markdown = '_This will be italic_'
+ :<compiled>
+ :(test.after)
+test.2.end
+test.3
+*#3. parsing bold text
+ description = 'parsing bold text'
+ expected = '<p><strong>This will be bold</strong></p>'
+ property = 'parse'
+ input.markdown = '__This will be bold__'
+ :<compiled>
+ :(test.after)
+test.3.end
+test.4
+*#4. mixed normal, italics and bold text
+ description = 'mixed normal, italics and bold text'
+ expected = '<p>This will <em>be</em> <strong>mixed</strong></p>'
+ property = 'parse'
+ input.markdown = 'This will _be_ __mixed__'
+ :<compiled>
+ :(test.after)
+test.4.end
+test.5
+*#5. with h1 header level
+ description = 'with h1 header level'
+ expected = '<h1>This will be an h1</h1>'
+ property = 'parse'
+ input.markdown = '# This will be an h1'
+ :<compiled>
+ :(test.after)
+test.5.end
+test.6
+*#6. with h2 header level
+ description = 'with h2 header level'
+ expected = '<h2>This will be an h2</h2>'
+ property = 'parse'
+ input.markdown = '## This will be an h2'
+ :<compiled>
+ :(test.after)
+test.6.end
+test.7
+*#7. with h3 header level
+ description = 'with h3 header level'
+ expected = '<h3>This will be an h3</h3>'
+ property = 'parse'
+ input.markdown = '### This will be an h3'
+ :<compiled>
+ :(test.after)
+test.7.end
+test.8
+*#8. with h4 header level
+ description = 'with h4 header level'
+ expected = '<h4>This will be an h4</h4>'
+ property = 'parse'
+ input.markdown = '#### This will be an h4'
+ :<compiled>
+ :(test.after)
+test.8.end
+test.9
+*#9. with h5 header level
+ description = 'with h5 header level'
+ expected = '<h5>This will be an h5</h5>'
+ property = 'parse'
+ input.markdown = '##### This will be an h5'
+ :<compiled>
+ :(test.after)
+test.9.end
+test.10
+*#10. with h6 header level
+ description = 'with h6 header level'
+ expected = '<h6>This will be an h6</h6>'
+ property = 'parse'
+ input.markdown = '###### This will be an h6'
+ :<compiled>
+ :(test.after)
+test.10.end
+test.11
+*#11. h7 header level is a paragraph
+ description = 'h7 header level is a paragraph'
+ expected = '<p>####### This will not be an h7</p>'
+ property = 'parse'
+ input.markdown = '####### This will not be an h7'
+ :<compiled>
+ :(test.after)
+test.11.end
+test.12
+*#12. unordered lists
+ description = 'unordered lists'
+ expected = '<ul><li>Item 1</li><li>Item 2</li></ul>'
+ property = 'parse'
+ input.markdown = '* Item 1' char(10) '* Item 2'
+ :<compiled>
+ :(test.after)
+test.12.end
+test.13
+*#13. With a little bit of everything
+ description = 'With a little bit of everything'
+ expected = '<h1>Header!</h1><ul><li><strong>Bold Item</strong></li><li><em>Italic Item</em></li></ul>'
+ property = 'parse'
+ input.markdown = '# Header!' char(10) '* __Bold Item__' char(10) '* _Italic Item_'
+ :<compiled>
+ :(test.after)
+test.13.end
+test.14
+*#14. with markdown symbols in the header text that should not be interpreted
+ description = 'with markdown symbols in the header text that should not be interpreted'
+ expected = '<h1>This is a header with # and * in the text</h1>'
+ property = 'parse'
+ input.markdown = '# This is a header with # and * in the text'
+ :<compiled>
+ :(test.after)
+test.14.end
+test.15
+*#15. with markdown symbols in the list item text that should not be interpreted
+ description = 'with markdown symbols in the list item text that should not be interpreted'
+ expected = '<ul><li>Item 1 with a # in the text</li><li>Item 2 with * in the text</li></ul>'
+ property = 'parse'
+ input.markdown = '* Item 1 with a # in the text' char(10) '* Item 2 with * in the text'
+ :<compiled>
+ :(test.after)
+test.15.end
+test.16
+*#16. with markdown symbols in the paragraph text that should not be interpreted
+ description = 'with markdown symbols in the paragraph text that should not be interpreted'
+ expected = '<p>This is a paragraph with # and * in the text</p>'
+ property = 'parse'
+ input.markdown = 'This is a paragraph with # and * in the text'
+ :<compiled>
+ :(test.after)
+test.16.end
+test.17
+*#17. unordered lists close properly with preceding and following lines
+ description = 'unordered lists close properly with preceding and following lines'
+ expected = '<h1>Start a list</h1><ul><li>Item 1</li><li>Item 2</li></ul><p>End a list</p>'
+ property = 'parse'
+ input.markdown = '# Start a list' char(10) '* Item 1' char(10) '* Item 2' char(10) 'End a list'
+ :<compiled>
+ :(test.after)
+test.17.end
+tests.done
+ output = test.count " tests. " pass.count " passes, " fail.count " failures."
+ &CODE = fail.count
+END

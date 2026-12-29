@@ -1,0 +1,19 @@
+  names = ';0:no;1:one;2:two;3:three;4:four;5:five;'
++         '6:six;7:seven;8:eight;9:nine;10:ten;'
+  bottles = INPUT.STARTBOTTLES
+  verses = INPUT.TAKEDOWN
+  RESULT =
+next_verse
+  verses = GT(verses, 0) verses - 1  :F(done)
+  names ? ';' bottles ':' BREAK(';') . now
+  names ? ';' (bottles - 1) ':' BREAK(';') . left
+  now ? POS(0) LEN(1) . initial = REPLACE(initial, &LCASE, &UCASE)
+  line = now ' green bottle' (NE(bottles, 1) 's', '') ' hanging on the wall,'
+  RESULT = DIFFER(RESULT) RESULT ';;'
+  RESULT = RESULT line ';' line
+  RESULT = RESULT ';And if one green bottle should accidentally fall,'
+  RESULT = RESULT ";There'll be " left ' green bottle' (NE(bottles, 2) 's', '')
+  RESULT = RESULT ' hanging on the wall.'
+  bottles = bottles - 1  :(next_verse)
+done
+END

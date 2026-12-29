@@ -1,0 +1,5 @@
+* STRING data from INPUT.COLOR
+* STRING data from PROPERTY
+* Output to RESULT as INTEGER or STRING
+ RESULT = ''
+END

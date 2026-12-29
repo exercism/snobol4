@@ -1,0 +1,133 @@
+-include 'bq.sno'
+-include 'lib/inhale.sno'
+-include 'lib/whereami.sno'
+-include 'lib/cmprep.sno'
+-include 'lib/nextword.sno'
+-include 'lib/listtests.sno'
+ pass.count = 0
+ fail.count = 0
+ test.count = 0
+ corecode = inhale('./secret-handshake.sno') :s(file.exists)
+ output = 'file ./secret-handshake.sno not found' :(end)
+file.exists
+ codeblock = corecode '; :(test.after)'
+ compiled = code(codeblock)
+ testlist = host(0)
+ testlist pos(0) "-list" rpos(0) :f(test.numbers)
+ listtests()
+ :(end)
+test.numbers
+ ident(testlist) :f(test.loop)
+ testlist = '1 2 3 4 5 6 7 8 9 10 11'
+test.loop
+ testitem = nextword(testlist)
+ testno = testitem<1>
+ :($('test.' testno))
+test.after
+ output = cmprep(description, result, expected)
+ ident(testitem<2>) :s(tests.done)
+ testlist = testitem<2>
+ :(test.loop)
+test.1
+*#1. wink for 1
+ description = 'wink for 1'
+ expected = 'wink'
+ property = 'commands'
+ input.number = 1
+ :<compiled>
+ :(test.after)
+test.1.end
+test.2
+*#2. double blink for 10
+ description = 'double blink for 10'
+ expected = 'double blink'
+ property = 'commands'
+ input.number = 2
+ :<compiled>
+ :(test.after)
+test.2.end
+test.3
+*#3. close your eyes for 100
+ description = 'close your eyes for 100'
+ expected = 'close your eyes'
+ property = 'commands'
+ input.number = 4
+ :<compiled>
+ :(test.after)
+test.3.end
+test.4
+*#4. jump for 1000
+ description = 'jump for 1000'
+ expected = 'jump'
+ property = 'commands'
+ input.number = 8
+ :<compiled>
+ :(test.after)
+test.4.end
+test.5
+*#5. combine two actions
+ description = 'combine two actions'
+ expected = 'wink;double blink'
+ property = 'commands'
+ input.number = 3
+ :<compiled>
+ :(test.after)
+test.5.end
+test.6
+*#6. reverse two actions
+ description = 'reverse two actions'
+ expected = 'double blink;wink'
+ property = 'commands'
+ input.number = 19
+ :<compiled>
+ :(test.after)
+test.6.end
+test.7
+*#7. reversing one action gives the same action
+ description = 'reversing one action gives the same action'
+ expected = 'jump'
+ property = 'commands'
+ input.number = 24
+ :<compiled>
+ :(test.after)
+test.7.end
+test.8
+*#8. reversing no actions still gives no actions
+ description = 'reversing no actions still gives no actions'
+ expected = ''
+ property = 'commands'
+ input.number = 16
+ :<compiled>
+ :(test.after)
+test.8.end
+test.9
+*#9. all possible actions
+ description = 'all possible actions'
+ expected = 'wink;double blink;close your eyes;jump'
+ property = 'commands'
+ input.number = 15
+ :<compiled>
+ :(test.after)
+test.9.end
+test.10
+*#10. reverse all possible actions
+ description = 'reverse all possible actions'
+ expected = 'jump;close your eyes;double blink;wink'
+ property = 'commands'
+ input.number = 31
+ :<compiled>
+ :(test.after)
+test.10.end
+test.11
+*#11. do nothing for zero
+ description = 'do nothing for zero'
+ expected = ''
+ property = 'commands'
+ input.number = 0
+ :<compiled>
+ :(test.after)
+test.11.end
+tests.done
+ output = test.count " tests. " pass.count " passes, " fail.count " failures."
+ &CODE = fail.count
+END

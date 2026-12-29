@@ -1,0 +1,8 @@
+  &ALPHABET ? POS(128) LEN(64) . continuation
+  text = INPUT.VALUE
+  RESULT =
+next_character
+  text ? POS(0) (LEN(1) (SPAN(continuation) | '')) . character =  :F(done)
+  RESULT = character RESULT  :(next_character)
+done
+END

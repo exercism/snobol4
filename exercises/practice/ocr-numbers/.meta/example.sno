@@ -1,0 +1,25 @@
+  font = ' _ | ||_|0' '     |  |1' ' _  _||_ 2' ' _  _| _|3' '   |_|  |4'
++        ' _ |_  _|5' ' _ |_ |_|6' ' _   |  |7' ' _ |_||_|8' ' _ |_| _|9'
+  row  = BREAK(';')
+  cell = NOTANY(';') NOTANY(';') NOTANY(';')
+  rows = INPUT.ROWS ';'
+  RESULT = 'Number of input lines is not a multiple of four'
+  rows ? POS(0) ARBNO(row ';' row ';' row ';' row ';') RPOS(0)  :F(done)
+  RESULT = 'Number of input columns is not a multiple of three'
+  rows ? POS(0) ARBNO(ARBNO(cell) ';') RPOS(0)  :F(done)
+  RESULT =
+next_line
+  rows ? POS(0) row . top ';' row . middle ';' row . bottom ';' row ';' =
++                                                               :F(done)
+  RESULT = DIFFER(RESULT) RESULT ','
+next_glyph
+  top ? POS(0) LEN(3) . key =  :F(next_line)
+  middle ? POS(0) LEN(3) . part =
+  key = key part
+  bottom ? POS(0) LEN(3) . part =
+  key = key part
+  digit = '?'
+  font ? POS(0) ARBNO(LEN(10)) key LEN(1) . digit
+  RESULT = RESULT digit  :(next_glyph)
+done
+END

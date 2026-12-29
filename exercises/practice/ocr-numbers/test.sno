@@ -1,0 +1,187 @@
+-include 'bq.sno'
+-include 'lib/inhale.sno'
+-include 'lib/whereami.sno'
+-include 'lib/cmprep.sno'
+-include 'lib/nextword.sno'
+-include 'lib/listtests.sno'
+ pass.count = 0
+ fail.count = 0
+ test.count = 0
+ corecode = inhale('./ocr-numbers.sno') :s(file.exists)
+ output = 'file ./ocr-numbers.sno not found' :(end)
+file.exists
+ codeblock = corecode '; :(test.after)'
+ compiled = code(codeblock)
+ testlist = host(0)
+ testlist pos(0) "-list" rpos(0) :f(test.numbers)
+ listtests()
+ :(end)
+test.numbers
+ ident(testlist) :f(test.loop)
+ testlist = '1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17'
+test.loop
+ testitem = nextword(testlist)
+ testno = testitem<1>
+ :($('test.' testno))
+test.after
+ output = cmprep(description, result, expected)
+ ident(testitem<2>) :s(tests.done)
+ testlist = testitem<2>
+ :(test.loop)
+test.1
+*#1. Recognizes 0
+ description = 'Recognizes 0'
+ expected = '0'
+ property = 'convert'
+ input.rows = ' _ ;| |;|_|;   '
+ :<compiled>
+ :(test.after)
+test.1.end
+test.2
+*#2. Recognizes 1
+ description = 'Recognizes 1'
+ expected = '1'
+ property = 'convert'
+ input.rows = '   ;  |;  |;   '
+ :<compiled>
+ :(test.after)
+test.2.end
+test.3
+*#3. Unreadable but correctly sized inputs return ?
+ description = 'Unreadable but correctly sized inputs return ?'
+ expected = '?'
+ property = 'convert'
+ input.rows = '   ;  _;  |;   '
+ :<compiled>
+ :(test.after)
+test.3.end
+test.4
+*#4. Input with a number of lines that is not a multiple of four raises an error
+ description = 'Input with a number of lines that is not a multiple of four raises an error'
+ expected = 'Number of input lines is not a multiple of four'
+ property = 'convert'
+ input.rows = ' _ ;| |;   '
+ :<compiled>
+ :(test.after)
+test.4.end
+test.5
+*#5. Input with a number of columns that is not a multiple of three raises an error
+ description = 'Input with a number of columns that is not a multiple of three raises an error'
+ expected = 'Number of input columns is not a multiple of three'
+ property = 'convert'
+ input.rows = '    ;   |;   |;    '
+ :<compiled>
+ :(test.after)
+test.5.end
+test.6
+*#6. Recognizes 110101100
+ description = 'Recognizes 110101100'
+ expected = '110101100'
+ property = 'convert'
+ input.rows = '       _     _        _  _ ;  |  || |  || |  |  || || |;  |  ||_|  ||_|  |  ||_||_|;                           '
+ :<compiled>
+ :(test.after)
+test.6.end
+test.7
+*#7. Garbled numbers in a string are replaced with ?
+ description = 'Garbled numbers in a string are replaced with ?'
+ expected = '11?10?1?0'
+ property = 'convert'
+ input.rows = '       _     _           _ ;  |  || |  || |     || || |;  |  | _|  ||_|  |  ||_||_|;                           '
+ :<compiled>
+ :(test.after)
+test.7.end
+test.8
+*#8. Recognizes 2
+ description = 'Recognizes 2'
+ expected = '2'
+ property = 'convert'
+ input.rows = ' _ ; _|;|_ ;   '
+ :<compiled>
+ :(test.after)
+test.8.end
+test.9
+*#9. Recognizes 3
+ description = 'Recognizes 3'
+ expected = '3'
+ property = 'convert'
+ input.rows = ' _ ; _|; _|;   '
+ :<compiled>
+ :(test.after)
+test.9.end
+test.10
+*#10. Recognizes 4
+ description = 'Recognizes 4'
+ expected = '4'
+ property = 'convert'
+ input.rows = '   ;|_|;  |;   '
+ :<compiled>
+ :(test.after)
+test.10.end
+test.11
+*#11. Recognizes 5
+ description = 'Recognizes 5'
+ expected = '5'
+ property = 'convert'
+ input.rows = ' _ ;|_ ; _|;   '
+ :<compiled>
+ :(test.after)
+test.11.end
+test.12
+*#12. Recognizes 6
+ description = 'Recognizes 6'
+ expected = '6'
+ property = 'convert'
+ input.rows = ' _ ;|_ ;|_|;   '
+ :<compiled>
+ :(test.after)
+test.12.end
+test.13
+*#13. Recognizes 7
+ description = 'Recognizes 7'
+ expected = '7'
+ property = 'convert'
+ input.rows = ' _ ;  |;  |;   '
+ :<compiled>
+ :(test.after)
+test.13.end
+test.14
+*#14. Recognizes 8
+ description = 'Recognizes 8'
+ expected = '8'
+ property = 'convert'
+ input.rows = ' _ ;|_|;|_|;   '
+ :<compiled>
+ :(test.after)
+test.14.end
+test.15
+*#15. Recognizes 9
+ description = 'Recognizes 9'
+ expected = '9'
+ property = 'convert'
+ input.rows = ' _ ;|_|; _|;   '
+ :<compiled>
+ :(test.after)
+test.15.end
+test.16
+*#16. Recognizes string of decimal numbers
+ description = 'Recognizes string of decimal numbers'
+ expected = '1234567890'
+ property = 'convert'
+ input.rows = '    _  _     _  _  _  _  _  _ ;  | _| _||_||_ |_   ||_||_|| |;  ||_  _|  | _||_|  ||_| _||_|;                              '
+ :<compiled>
+ :(test.after)
+test.16.end
+test.17
+*#17. Numbers separated by empty lines are recognized. Lines are joined by commas.
+ description = 'Numbers separated by empty lines are recognized. Lines are joined by commas.'
+ expected = '123,456,789'
+ property = 'convert'
+ input.rows = '    _  _ ;  | _| _|;  ||_  _|;         ;    _  _ ;|_||_ |_ ;  | _||_|;         ; _  _  _ ;  ||_||_|;  ||_| _|;         '
+ :<compiled>
+ :(test.after)
+test.17.end
+tests.done
+ output = test.count " tests. " pass.count " passes, " fail.count " failures."
+ &CODE = fail.count
+END

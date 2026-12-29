@@ -1,0 +1,5 @@
+* STRING data from INPUT.ARRAY
+* INTEGER data from INPUT.VALUE
+* Output to RESULT as INTEGER or STRING
+ RESULT = 0
+END

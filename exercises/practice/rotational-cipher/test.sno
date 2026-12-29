@@ -1,0 +1,134 @@
+-include 'bq.sno'
+-include 'lib/inhale.sno'
+-include 'lib/whereami.sno'
+-include 'lib/cmprep.sno'
+-include 'lib/nextword.sno'
+-include 'lib/listtests.sno'
+ pass.count = 0
+ fail.count = 0
+ test.count = 0
+ corecode = inhale('./rotational-cipher.sno') :s(file.exists)
+ output = 'file ./rotational-cipher.sno not found' :(end)
+file.exists
+ codeblock = corecode '; :(test.after)'
+ compiled = code(codeblock)
+ testlist = host(0)
+ testlist pos(0) "-list" rpos(0) :f(test.numbers)
+ listtests()
+ :(end)
+test.numbers
+ ident(testlist) :f(test.loop)
+ testlist = '1 2 3 4 5 6 7 8 9 10'
+test.loop
+ testitem = nextword(testlist)
+ testno = testitem<1>
+ :($('test.' testno))
+test.after
+ output = cmprep(description, result, expected)
+ ident(testitem<2>) :s(tests.done)
+ testlist = testitem<2>
+ :(test.loop)
+test.1
+*#1. rotate a by 0, same output as input
+ description = 'rotate a by 0, same output as input'
+ expected = 'a'
+ property = 'rotate'
+ input.text = 'a'
+ input.shiftKey = 0
+ :<compiled>
+ :(test.after)
+test.1.end
+test.2
+*#2. rotate a by 1
+ description = 'rotate a by 1'
+ expected = 'b'
+ property = 'rotate'
+ input.text = 'a'
+ input.shiftKey = 1
+ :<compiled>
+ :(test.after)
+test.2.end
+test.3
+*#3. rotate a by 26, same output as input
+ description = 'rotate a by 26, same output as input'
+ expected = 'a'
+ property = 'rotate'
+ input.text = 'a'
+ input.shiftKey = 26
+ :<compiled>
+ :(test.after)
+test.3.end
+test.4
+*#4. rotate m by 13
+ description = 'rotate m by 13'
+ expected = 'z'
+ property = 'rotate'
+ input.text = 'm'
+ input.shiftKey = 13
+ :<compiled>
+ :(test.after)
+test.4.end
+test.5
+*#5. rotate n by 13 with wrap around alphabet
+ description = 'rotate n by 13 with wrap around alphabet'
+ expected = 'a'
+ property = 'rotate'
+ input.text = 'n'
+ input.shiftKey = 13
+ :<compiled>
+ :(test.after)
+test.5.end
+test.6
+*#6. rotate capital letters
+ description = 'rotate capital letters'
+ expected = 'TRL'
+ property = 'rotate'
+ input.text = 'OMG'
+ input.shiftKey = 5
+ :<compiled>
+ :(test.after)
+test.6.end
+test.7
+*#7. rotate spaces
+ description = 'rotate spaces'
+ expected = 'T R L'
+ property = 'rotate'
+ input.text = 'O M G'
+ input.shiftKey = 5
+ :<compiled>
+ :(test.after)
+test.7.end
+test.8
+*#8. rotate numbers
+ description = 'rotate numbers'
+ expected = 'Xiwxmrk 1 2 3 xiwxmrk'
+ property = 'rotate'
+ input.text = 'Testing 1 2 3 testing'
+ input.shiftKey = 4
+ :<compiled>
+ :(test.after)
+test.8.end
+test.9
+*#9. rotate punctuation
+ description = 'rotate punctuation'
+ expected = "Gzo'n zvo, Bmviyhv!"
+ property = 'rotate'
+ input.text = "Let's eat, Grandma!"
+ input.shiftKey = 21
+ :<compiled>
+ :(test.after)
+test.9.end
+test.10
+*#10. rotate all letters
+ description = 'rotate all letters'
+ expected = 'Gur dhvpx oebja sbk whzcf bire gur ynml qbt.'
+ property = 'rotate'
+ input.text = 'The quick brown fox jumps over the lazy dog.'
+ input.shiftKey = 13
+ :<compiled>
+ :(test.after)
+test.10.end
+tests.done
+ output = test.count " tests. " pass.count " passes, " fail.count " failures."
+ &CODE = fail.count
+END

@@ -1,0 +1,602 @@
+-include 'bq.sno'
+-include 'lib/inhale.sno'
+-include 'lib/whereami.sno'
+-include 'lib/cmprep.sno'
+-include 'lib/nextword.sno'
+-include 'lib/listtests.sno'
+ pass.count = 0
+ fail.count = 0
+ test.count = 0
+ corecode = inhale('./clock.sno') :s(file.exists)
+ output = 'file ./clock.sno not found' :(end)
+file.exists
+ codeblock = corecode '; :(test.after)'
+ compiled = code(codeblock)
+ testlist = host(0)
+ testlist pos(0) "-list" rpos(0) :f(test.numbers)
+ listtests()
+ :(end)
+test.numbers
+ ident(testlist) :f(test.loop)
+ testlist = '1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52'
+test.loop
+ testitem = nextword(testlist)
+ testno = testitem<1>
+ :($('test.' testno))
+test.after
+ output = cmprep(description, result, expected)
+ ident(testitem<2>) :s(tests.done)
+ testlist = testitem<2>
+ :(test.loop)
+test.1
+*#1. on the hour
+ description = 'on the hour'
+ expected = '08:00'
+ property = 'create'
+ input.hour = 8
+ input.minute = 0
+ :<compiled>
+ :(test.after)
+test.1.end
+test.2
+*#2. past the hour
+ description = 'past the hour'
+ expected = '11:09'
+ property = 'create'
+ input.hour = 11
+ input.minute = 9
+ :<compiled>
+ :(test.after)
+test.2.end
+test.3
+*#3. midnight is zero hours
+ description = 'midnight is zero hours'
+ expected = '00:00'
+ property = 'create'
+ input.hour = 24
+ input.minute = 0
+ :<compiled>
+ :(test.after)
+test.3.end
+test.4
+*#4. hour rolls over
+ description = 'hour rolls over'
+ expected = '01:00'
+ property = 'create'
+ input.hour = 25
+ input.minute = 0
+ :<compiled>
+ :(test.after)
+test.4.end
+test.5
+*#5. hour rolls over continuously
+ description = 'hour rolls over continuously'
+ expected = '04:00'
+ property = 'create'
+ input.hour = 100
+ input.minute = 0
+ :<compiled>
+ :(test.after)
+test.5.end
+test.6
+*#6. sixty minutes is next hour
+ description = 'sixty minutes is next hour'
+ expected = '02:00'
+ property = 'create'
+ input.hour = 1
+ input.minute = 60
+ :<compiled>
+ :(test.after)
+test.6.end
+test.7
+*#7. minutes roll over
+ description = 'minutes roll over'
+ expected = '02:40'
+ property = 'create'
+ input.hour = 0
+ input.minute = 160
+ :<compiled>
+ :(test.after)
+test.7.end
+test.8
+*#8. minutes roll over continuously
+ description = 'minutes roll over continuously'
+ expected = '04:43'
+ property = 'create'
+ input.hour = 0
+ input.minute = 1723
+ :<compiled>
+ :(test.after)
+test.8.end
+test.9
+*#9. hour and minutes roll over
+ description = 'hour and minutes roll over'
+ expected = '03:40'
+ property = 'create'
+ input.hour = 25
+ input.minute = 160
+ :<compiled>
+ :(test.after)
+test.9.end
+test.10
+*#10. hour and minutes roll over continuously
+ description = 'hour and minutes roll over continuously'
+ expected = '11:01'
+ property = 'create'
+ input.hour = 201
+ input.minute = 3001
+ :<compiled>
+ :(test.after)
+test.10.end
+test.11
+*#11. hour and minutes roll over to exactly midnight
+ description = 'hour and minutes roll over to exactly midnight'
+ expected = '00:00'
+ property = 'create'
+ input.hour = 72
+ input.minute = 8640
+ :<compiled>
+ :(test.after)
+test.11.end
+test.12
+*#12. negative hour
+ description = 'negative hour'
+ expected = '23:15'
+ property = 'create'
+ input.hour = -1
+ input.minute = 15
+ :<compiled>
+ :(test.after)
+test.12.end
+test.13
+*#13. negative hour rolls over
+ description = 'negative hour rolls over'
+ expected = '23:00'
+ property = 'create'
+ input.hour = -25
+ input.minute = 0
+ :<compiled>
+ :(test.after)
+test.13.end
+test.14
+*#14. negative hour rolls over continuously
+ description = 'negative hour rolls over continuously'
+ expected = '05:00'
+ property = 'create'
+ input.hour = -91
+ input.minute = 0
+ :<compiled>
+ :(test.after)
+test.14.end
+test.15
+*#15. negative minutes
+ description = 'negative minutes'
+ expected = '00:20'
+ property = 'create'
+ input.hour = 1
+ input.minute = -40
+ :<compiled>
+ :(test.after)
+test.15.end
+test.16
+*#16. negative minutes roll over
+ description = 'negative minutes roll over'
+ expected = '22:20'
+ property = 'create'
+ input.hour = 1
+ input.minute = -160
+ :<compiled>
+ :(test.after)
+test.16.end
+test.17
+*#17. negative minutes roll over continuously
+ description = 'negative minutes roll over continuously'
+ expected = '16:40'
+ property = 'create'
+ input.hour = 1
+ input.minute = -4820
+ :<compiled>
+ :(test.after)
+test.17.end
+test.18
+*#18. negative sixty minutes is previous hour
+ description = 'negative sixty minutes is previous hour'
+ expected = '01:00'
+ property = 'create'
+ input.hour = 2
+ input.minute = -60
+ :<compiled>
+ :(test.after)
+test.18.end
+test.19
+*#19. negative hour and minutes both roll over
+ description = 'negative hour and minutes both roll over'
+ expected = '20:20'
+ property = 'create'
+ input.hour = -25
+ input.minute = -160
+ :<compiled>
+ :(test.after)
+test.19.end
+test.20
+*#20. negative hour and minutes both roll over continuously
+ description = 'negative hour and minutes both roll over continuously'
+ expected = '22:10'
+ property = 'create'
+ input.hour = -121
+ input.minute = -5810
+ :<compiled>
+ :(test.after)
+test.20.end
+test.21
+*#21. add minutes
+ description = 'add minutes'
+ expected = '10:03'
+ property = 'add'
+ input.hour = 10
+ input.minute = 0
+ input.value = 3
+ :<compiled>
+ :(test.after)
+test.21.end
+test.22
+*#22. add no minutes
+ description = 'add no minutes'
+ expected = '06:41'
+ property = 'add'
+ input.hour = 6
+ input.minute = 41
+ input.value = 0
+ :<compiled>
+ :(test.after)
+test.22.end
+test.23
+*#23. add to next hour
+ description = 'add to next hour'
+ expected = '01:25'
+ property = 'add'
+ input.hour = 0
+ input.minute = 45
+ input.value = 40
+ :<compiled>
+ :(test.after)
+test.23.end
+test.24
+*#24. add more than one hour
+ description = 'add more than one hour'
+ expected = '11:01'
+ property = 'add'
+ input.hour = 10
+ input.minute = 0
+ input.value = 61
+ :<compiled>
+ :(test.after)
+test.24.end
+test.25
+*#25. add more than two hours with carry
+ description = 'add more than two hours with carry'
+ expected = '03:25'
+ property = 'add'
+ input.hour = 0
+ input.minute = 45
+ input.value = 160
+ :<compiled>
+ :(test.after)
+test.25.end
+test.26
+*#26. add across midnight
+ description = 'add across midnight'
+ expected = '00:01'
+ property = 'add'
+ input.hour = 23
+ input.minute = 59
+ input.value = 2
+ :<compiled>
+ :(test.after)
+test.26.end
+test.27
+*#27. add more than one day (1500 min = 25 hrs)
+ description = 'add more than one day (1500 min = 25 hrs)'
+ expected = '06:32'
+ property = 'add'
+ input.hour = 5
+ input.minute = 32
+ input.value = 1500
+ :<compiled>
+ :(test.after)
+test.27.end
+test.28
+*#28. add more than two days
+ description = 'add more than two days'
+ expected = '11:21'
+ property = 'add'
+ input.hour = 1
+ input.minute = 1
+ input.value = 3500
+ :<compiled>
+ :(test.after)
+test.28.end
+test.29
+*#29. subtract minutes
+ description = 'subtract minutes'
+ expected = '10:00'
+ property = 'subtract'
+ input.hour = 10
+ input.minute = 3
+ input.value = 3
+ :<compiled>
+ :(test.after)
+test.29.end
+test.30
+*#30. subtract to previous hour
+ description = 'subtract to previous hour'
+ expected = '09:33'
+ property = 'subtract'
+ input.hour = 10
+ input.minute = 3
+ input.value = 30
+ :<compiled>
+ :(test.after)
+test.30.end
+test.31
+*#31. subtract more than an hour
+ description = 'subtract more than an hour'
+ expected = '08:53'
+ property = 'subtract'
+ input.hour = 10
+ input.minute = 3
+ input.value = 70
+ :<compiled>
+ :(test.after)
+test.31.end
+test.32
+*#32. subtract across midnight
+ description = 'subtract across midnight'
+ expected = '23:59'
+ property = 'subtract'
+ input.hour = 0
+ input.minute = 3
+ input.value = 4
+ :<compiled>
+ :(test.after)
+test.32.end
+test.33
+*#33. subtract more than two hours
+ description = 'subtract more than two hours'
+ expected = '21:20'
+ property = 'subtract'
+ input.hour = 0
+ input.minute = 0
+ input.value = 160
+ :<compiled>
+ :(test.after)
+test.33.end
+test.34
+*#34. subtract more than two hours with borrow
+ description = 'subtract more than two hours with borrow'
+ expected = '03:35'
+ property = 'subtract'
+ input.hour = 6
+ input.minute = 15
+ input.value = 160
+ :<compiled>
+ :(test.after)
+test.34.end
+test.35
+*#35. subtract more than one day (1500 min = 25 hrs)
+ description = 'subtract more than one day (1500 min = 25 hrs)'
+ expected = '04:32'
+ property = 'subtract'
+ input.hour = 5
+ input.minute = 32
+ input.value = 1500
+ :<compiled>
+ :(test.after)
+test.35.end
+test.36
+*#36. subtract more than two days
+ description = 'subtract more than two days'
+ expected = '00:20'
+ property = 'subtract'
+ input.hour = 2
+ input.minute = 20
+ input.value = 3000
+ :<compiled>
+ :(test.after)
+test.36.end
+test.37
+*#37. clocks with same time
+ description = 'clocks with same time'
+ expected = 1
+ property = 'equal'
+ input.clock1.hour = 15
+ input.clock1.minute = 37
+ input.clock2.hour = 15
+ input.clock2.minute = 37
+ :<compiled>
+ :(test.after)
+test.37.end
+test.38
+*#38. clocks a minute apart
+ description = 'clocks a minute apart'
+ expected = 0
+ property = 'equal'
+ input.clock1.hour = 15
+ input.clock1.minute = 36
+ input.clock2.hour = 15
+ input.clock2.minute = 37
+ :<compiled>
+ :(test.after)
+test.38.end
+test.39
+*#39. clocks an hour apart
+ description = 'clocks an hour apart'
+ expected = 0
+ property = 'equal'
+ input.clock1.hour = 14
+ input.clock1.minute = 37
+ input.clock2.hour = 15
+ input.clock2.minute = 37
+ :<compiled>
+ :(test.after)
+test.39.end
+test.40
+*#40. clocks with hour overflow
+ description = 'clocks with hour overflow'
+ expected = 1
+ property = 'equal'
+ input.clock1.hour = 10
+ input.clock1.minute = 37
+ input.clock2.hour = 34
+ input.clock2.minute = 37
+ :<compiled>
+ :(test.after)
+test.40.end
+test.41
+*#41. clocks with hour overflow by several days
+ description = 'clocks with hour overflow by several days'
+ expected = 1
+ property = 'equal'
+ input.clock1.hour = 3
+ input.clock1.minute = 11
+ input.clock2.hour = 99
+ input.clock2.minute = 11
+ :<compiled>
+ :(test.after)
+test.41.end
+test.42
+*#42. clocks with negative hour
+ description = 'clocks with negative hour'
+ expected = 1
+ property = 'equal'
+ input.clock1.hour = 22
+ input.clock1.minute = 40
+ input.clock2.hour = -2
+ input.clock2.minute = 40
+ :<compiled>
+ :(test.after)
+test.42.end
+test.43
+*#43. clocks with negative hour that wraps
+ description = 'clocks with negative hour that wraps'
+ expected = 1
+ property = 'equal'
+ input.clock1.hour = 17
+ input.clock1.minute = 3
+ input.clock2.hour = -31
+ input.clock2.minute = 3
+ :<compiled>
+ :(test.after)
+test.43.end
+test.44
+*#44. clocks with negative hour that wraps multiple times
+ description = 'clocks with negative hour that wraps multiple times'
+ expected = 1
+ property = 'equal'
+ input.clock1.hour = 13
+ input.clock1.minute = 49
+ input.clock2.hour = -83
+ input.clock2.minute = 49
+ :<compiled>
+ :(test.after)
+test.44.end
+test.45
+*#45. clocks with minute overflow
+ description = 'clocks with minute overflow'
+ expected = 1
+ property = 'equal'
+ input.clock1.hour = 0
+ input.clock1.minute = 1
+ input.clock2.hour = 0
+ input.clock2.minute = 1441
+ :<compiled>
+ :(test.after)
+test.45.end
+test.46
+*#46. clocks with minute overflow by several days
+ description = 'clocks with minute overflow by several days'
+ expected = 1
+ property = 'equal'
+ input.clock1.hour = 2
+ input.clock1.minute = 2
+ input.clock2.hour = 2
+ input.clock2.minute = 4322
+ :<compiled>
+ :(test.after)
+test.46.end
+test.47
+*#47. clocks with negative minute
+ description = 'clocks with negative minute'
+ expected = 1
+ property = 'equal'
+ input.clock1.hour = 2
+ input.clock1.minute = 40
+ input.clock2.hour = 3
+ input.clock2.minute = -20
+ :<compiled>
+ :(test.after)
+test.47.end
+test.48
+*#48. clocks with negative minute that wraps
+ description = 'clocks with negative minute that wraps'
+ expected = 1
+ property = 'equal'
+ input.clock1.hour = 4
+ input.clock1.minute = 10
+ input.clock2.hour = 5
+ input.clock2.minute = -1490
+ :<compiled>
+ :(test.after)
+test.48.end
+test.49
+*#49. clocks with negative minute that wraps multiple times
+ description = 'clocks with negative minute that wraps multiple times'
+ expected = 1
+ property = 'equal'
+ input.clock1.hour = 6
+ input.clock1.minute = 15
+ input.clock2.hour = 6
+ input.clock2.minute = -4305
+ :<compiled>
+ :(test.after)
+test.49.end
+test.50
+*#50. clocks with negative hours and minutes
+ description = 'clocks with negative hours and minutes'
+ expected = 1
+ property = 'equal'
+ input.clock1.hour = 7
+ input.clock1.minute = 32
+ input.clock2.hour = -12
+ input.clock2.minute = -268
+ :<compiled>
+ :(test.after)
+test.50.end
+test.51
+*#51. clocks with negative hours and minutes that wrap
+ description = 'clocks with negative hours and minutes that wrap'
+ expected = 1
+ property = 'equal'
+ input.clock1.hour = 18
+ input.clock1.minute = 7
+ input.clock2.hour = -54
+ input.clock2.minute = -11513
+ :<compiled>
+ :(test.after)
+test.51.end
+test.52
+*#52. full clock and zeroed clock
+ description = 'full clock and zeroed clock'
+ expected = 1
+ property = 'equal'
+ input.clock1.hour = 24
+ input.clock1.minute = 0
+ input.clock2.hour = 0
+ input.clock2.minute = 0
+ :<compiled>
+ :(test.after)
+test.52.end
+tests.done
+ output = test.count " tests. " pass.count " passes, " fail.count " failures."
+ &CODE = fail.count
+END

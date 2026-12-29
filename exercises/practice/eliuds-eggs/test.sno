@@ -1,0 +1,70 @@
+-include 'bq.sno'
+-include 'lib/inhale.sno'
+-include 'lib/whereami.sno'
+-include 'lib/cmprep.sno'
+-include 'lib/nextword.sno'
+-include 'lib/listtests.sno'
+ pass.count = 0
+ fail.count = 0
+ test.count = 0
+ corecode = inhale('./eliuds-eggs.sno') :s(file.exists)
+ output = 'file ./eliuds-eggs.sno not found' :(end)
+file.exists
+ codeblock = corecode '; :(test.after)'
+ compiled = code(codeblock)
+ testlist = host(0)
+ testlist pos(0) "-list" rpos(0) :f(test.numbers)
+ listtests()
+ :(end)
+test.numbers
+ ident(testlist) :f(test.loop)
+ testlist = '1 2 3 4'
+test.loop
+ testitem = nextword(testlist)
+ testno = testitem<1>
+ :($('test.' testno))
+test.after
+ output = cmprep(description, result, expected)
+ ident(testitem<2>) :s(tests.done)
+ testlist = testitem<2>
+ :(test.loop)
+test.1
+*#1. 0 eggs
+ description = '0 eggs'
+ expected = 0
+ property = 'eggCount'
+ input.number = 0
+ :<compiled>
+ :(test.after)
+test.1.end
+test.2
+*#2. 1 egg
+ description = '1 egg'
+ expected = 1
+ property = 'eggCount'
+ input.number = 16
+ :<compiled>
+ :(test.after)
+test.2.end
+test.3
+*#3. 4 eggs
+ description = '4 eggs'
+ expected = 4
+ property = 'eggCount'
+ input.number = 89
+ :<compiled>
+ :(test.after)
+test.3.end
+test.4
+*#4. 13 eggs
+ description = '13 eggs'
+ expected = 13
+ property = 'eggCount'
+ input.number = 2000000000
+ :<compiled>
+ :(test.after)
+test.4.end
+tests.done
+ output = test.count " tests. " pass.count " passes, " fail.count " failures."
+ &CODE = fail.count
+END

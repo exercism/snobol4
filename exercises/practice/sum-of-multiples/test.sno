@@ -1,0 +1,194 @@
+-include 'bq.sno'
+-include 'lib/inhale.sno'
+-include 'lib/whereami.sno'
+-include 'lib/cmprep.sno'
+-include 'lib/nextword.sno'
+-include 'lib/listtests.sno'
+ pass.count = 0
+ fail.count = 0
+ test.count = 0
+ corecode = inhale('./sum-of-multiples.sno') :s(file.exists)
+ output = 'file ./sum-of-multiples.sno not found' :(end)
+file.exists
+ codeblock = corecode '; :(test.after)'
+ compiled = code(codeblock)
+ testlist = host(0)
+ testlist pos(0) "-list" rpos(0) :f(test.numbers)
+ listtests()
+ :(end)
+test.numbers
+ ident(testlist) :f(test.loop)
+ testlist = '1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16'
+test.loop
+ testitem = nextword(testlist)
+ testno = testitem<1>
+ :($('test.' testno))
+test.after
+ output = cmprep(description, result, expected)
+ ident(testitem<2>) :s(tests.done)
+ testlist = testitem<2>
+ :(test.loop)
+test.1
+*#1. no multiples within limit
+ description = 'no multiples within limit'
+ expected = 0
+ property = 'sum'
+ input.factors = '3;5'
+ input.limit = 1
+ :<compiled>
+ :(test.after)
+test.1.end
+test.2
+*#2. one factor has multiples within limit
+ description = 'one factor has multiples within limit'
+ expected = 3
+ property = 'sum'
+ input.factors = '3;5'
+ input.limit = 4
+ :<compiled>
+ :(test.after)
+test.2.end
+test.3
+*#3. more than one multiple within limit
+ description = 'more than one multiple within limit'
+ expected = 9
+ property = 'sum'
+ input.factors = '3'
+ input.limit = 7
+ :<compiled>
+ :(test.after)
+test.3.end
+test.4
+*#4. more than one factor with multiples within limit
+ description = 'more than one factor with multiples within limit'
+ expected = 23
+ property = 'sum'
+ input.factors = '3;5'
+ input.limit = 10
+ :<compiled>
+ :(test.after)
+test.4.end
+test.5
+*#5. each multiple is only counted once
+ description = 'each multiple is only counted once'
+ expected = 2318
+ property = 'sum'
+ input.factors = '3;5'
+ input.limit = 100
+ :<compiled>
+ :(test.after)
+test.5.end
+test.6
+*#6. a much larger limit
+ description = 'a much larger limit'
+ expected = 233168
+ property = 'sum'
+ input.factors = '3;5'
+ input.limit = 1000
+ :<compiled>
+ :(test.after)
+test.6.end
+test.7
+*#7. three factors
+ description = 'three factors'
+ expected = 51
+ property = 'sum'
+ input.factors = '7;13;17'
+ input.limit = 20
+ :<compiled>
+ :(test.after)
+test.7.end
+test.8
+*#8. factors not relatively prime
+ description = 'factors not relatively prime'
+ expected = 30
+ property = 'sum'
+ input.factors = '4;6'
+ input.limit = 15
+ :<compiled>
+ :(test.after)
+test.8.end
+test.9
+*#9. some pairs of factors relatively prime and some not
+ description = 'some pairs of factors relatively prime and some not'
+ expected = 4419
+ property = 'sum'
+ input.factors = '5;6;8'
+ input.limit = 150
+ :<compiled>
+ :(test.after)
+test.9.end
+test.10
+*#10. one factor is a multiple of another
+ description = 'one factor is a multiple of another'
+ expected = 275
+ property = 'sum'
+ input.factors = '5;25'
+ input.limit = 51
+ :<compiled>
+ :(test.after)
+test.10.end
+test.11
+*#11. much larger factors
+ description = 'much larger factors'
+ expected = 2203160
+ property = 'sum'
+ input.factors = '43;47'
+ input.limit = 10000
+ :<compiled>
+ :(test.after)
+test.11.end
+test.12
+*#12. all numbers are multiples of 1
+ description = 'all numbers are multiples of 1'
+ expected = 4950
+ property = 'sum'
+ input.factors = '1'
+ input.limit = 100
+ :<compiled>
+ :(test.after)
+test.12.end
+test.13
+*#13. no factors means an empty sum
+ description = 'no factors means an empty sum'
+ expected = 0
+ property = 'sum'
+ input.factors = ''
+ input.limit = 10000
+ :<compiled>
+ :(test.after)
+test.13.end
+test.14
+*#14. the only multiple of 0 is 0
+ description = 'the only multiple of 0 is 0'
+ expected = 0
+ property = 'sum'
+ input.factors = '0'
+ input.limit = 1
+ :<compiled>
+ :(test.after)
+test.14.end
+test.15
+*#15. the factor 0 does not affect the sum of multiples of other factors
+ description = 'the factor 0 does not affect the sum of multiples of other factors'
+ expected = 3
+ property = 'sum'
+ input.factors = '3;0'
+ input.limit = 4
+ :<compiled>
+ :(test.after)
+test.15.end
+test.16
+*#16. solutions using include-exclude must extend to cardinality greater than 3
+ description = 'solutions using include-exclude must extend to cardinality greater than 3'
+ expected = 39614537
+ property = 'sum'
+ input.factors = '2;3;5;7;11'
+ input.limit = 10000
+ :<compiled>
+ :(test.after)
+test.16.end
+tests.done
+ output = test.count " tests. " pass.count " passes, " fail.count " failures."
+ &CODE = fail.count
+END

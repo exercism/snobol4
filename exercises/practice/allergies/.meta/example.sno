@@ -1,0 +1,26 @@
+  DEFINE('clear_allergies()')  :(clear_allergies_end)
+clear_allergies
+  clear_allergies = .dummy
+  allergies =
+  is_allergic = 0
+  bits = INPUT.SCORE  :(NRETURN)
+clear_allergies_end
+*-------------------------------------------------------------------------------
+  DEFINE('consider(allergen)bit')  :(consider_end)
+consider
+  consider = .dummy
+  bit = REMDR(bits, 2)
+  bits = bits / 2
+  allergies = EQ(bit, 1) DIFFER(allergies) allergies ';'
+  allergies = EQ(bit, 1) allergies allergen
+  is_allergic = EQ(bit, 1) IDENT(allergen, INPUT.ITEM) 1  :(NRETURN)
+consider_end
+*-------------------------------------------------------------------------------
+  allergens = 'eggs;peanuts;shellfish;strawberries;'
++             'tomatoes;chocolate;pollen;cats;'
+  allergens ? POS(0) . *clear_allergies()
++             ARBNO(BREAK(';') . allergen ';' . *consider(allergen))
++             RPOS(0)
+  RESULT = IDENT(PROPERTY, 'allergicTo') is_allergic
+  RESULT = IDENT(PROPERTY, 'list') allergies
+END

@@ -1,0 +1,25 @@
+  integers = INPUT.INTEGERS ';'
+  RESULT =
+  IDENT(PROPERTY, 'decode')  :S(decode)
+next_integer
+  integers ? POS(0) BREAK(';') . number ';' =  :F(trim)
+  bytes = REMDR(number, 128)
+next_byte
+  number = GE(number, 128) number / 128  :F(put)
+  bytes = (REMDR(number, 128) + 128) ';' bytes  :(next_byte)
+put
+  RESULT = RESULT bytes ';'  :(next_integer)
+decode
+  number = 0
+next_octet
+  integers ? POS(0) BREAK(';') . octet ';' =  :F(check)
+  number = number * 128 + REMDR(octet, 128)
+  GE(octet, 128)  :S(next_octet)
+  RESULT = RESULT number ';'
+  number = 0  :(next_octet)
+check
+  RESULT = GE(octet, 128) 'incomplete sequence'  :S(done)
+trim
+  RESULT ? RTAB(1) . RESULT
+done
+END

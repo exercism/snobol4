@@ -1,0 +1,204 @@
+-include 'bq.sno'
+-include 'lib/inhale.sno'
+-include 'lib/whereami.sno'
+-include 'lib/cmprep.sno'
+-include 'lib/nextword.sno'
+-include 'lib/listtests.sno'
+ pass.count = 0
+ fail.count = 0
+ test.count = 0
+ corecode = inhale('./swift-scheduling.sno') :s(file.exists)
+ output = 'file ./swift-scheduling.sno not found' :(end)
+file.exists
+ codeblock = corecode '; :(test.after)'
+ compiled = code(codeblock)
+ testlist = host(0)
+ testlist pos(0) "-list" rpos(0) :f(test.numbers)
+ listtests()
+ :(end)
+test.numbers
+ ident(testlist) :f(test.loop)
+ testlist = '1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17'
+test.loop
+ testitem = nextword(testlist)
+ testno = testitem<1>
+ :($('test.' testno))
+test.after
+ output = cmprep(description, result, expected)
+ ident(testitem<2>) :s(tests.done)
+ testlist = testitem<2>
+ :(test.loop)
+test.1
+*#1. NOW translates to two hours later
+ description = 'NOW translates to two hours later'
+ expected = '2012-02-13T11:00:00'
+ property = 'deliveryDate'
+ input.meetingStart = '2012-02-13T09:00:00'
+ input.description = 'NOW'
+ :<compiled>
+ :(test.after)
+test.1.end
+test.2
+*#2. ASAP before one in the afternoon translates to today at five in the afternoon
+ description = 'ASAP before one in the afternoon translates to today at five in the afternoon'
+ expected = '1999-06-03T17:00:00'
+ property = 'deliveryDate'
+ input.meetingStart = '1999-06-03T09:45:00'
+ input.description = 'ASAP'
+ :<compiled>
+ :(test.after)
+test.2.end
+test.3
+*#3. ASAP at one in the afternoon translates to tomorrow at one in the afternoon
+ description = 'ASAP at one in the afternoon translates to tomorrow at one in the afternoon'
+ expected = '2008-12-22T13:00:00'
+ property = 'deliveryDate'
+ input.meetingStart = '2008-12-21T13:00:00'
+ input.description = 'ASAP'
+ :<compiled>
+ :(test.after)
+test.3.end
+test.4
+*#4. ASAP after one in the afternoon translates to tomorrow at one in the afternoon
+ description = 'ASAP after one in the afternoon translates to tomorrow at one in the afternoon'
+ expected = '2008-12-22T13:00:00'
+ property = 'deliveryDate'
+ input.meetingStart = '2008-12-21T14:50:00'
+ input.description = 'ASAP'
+ :<compiled>
+ :(test.after)
+test.4.end
+test.5
+*#5. EOW on Monday translates to Friday at five in the afternoon
+ description = 'EOW on Monday translates to Friday at five in the afternoon'
+ expected = '2025-02-07T17:00:00'
+ property = 'deliveryDate'
+ input.meetingStart = '2025-02-03T16:00:00'
+ input.description = 'EOW'
+ :<compiled>
+ :(test.after)
+test.5.end
+test.6
+*#6. EOW on Tuesday translates to Friday at five in the afternoon
+ description = 'EOW on Tuesday translates to Friday at five in the afternoon'
+ expected = '1997-05-02T17:00:00'
+ property = 'deliveryDate'
+ input.meetingStart = '1997-04-29T10:50:00'
+ input.description = 'EOW'
+ :<compiled>
+ :(test.after)
+test.6.end
+test.7
+*#7. EOW on Wednesday translates to Friday at five in the afternoon
+ description = 'EOW on Wednesday translates to Friday at five in the afternoon'
+ expected = '2005-09-16T17:00:00'
+ property = 'deliveryDate'
+ input.meetingStart = '2005-09-14T11:00:00'
+ input.description = 'EOW'
+ :<compiled>
+ :(test.after)
+test.7.end
+test.8
+*#8. EOW on Thursday translates to Sunday at eight in the evening
+ description = 'EOW on Thursday translates to Sunday at eight in the evening'
+ expected = '2011-05-22T20:00:00'
+ property = 'deliveryDate'
+ input.meetingStart = '2011-05-19T08:30:00'
+ input.description = 'EOW'
+ :<compiled>
+ :(test.after)
+test.8.end
+test.9
+*#9. EOW on Friday translates to Sunday at eight in the evening
+ description = 'EOW on Friday translates to Sunday at eight in the evening'
+ expected = '2022-08-07T20:00:00'
+ property = 'deliveryDate'
+ input.meetingStart = '2022-08-05T14:00:00'
+ input.description = 'EOW'
+ :<compiled>
+ :(test.after)
+test.9.end
+test.10
+*#10. EOW translates to leap day
+ description = 'EOW translates to leap day'
+ expected = '2008-02-29T17:00:00'
+ property = 'deliveryDate'
+ input.meetingStart = '2008-02-25T10:30:00'
+ input.description = 'EOW'
+ :<compiled>
+ :(test.after)
+test.10.end
+test.11
+*#11. 2M before the second month of this year translates to the first workday of the second month of this year
+ description = '2M before the second month of this year translates to the first workday of the second month of this year'
+ expected = '2007-02-01T08:00:00'
+ property = 'deliveryDate'
+ input.meetingStart = '2007-01-02T14:15:00'
+ input.description = '2M'
+ :<compiled>
+ :(test.after)
+test.11.end
+test.12
+*#12. 11M in the eleventh month translates to the first workday of the eleventh month of next year
+ description = '11M in the eleventh month translates to the first workday of the eleventh month of next year'
+ expected = '2014-11-03T08:00:00'
+ property = 'deliveryDate'
+ input.meetingStart = '2013-11-21T15:30:00'
+ input.description = '11M'
+ :<compiled>
+ :(test.after)
+test.12.end
+test.13
+*#13. 4M in the eleventh month translates to the first workday of the fourth month of next year
+ description = '4M in the eleventh month translates to the first workday of the fourth month of next year'
+ expected = '2020-04-01T08:00:00'
+ property = 'deliveryDate'
+ input.meetingStart = '2019-11-18T15:15:00'
+ input.description = '4M'
+ :<compiled>
+ :(test.after)
+test.13.end
+test.14
+*#14. Q1 in the first quarter translates to the last workday of the first quarter of this year
+ description = 'Q1 in the first quarter translates to the last workday of the first quarter of this year'
+ expected = '2003-03-31T08:00:00'
+ property = 'deliveryDate'
+ input.meetingStart = '2003-01-01T10:45:00'
+ input.description = 'Q1'
+ :<compiled>
+ :(test.after)
+test.14.end
+test.15
+*#15. Q4 in the second quarter translates to the last workday of the fourth quarter of this year
+ description = 'Q4 in the second quarter translates to the last workday of the fourth quarter of this year'
+ expected = '2001-12-31T08:00:00'
+ property = 'deliveryDate'
+ input.meetingStart = '2001-04-09T09:00:00'
+ input.description = 'Q4'
+ :<compiled>
+ :(test.after)
+test.15.end
+test.16
+*#16. Q3 in the fourth quarter translates to the last workday of the third quarter of next year
+ description = 'Q3 in the fourth quarter translates to the last workday of the third quarter of next year'
+ expected = '2023-09-29T08:00:00'
+ property = 'deliveryDate'
+ input.meetingStart = '2022-10-06T11:00:00'
+ input.description = 'Q3'
+ :<compiled>
+ :(test.after)
+test.16.end
+test.17
+*#17. Q2 starting in the last month of the second quarter translates to the last workday of the second quarter of this year
+ description = 'Q2 starting in the last month of the second quarter translates to the last workday of the second quarter of this year'
+ expected = '2019-06-28T08:00:00'
+ property = 'deliveryDate'
+ input.meetingStart = '2019-06-15T09:50:00'
+ input.description = 'Q2'
+ :<compiled>
+ :(test.after)
+test.17.end
+tests.done
+ output = test.count " tests. " pass.count " passes, " fail.count " failures."
+ &CODE = fail.count
+END

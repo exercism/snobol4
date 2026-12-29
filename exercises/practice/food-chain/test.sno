@@ -1,0 +1,155 @@
+-include 'bq.sno'
+-include 'lib/inhale.sno'
+-include 'lib/whereami.sno'
+-include 'lib/cmprep.sno'
+-include 'lib/nextword.sno'
+-include 'lib/listtests.sno'
+ pass.count = 0
+ fail.count = 0
+ test.count = 0
+ corecode = inhale('./food-chain.sno') :s(file.exists)
+ output = 'file ./food-chain.sno not found' :(end)
+file.exists
+ codeblock = corecode '; :(test.after)'
+ compiled = code(codeblock)
+ testlist = host(0)
+ testlist pos(0) "-list" rpos(0) :f(test.numbers)
+ listtests()
+ :(end)
+test.numbers
+ ident(testlist) :f(test.loop)
+ testlist = '1 2 3 4 5 6 7 8 9 10'
+test.loop
+ testitem = nextword(testlist)
+ testno = testitem<1>
+ :($('test.' testno))
+test.after
+ output = cmprep(description, result, expected)
+ ident(testitem<2>) :s(tests.done)
+ testlist = testitem<2>
+ :(test.loop)
+test.1
+*#1. fly
+ description = 'fly'
+ expected = "I know an old lady who swallowed a fly.;I don't know why she swallowed the fly. Perhaps she'll die."
+ property = 'recite'
+ input.startVerse = 1
+ input.endVerse = 1
+ :<compiled>
+ :(test.after)
+test.1.end
+test.2
+*#2. spider
+ description = 'spider'
+ expected = "I know an old lady who swallowed a spider.;It wriggled and jiggled and tickled inside her.;She swallowed the spider to catch the fly.;I don't know why she swallowed the fly. Perhaps she'll die."
+ property = 'recite'
+ input.startVerse = 2
+ input.endVerse = 2
+ :<compiled>
+ :(test.after)
+test.2.end
+test.3
+*#3. bird
+ description = 'bird'
+ expected = "I know an old lady who swallowed a bird.;How absurd to swallow a bird!;She swallowed the bird to catch the spider that wriggled and jiggled and tickled inside her.;She swallowed the spider to catch the fly.;I don't know why she swallowed the fly. Perhaps she'll die."
+ property = 'recite'
+ input.startVerse = 3
+ input.endVerse = 3
+ :<compiled>
+ :(test.after)
+test.3.end
+test.4
+*#4. cat
+ description = 'cat'
+ expected = "I know an old lady who swallowed a cat.;Imagine that, to swallow a cat!;She swallowed the cat to catch the bird.;She swallowed the bird to catch the spider that wriggled and jiggled and tickled inside her.;She swallowed the spider to catch the fly.;I don't know why she swallowed the fly. Perhaps she'll die."
+ property = 'recite'
+ input.startVerse = 4
+ input.endVerse = 4
+ :<compiled>
+ :(test.after)
+test.4.end
+test.5
+*#5. dog
+ description = 'dog'
+ expected = "I know an old lady who swallowed a dog.;What a hog, to swallow a dog!;She swallowed the dog to catch the cat.;She swallowed the cat to catch the bird.;She swallowed the bird to catch the spider that wriggled and jiggled and tickled inside her.;She swallowed the spider to catch the fly.;I don't know why she swallowed the fly. Perhaps she'll die."
+ property = 'recite'
+ input.startVerse = 5
+ input.endVerse = 5
+ :<compiled>
+ :(test.after)
+test.5.end
+test.6
+*#6. goat
+ description = 'goat'
+ expected = "I know an old lady who swallowed a goat.;Just opened her throat and swallowed a goat!;She swallowed the goat to catch the dog.;She swallowed the dog to catch the cat.;She swallowed the cat to catch the bird.;She swallowed the bird to catch the spider that wriggled and jiggled and tickled inside her.;She swallowed the spider to catch the fly.;I don't know why she swallowed the fly. Perhaps she'll die."
+ property = 'recite'
+ input.startVerse = 6
+ input.endVerse = 6
+ :<compiled>
+ :(test.after)
+test.6.end
+test.7
+*#7. cow
+ description = 'cow'
+ expected = "I know an old lady who swallowed a cow.;I don't know how she swallowed a cow!;She swallowed the cow to catch the goat.;She swallowed the goat to catch the dog.;She swallowed the dog to catch the cat.;She swallowed the cat to catch the bird.;She swallowed the bird to catch the spider that wriggled and jiggled and tickled inside her.;She swallowed the spider to catch the fly.;I don't know why she swallowed the fly. Perhaps she'll die."
+ property = 'recite'
+ input.startVerse = 7
+ input.endVerse = 7
+ :<compiled>
+ :(test.after)
+test.7.end
+test.8
+*#8. horse
+ description = 'horse'
+ expected = "I know an old lady who swallowed a horse.;She's dead, of course!"
+ property = 'recite'
+ input.startVerse = 8
+ input.endVerse = 8
+ :<compiled>
+ :(test.after)
+test.8.end
+test.9
+*#9. multiple verses
+ description = 'multiple verses'
+ expected = "I know an old lady who swallowed a fly.;I don't know why she swallowed the fly. Perhaps she'll die.;;I know an old lady who swallowed a spider.;It wriggled and jiggled and tickled inside her.;She swallowed the spider to catch the fly.;I don't know why she swallowed the fly. Perhaps she'll die.;;I know an old lady who swallowed a bird.;How absurd to swallow a bird!;She swallowed the bird to catch the spider that wriggled and jiggled and tickled inside her.;She swallowed the spider to catch the fly.;I don't know why she swallowed the fly. Perhaps she'll die."
+ property = 'recite'
+ input.startVerse = 1
+ input.endVerse = 3
+ :<compiled>
+ :(test.after)
+test.9.end
+test.10
+*#10. full song
+ description = 'full song'
+ expected = "I know an old lady who swallowed a fly.;I don't know why she swallowed the fly. Perhaps"
++ " she'll die.;;I know an old lady who swallowed a spider.;It wriggled and jiggled and tickled inside "
++ "her.;She swallowed the spider to catch the fly.;I don't know why she swallowed the fly. Perhaps she'"
++ "ll die.;;I know an old lady who swallowed a bird.;How absurd to swallow a bird!;She swallowed the bi"
++ "rd to catch the spider that wriggled and jiggled and tickled inside her.;She swallowed the spider to"
++ " catch the fly.;I don't know why she swallowed the fly. Perhaps she'll die.;;I know an old lady who "
++ "swallowed a cat.;Imagine that, to swallow a cat!;She swallowed the cat to catch the bird.;She swallo"
++ "wed the bird to catch the spider that wriggled and jiggled and tickled inside her.;She swallowed the"
++ " spider to catch the fly.;I don't know why she swallowed the fly. Perhaps she'll die.;;I know an old"
++ " lady who swallowed a dog.;What a hog, to swallow a dog!;She swallowed the dog to catch the cat.;She"
++ " swallowed the cat to catch the bird.;She swallowed the bird to catch the spider that wriggled and j"
++ "iggled and tickled inside her.;She swallowed the spider to catch the fly.;I don't know why she swall"
++ "owed the fly. Perhaps she'll die.;;I know an old lady who swallowed a goat.;Just opened her throat a"
++ "nd swallowed a goat!;She swallowed the goat to catch the dog.;She swallowed the dog to catch the cat"
++ ".;She swallowed the cat to catch the bird.;She swallowed the bird to catch the spider that wriggled "
++ "and jiggled and tickled inside her.;She swallowed the spider to catch the fly.;I don't know why she "
++ "swallowed the fly. Perhaps she'll die.;;I know an old lady who swallowed a cow.;I don't know how she"
++ " swallowed a cow!;She swallowed the cow to catch the goat.;She swallowed the goat to catch the dog.;"
++ "She swallowed the dog to catch the cat.;She swallowed the cat to catch the bird.;She swallowed the b"
++ "ird to catch the spider that wriggled and jiggled and tickled inside her.;She swallowed the spider t"
++ "o catch the fly.;I don't know why she swallowed the fly. Perhaps she'll die.;;I know an old lady who"
++ " swallowed a horse.;She's dead, of course!"
+ property = 'recite'
+ input.startVerse = 1
+ input.endVerse = 8
+ :<compiled>
+ :(test.after)
+test.10.end
+tests.done
+ output = test.count " tests. " pass.count " passes, " fail.count " failures."
+ &CODE = fail.count
+END

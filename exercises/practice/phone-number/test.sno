@@ -1,0 +1,196 @@
+-include 'bq.sno'
+-include 'lib/inhale.sno'
+-include 'lib/whereami.sno'
+-include 'lib/cmprep.sno'
+-include 'lib/nextword.sno'
+-include 'lib/listtests.sno'
+ pass.count = 0
+ fail.count = 0
+ test.count = 0
+ corecode = inhale('./phone-number.sno') :s(file.exists)
+ output = 'file ./phone-number.sno not found' :(end)
+file.exists
+ codeblock = corecode '; :(test.after)'
+ compiled = code(codeblock)
+ testlist = host(0)
+ testlist pos(0) "-list" rpos(0) :f(test.numbers)
+ listtests()
+ :(end)
+test.numbers
+ ident(testlist) :f(test.loop)
+ testlist = '1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18'
+test.loop
+ testitem = nextword(testlist)
+ testno = testitem<1>
+ :($('test.' testno))
+test.after
+ output = cmprep(description, result, expected)
+ ident(testitem<2>) :s(tests.done)
+ testlist = testitem<2>
+ :(test.loop)
+test.1
+*#1. cleans the number
+ description = 'cleans the number'
+ expected = '2234567890'
+ property = 'clean'
+ input.phrase = '(223) 456-7890'
+ :<compiled>
+ :(test.after)
+test.1.end
+test.2
+*#2. cleans numbers with dots
+ description = 'cleans numbers with dots'
+ expected = '2234567890'
+ property = 'clean'
+ input.phrase = '223.456.7890'
+ :<compiled>
+ :(test.after)
+test.2.end
+test.3
+*#3. cleans numbers with multiple spaces
+ description = 'cleans numbers with multiple spaces'
+ expected = '2234567890'
+ property = 'clean'
+ input.phrase = '223 456   7890   '
+ :<compiled>
+ :(test.after)
+test.3.end
+test.4
+*#4. invalid when 9 digits
+ description = 'invalid when 9 digits'
+ expected = 'must not be fewer than 10 digits'
+ property = 'clean'
+ input.phrase = '123456789'
+ :<compiled>
+ :(test.after)
+test.4.end
+test.5
+*#5. invalid when 11 digits does not start with a 1
+ description = 'invalid when 11 digits does not start with a 1'
+ expected = '11 digits must start with 1'
+ property = 'clean'
+ input.phrase = '22234567890'
+ :<compiled>
+ :(test.after)
+test.5.end
+test.6
+*#6. valid when 11 digits and starting with 1
+ description = 'valid when 11 digits and starting with 1'
+ expected = '2234567890'
+ property = 'clean'
+ input.phrase = '12234567890'
+ :<compiled>
+ :(test.after)
+test.6.end
+test.7
+*#7. valid when 11 digits and starting with 1 even with punctuation
+ description = 'valid when 11 digits and starting with 1 even with punctuation'
+ expected = '2234567890'
+ property = 'clean'
+ input.phrase = '+1 (223) 456-7890'
+ :<compiled>
+ :(test.after)
+test.7.end
+test.8
+*#8. invalid when more than 11 digits
+ description = 'invalid when more than 11 digits'
+ expected = 'must not be greater than 11 digits'
+ property = 'clean'
+ input.phrase = '321234567890'
+ :<compiled>
+ :(test.after)
+test.8.end
+test.9
+*#9. invalid with letters
+ description = 'invalid with letters'
+ expected = 'letters not permitted'
+ property = 'clean'
+ input.phrase = '523-abc-7890'
+ :<compiled>
+ :(test.after)
+test.9.end
+test.10
+*#10. invalid with punctuations
+ description = 'invalid with punctuations'
+ expected = 'punctuations not permitted'
+ property = 'clean'
+ input.phrase = '523-@:!-7890'
+ :<compiled>
+ :(test.after)
+test.10.end
+test.11
+*#11. invalid if area code starts with 0
+ description = 'invalid if area code starts with 0'
+ expected = 'area code cannot start with zero'
+ property = 'clean'
+ input.phrase = '(023) 456-7890'
+ :<compiled>
+ :(test.after)
+test.11.end
+test.12
+*#12. invalid if area code starts with 1
+ description = 'invalid if area code starts with 1'
+ expected = 'area code cannot start with one'
+ property = 'clean'
+ input.phrase = '(123) 456-7890'
+ :<compiled>
+ :(test.after)
+test.12.end
+test.13
+*#13. invalid if exchange code starts with 0
+ description = 'invalid if exchange code starts with 0'
+ expected = 'exchange code cannot start with zero'
+ property = 'clean'
+ input.phrase = '(223) 056-7890'
+ :<compiled>
+ :(test.after)
+test.13.end
+test.14
+*#14. invalid if exchange code starts with 1
+ description = 'invalid if exchange code starts with 1'
+ expected = 'exchange code cannot start with one'
+ property = 'clean'
+ input.phrase = '(223) 156-7890'
+ :<compiled>
+ :(test.after)
+test.14.end
+test.15
+*#15. invalid if area code starts with 0 on valid 11-digit number
+ description = 'invalid if area code starts with 0 on valid 11-digit number'
+ expected = 'area code cannot start with zero'
+ property = 'clean'
+ input.phrase = '1 (023) 456-7890'
+ :<compiled>
+ :(test.after)
+test.15.end
+test.16
+*#16. invalid if area code starts with 1 on valid 11-digit number
+ description = 'invalid if area code starts with 1 on valid 11-digit number'
+ expected = 'area code cannot start with one'
+ property = 'clean'
+ input.phrase = '1 (123) 456-7890'
+ :<compiled>
+ :(test.after)
+test.16.end
+test.17
+*#17. invalid if exchange code starts with 0 on valid 11-digit number
+ description = 'invalid if exchange code starts with 0 on valid 11-digit number'
+ expected = 'exchange code cannot start with zero'
+ property = 'clean'
+ input.phrase = '1 (223) 056-7890'
+ :<compiled>
+ :(test.after)
+test.17.end
+test.18
+*#18. invalid if exchange code starts with 1 on valid 11-digit number
+ description = 'invalid if exchange code starts with 1 on valid 11-digit number'
+ expected = 'exchange code cannot start with one'
+ property = 'clean'
+ input.phrase = '1 (223) 156-7890'
+ :<compiled>
+ :(test.after)
+test.18.end
+tests.done
+ output = test.count " tests. " pass.count " passes, " fail.count " failures."
+ &CODE = fail.count
+END

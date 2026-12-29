@@ -1,0 +1,18 @@
+  digits = '0123456789'
+  isbn = INPUT.ISBN
+  RESULT = 0
+strip
+  isbn ? '-' =  :S(strip)
+  isbn ? POS(0) LEN(9) . body ANY(digits 'X') . last RPOS(0)  :F(done)
+  body ? NOTANY(digits)  :S(done)
+  sum = 10
+  sum = DIFFER(last, 'X') last
+  weight = 10
+next_digit
+  body ? POS(0) LEN(1) . digit =  :F(check)
+  sum = sum + weight * digit
+  weight = weight - 1  :(next_digit)
+check
+  RESULT = EQ(REMDR(sum, 11), 0) 1
+done
+END

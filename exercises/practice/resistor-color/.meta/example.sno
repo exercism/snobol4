@@ -1,0 +1,6 @@
+  colors = 'black;brown;red;orange;yellow;green;blue;violet;grey;white'
+  codes  = 'black0brown1red2orange3yellow4green5blue6violet7grey8white9'
+  codes  ? INPUT.COLOR LEN(1) . color_code
+  RESULT = IDENT(PROPERTY, 'colorCode') color_code
+  RESULT = IDENT(PROPERTY, 'colors') colors
+END

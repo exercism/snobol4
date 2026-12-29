@@ -1,0 +1,7 @@
+* INTEGER data from INPUT.YEAR
+* INTEGER data from INPUT.MONTH
+* STRING data from INPUT.WEEK
+* STRING data from INPUT.DAYOFWEEK
+* Output to RESULT as STRING
+ RESULT = ''
+END

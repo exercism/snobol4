@@ -1,0 +1,28 @@
+  DEFINE('clear_proteins()')  :(clear_proteins_end)
+clear_proteins
+  clear_proteins = .dummy
+  proteins =  :(NRETURN)
+clear_proteins_end
+*-------------------------------------------------------------------------------
+  DEFINE('add(protein)')  :(add_end)
+add
+  add = .dummy
+  proteins = DIFFER(proteins) proteins ';'
+  proteins = proteins protein  :(NRETURN)
+add_end
+*-------------------------------------------------------------------------------
+  codon   = 'AUG'               . *add('Methionine')
++         | ('UU' ANY('UC'))    . *add('Phenylalanine')
++         | ('UU' ANY('AG'))    . *add('Leucine')
++         | ('UC' ANY('UCAG'))  . *add('Serine')
++         | ('UA' ANY('UC'))    . *add('Tyrosine')
++         | ('UG' ANY('UC'))    . *add('Cysteine')
++         | 'UGG'               . *add('Tryptophan')
+  stop    = 'UA' ANY('AG') | 'UGA'
+  RESULT  = 'Invalid codon'
+  INPUT.STRAND ? POS(0) . *clear_proteins()
++                ARBNO(codon)
++                (stop | RPOS(0))  :F(done)
+  RESULT  = proteins
+done
+END

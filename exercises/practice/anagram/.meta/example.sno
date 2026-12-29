@@ -1,0 +1,18 @@
+  &ALPHABET ? POS(128) LEN(64) . continuation
+  subject = REPLACE(INPUT.SUBJECT, &UCASE, &LCASE)
+  candidates = INPUT.CANDIDATES ';'
+  RESULT =
+next_candidate
+  candidates ? POS(0) BREAK(';') . candidate ';' =  :F(done)
+  word = REPLACE(candidate, &UCASE, &LCASE)
+  IDENT(word, subject)  :S(next_candidate)
+  letters_left = subject
+next_letter
+  word ? POS(0) (LEN(1) (SPAN(continuation) | '')) . letter =  :F(compare)
+  letters_left ? letter =  :S(next_letter)F(next_candidate)
+compare
+  DIFFER(letters_left)  :S(next_candidate)
+  RESULT = DIFFER(RESULT) RESULT ';'
+  RESULT = RESULT candidate  :(next_candidate)
+done
+END

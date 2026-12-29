@@ -1,0 +1,21 @@
+  DEFINE('mark(multiple)')  :(mark_end)
+mark
+  mark = .dummy
+  crossed[multiple] = 1  :(NRETURN)
+mark_end
+*-------------------------------------------------------------------------------
+  DEFINE('consider(number)multiples')  :(consider_end)
+consider
+  consider = .dummy
+  DIFFER(crossed[number])  :S(NRETURN)
+  RESULT = DIFFER(RESULT) RESULT ';'
+  RESULT = RESULT number
+  multiples = DUPL('-', INPUT.LIMIT / number - number + 1)  :F(NRETURN)
+  multiples ? @index LEN(1) $ *mark(number * (number + index)) FAIL  :(NRETURN)
+consider_end
+*-------------------------------------------------------------------------------
+  crossed = TABLE()
+  RESULT  =
+  numbers = DUPL('-', INPUT.LIMIT - 1)
+  numbers ? @place LEN(1) $ *consider(place + 2) FAIL
+END

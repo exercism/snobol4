@@ -1,0 +1,5 @@
+* STRING data from INPUT.FACTORS
+* INTEGER data from INPUT.LIMIT
+* Output to RESULT as INTEGER
+ RESULT = 0
+END

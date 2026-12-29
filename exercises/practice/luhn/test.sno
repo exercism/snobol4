@@ -1,0 +1,232 @@
+-include 'bq.sno'
+-include 'lib/inhale.sno'
+-include 'lib/whereami.sno'
+-include 'lib/cmprep.sno'
+-include 'lib/nextword.sno'
+-include 'lib/listtests.sno'
+ pass.count = 0
+ fail.count = 0
+ test.count = 0
+ corecode = inhale('./luhn.sno') :s(file.exists)
+ output = 'file ./luhn.sno not found' :(end)
+file.exists
+ codeblock = corecode '; :(test.after)'
+ compiled = code(codeblock)
+ testlist = host(0)
+ testlist pos(0) "-list" rpos(0) :f(test.numbers)
+ listtests()
+ :(end)
+test.numbers
+ ident(testlist) :f(test.loop)
+ testlist = '1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22'
+test.loop
+ testitem = nextword(testlist)
+ testno = testitem<1>
+ :($('test.' testno))
+test.after
+ output = cmprep(description, result, expected)
+ ident(testitem<2>) :s(tests.done)
+ testlist = testitem<2>
+ :(test.loop)
+test.1
+*#1. single digit strings can not be valid
+ description = 'single digit strings can not be valid'
+ expected = 0
+ property = 'valid'
+ input.value = '1'
+ :<compiled>
+ :(test.after)
+test.1.end
+test.2
+*#2. a single zero is invalid
+ description = 'a single zero is invalid'
+ expected = 0
+ property = 'valid'
+ input.value = '0'
+ :<compiled>
+ :(test.after)
+test.2.end
+test.3
+*#3. a simple valid SIN that remains valid if reversed
+ description = 'a simple valid SIN that remains valid if reversed'
+ expected = 1
+ property = 'valid'
+ input.value = '059'
+ :<compiled>
+ :(test.after)
+test.3.end
+test.4
+*#4. a simple valid SIN that becomes invalid if reversed
+ description = 'a simple valid SIN that becomes invalid if reversed'
+ expected = 1
+ property = 'valid'
+ input.value = '59'
+ :<compiled>
+ :(test.after)
+test.4.end
+test.5
+*#5. a valid Canadian SIN
+ description = 'a valid Canadian SIN'
+ expected = 1
+ property = 'valid'
+ input.value = '055 444 285'
+ :<compiled>
+ :(test.after)
+test.5.end
+test.6
+*#6. invalid Canadian SIN
+ description = 'invalid Canadian SIN'
+ expected = 0
+ property = 'valid'
+ input.value = '055 444 286'
+ :<compiled>
+ :(test.after)
+test.6.end
+test.7
+*#7. invalid credit card
+ description = 'invalid credit card'
+ expected = 0
+ property = 'valid'
+ input.value = '8273 1232 7352 0569'
+ :<compiled>
+ :(test.after)
+test.7.end
+test.8
+*#8. invalid long number with an even remainder
+ description = 'invalid long number with an even remainder'
+ expected = 0
+ property = 'valid'
+ input.value = '1 2345 6789 1234 5678 9012'
+ :<compiled>
+ :(test.after)
+test.8.end
+test.9
+*#9. invalid long number with a remainder divisible by 5
+ description = 'invalid long number with a remainder divisible by 5'
+ expected = 0
+ property = 'valid'
+ input.value = '1 2345 6789 1234 5678 9013'
+ :<compiled>
+ :(test.after)
+test.9.end
+test.10
+*#10. valid number with an even number of digits
+ description = 'valid number with an even number of digits'
+ expected = 1
+ property = 'valid'
+ input.value = '095 245 88'
+ :<compiled>
+ :(test.after)
+test.10.end
+test.11
+*#11. valid number with an odd number of spaces
+ description = 'valid number with an odd number of spaces'
+ expected = 1
+ property = 'valid'
+ input.value = '234 567 891 234'
+ :<compiled>
+ :(test.after)
+test.11.end
+test.12
+*#12. valid strings with a non-digit added at the end become invalid
+ description = 'valid strings with a non-digit added at the end become invalid'
+ expected = 0
+ property = 'valid'
+ input.value = '059a'
+ :<compiled>
+ :(test.after)
+test.12.end
+test.13
+*#13. valid strings with punctuation included become invalid
+ description = 'valid strings with punctuation included become invalid'
+ expected = 0
+ property = 'valid'
+ input.value = '055-444-285'
+ :<compiled>
+ :(test.after)
+test.13.end
+test.14
+*#14. valid strings with symbols included become invalid
+ description = 'valid strings with symbols included become invalid'
+ expected = 0
+ property = 'valid'
+ input.value = '055# 444$ 285'
+ :<compiled>
+ :(test.after)
+test.14.end
+test.15
+*#15. single zero with space is invalid
+ description = 'single zero with space is invalid'
+ expected = 0
+ property = 'valid'
+ input.value = ' 0'
+ :<compiled>
+ :(test.after)
+test.15.end
+test.16
+*#16. more than a single zero is valid
+ description = 'more than a single zero is valid'
+ expected = 1
+ property = 'valid'
+ input.value = '0000 0'
+ :<compiled>
+ :(test.after)
+test.16.end
+test.17
+*#17. input digit 9 is correctly converted to output digit 9
+ description = 'input digit 9 is correctly converted to output digit 9'
+ expected = 1
+ property = 'valid'
+ input.value = '091'
+ :<compiled>
+ :(test.after)
+test.17.end
+test.18
+*#18. very long input is valid
+ description = 'very long input is valid'
+ expected = 1
+ property = 'valid'
+ input.value = '9999999999 9999999999 9999999999 9999999999'
+ :<compiled>
+ :(test.after)
+test.18.end
+test.19
+*#19. valid luhn with an odd number of digits and non zero first digit
+ description = 'valid luhn with an odd number of digits and non zero first digit'
+ expected = 1
+ property = 'valid'
+ input.value = '109'
+ :<compiled>
+ :(test.after)
+test.19.end
+test.20
+*#20. using ascii value for non-doubled non-digit isn't allowed
+ description = "using ascii value for non-doubled non-digit isn't allowed"
+ expected = 0
+ property = 'valid'
+ input.value = '055b 444 285'
+ :<compiled>
+ :(test.after)
+test.20.end
+test.21
+*#21. using ascii value for doubled non-digit isn't allowed
+ description = "using ascii value for doubled non-digit isn't allowed"
+ expected = 0
+ property = 'valid'
+ input.value = ':9'
+ :<compiled>
+ :(test.after)
+test.21.end
+test.22
+*#22. non-numeric, non-space char in the middle with a sum that's divisible by 10 isn't allowed
+ description = "non-numeric, non-space char in the middle with a sum that's divisible by 10 isn't allowed"
+ expected = 0
+ property = 'valid'
+ input.value = '59%59'
+ :<compiled>
+ :(test.after)
+test.22.end
+tests.done
+ output = test.count " tests. " pass.count " passes, " fail.count " failures."
+ &CODE = fail.count
+END

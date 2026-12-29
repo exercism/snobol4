@@ -1,0 +1,5 @@
+* STRING data from INPUT.SUBJECT
+* STRING data from INPUT.CANDIDATES
+* Output to RESULT as STRING
+ RESULT = ''
+END

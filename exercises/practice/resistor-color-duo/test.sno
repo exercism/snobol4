@@ -1,0 +1,97 @@
+-include 'bq.sno'
+-include 'lib/inhale.sno'
+-include 'lib/whereami.sno'
+-include 'lib/cmprep.sno'
+-include 'lib/nextword.sno'
+-include 'lib/listtests.sno'
+ pass.count = 0
+ fail.count = 0
+ test.count = 0
+ corecode = inhale('./resistor-color-duo.sno') :s(file.exists)
+ output = 'file ./resistor-color-duo.sno not found' :(end)
+file.exists
+ codeblock = corecode '; :(test.after)'
+ compiled = code(codeblock)
+ testlist = host(0)
+ testlist pos(0) "-list" rpos(0) :f(test.numbers)
+ listtests()
+ :(end)
+test.numbers
+ ident(testlist) :f(test.loop)
+ testlist = '1 2 3 4 5 6 7'
+test.loop
+ testitem = nextword(testlist)
+ testno = testitem<1>
+ :($('test.' testno))
+test.after
+ output = cmprep(description, result, expected)
+ ident(testitem<2>) :s(tests.done)
+ testlist = testitem<2>
+ :(test.loop)
+test.1
+*#1. Brown and black
+ description = 'Brown and black'
+ expected = 10
+ property = 'value'
+ input.colors = 'brown;black'
+ :<compiled>
+ :(test.after)
+test.1.end
+test.2
+*#2. Blue and grey
+ description = 'Blue and grey'
+ expected = 68
+ property = 'value'
+ input.colors = 'blue;grey'
+ :<compiled>
+ :(test.after)
+test.2.end
+test.3
+*#3. Yellow and violet
+ description = 'Yellow and violet'
+ expected = 47
+ property = 'value'
+ input.colors = 'yellow;violet'
+ :<compiled>
+ :(test.after)
+test.3.end
+test.4
+*#4. White and red
+ description = 'White and red'
+ expected = 92
+ property = 'value'
+ input.colors = 'white;red'
+ :<compiled>
+ :(test.after)
+test.4.end
+test.5
+*#5. Orange and orange
+ description = 'Orange and orange'
+ expected = 33
+ property = 'value'
+ input.colors = 'orange;orange'
+ :<compiled>
+ :(test.after)
+test.5.end
+test.6
+*#6. Ignore additional colors
+ description = 'Ignore additional colors'
+ expected = 51
+ property = 'value'
+ input.colors = 'green;brown;orange'
+ :<compiled>
+ :(test.after)
+test.6.end
+test.7
+*#7. Black and brown, one-digit
+ description = 'Black and brown, one-digit'
+ expected = 1
+ property = 'value'
+ input.colors = 'black;brown'
+ :<compiled>
+ :(test.after)
+test.7.end
+tests.done
+ output = test.count " tests. " pass.count " passes, " fail.count " failures."
+ &CODE = fail.count
+END

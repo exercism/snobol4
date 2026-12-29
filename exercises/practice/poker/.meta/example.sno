@@ -1,0 +1,57 @@
+  DEFINE('rank_hand(hand)card,rank,suit,code,codes,suits,count,quads,trips,'
++        'pairs,singles,body,flush,straight,order')  :(rank_hand_end)
+rank_hand
+  hand = hand ' '
+rank_card
+  hand ? POS(0) BREAK(' ') . card ' ' =  :F(rank_group)
+  card ? POS(0) ('10' | LEN(1)) . rank LEN(1) . suit
+  values ? ';' rank ':' LEN(1) . code
+  codes = codes code
+  suits = suits suit  :(rank_card)
+rank_group
+  order = run
+rank_code
+  order ? POS(0) LEN(1) . code =  :F(rank_judge)
+  count = 0
+rank_count
+  codes ? code =  :F(rank_place)
+  count = count + 1  :(rank_count)
+rank_place
+  quads = EQ(count, 4) quads code
+  trips = EQ(count, 3) trips code
+  pairs = EQ(count, 2) pairs code
+  singles = EQ(count, 1) singles code  :(rank_code)
+rank_judge
+  body = quads trips pairs singles
+  flush = IDENT(suits, DUPL(SUBSTR(suits, 1, 1), 5)) 1
+  EQ(SIZE(singles), 5)  :F(rank_category)
+  straight = IDENT(singles, 'nedcb') 1
+  body = IDENT(singles, 'nedcb') 'edcba'
+  run ? singles  :F(rank_category)
+  straight = 1
+rank_category
+  rank_hand = 0 body
+  rank_hand = DIFFER(pairs) 1 body
+  rank_hand = EQ(SIZE(pairs), 2) 2 body
+  rank_hand = DIFFER(trips) 3 body
+  rank_hand = DIFFER(straight) 4 body
+  rank_hand = DIFFER(flush) 5 body
+  rank_hand = DIFFER(trips) DIFFER(pairs) 6 body
+  rank_hand = DIFFER(quads) 7 body
+  rank_hand = DIFFER(straight) DIFFER(flush) 8 body  :(RETURN)
+rank_hand_end
+*-------------------------------------------------------------------------------
+  values = ';2:b;3:c;4:d;5:e;6:f;7:g;8:h;9:i;10:j;J:k;Q:l;K:m;A:n;'
+  run = 'nmlkjihgfedcb'
+  hands = INPUT.HANDS ';'
+  best =
+  RESULT =
+next_hand
+  hands ? POS(0) BREAK(';') . hand ';' =  :F(done)
+  key = rank_hand(hand)
+  LGT(best, key)  :S(next_hand)
+  RESULT = IDENT(key, best) RESULT ';' hand  :S(next_hand)
+  best = key
+  RESULT = hand  :(next_hand)
+done
+END

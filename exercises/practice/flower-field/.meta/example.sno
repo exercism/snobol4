@@ -1,0 +1,21 @@
+  garden = INPUT.GARDEN
+  rows = garden ';'
+  rows ? POS(0) BREAK(';') . row
+  stride = SIZE(row) + 1
+  field = DUPL(';', stride + 1) garden ';' DUPL(';', stride)
+  place = stride
+  RESULT =
+next_square
+  garden ? POS(0) LEN(1) . square =  :F(done)
+  place = place + 1
+  RESULT = DIFFER(square, ' ') RESULT square  :S(next_square)
+  near = SUBSTR(field, place - stride, 3) SUBSTR(field, place, 3)
+  near = near SUBSTR(field, place + stride, 3)
+  count = 0
+next_flower
+  near ? '*' =  :F(show)
+  count = count + 1  :(next_flower)
+show
+  RESULT = RESULT (GT(count, 0) count, ' ')  :(next_square)
+done
+END

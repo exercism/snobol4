@@ -1,0 +1,35 @@
+  DEFINE('count(mark)squares')  :(count_end)
+count
+  squares = board
+  count = 0
+count_next
+  squares ? mark =  :F(RETURN)
+  count = count + 1  :(count_next)
+count_end
+*-------------------------------------------------------------------------------
+  DEFINE('wins(mark)line')  :(wins_end)
+wins
+  line = mark mark mark
++      | mark LEN(3) mark LEN(3) mark
++      | POS(0) mark LEN(4) mark LEN(4) mark
++      | POS(2) mark LEN(2) mark LEN(2) mark
+  board ? line  :S(RETURN)F(FRETURN)
+wins_end
+*-------------------------------------------------------------------------------
+  board = INPUT.BOARD
+  crosses = count('X')
+  noughts = count('O')
+  RESULT = 'Wrong turn order: O started'
+  GT(noughts, crosses)  :S(done)
+  RESULT = 'Wrong turn order: X went twice'
+  GT(crosses, noughts + 1)  :S(done)
+  RESULT = 'Impossible board: game should have ended after the game was won'
+  (wins('X') wins('O'))  :S(done)
+  (wins('X') EQ(crosses, noughts))  :S(done)
+  (wins('O') GT(crosses, noughts))  :S(done)
+  RESULT = 'win'
+  (wins('X'), wins('O'))  :S(done)
+  RESULT = 'ongoing'
+  RESULT = EQ(crosses + noughts, 9) 'draw'
+done
+END
