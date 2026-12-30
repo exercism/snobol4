@@ -1,0 +1,34 @@
+  &FULLSCAN = 1
+  DEFINE('clear_number()')  :(clear_number_end)
+clear_number
+  clear_number = .dummy
+  number = 0  :(NRETURN)
+clear_number_end
+*-------------------------------------------------------------------------------
+  DEFINE('shift_in(digit)')  :(shift_in_end)
+shift_in
+  shift_in = .dummy
+  number = number * INPUT.INPUTBASE + digit  :(NRETURN)
+shift_in_end
+*-------------------------------------------------------------------------------
+  DEFINE('output_digits(quotient)')  :(output_digits_end)
+output_digits
+  output_digits = GE(quotient, INPUT.OUTPUTBASE)
++                 output_digits(quotient / INPUT.OUTPUTBASE) ';'
+  output_digits = output_digits REMDR(quotient, INPUT.OUTPUTBASE)  :(RETURN)
+output_digits_end
+*-------------------------------------------------------------------------------
+  digit_item  = ( SPAN('0123456789') $ candidate
++                 *LT(candidate, INPUT.INPUTBASE)
++               ) . digit . *shift_in(digit)
+  RESULT      = 'input base must be >= 2'
+  GE(INPUT.INPUTBASE, 2)  :F(done)
+  RESULT      = 'all digits must satisfy 0 <= d < input base'
+  INPUT.DIGITS ? POS(0) . *clear_number()
++                (digit_item ARBNO(';' digit_item) | epsilon)
++                RPOS(0)  :F(done)
+  RESULT      = 'output base must be >= 2'
+  GE(INPUT.OUTPUTBASE, 2)  :F(done)
+  RESULT      = output_digits(number)
+done
+END

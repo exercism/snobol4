@@ -1,0 +1,9 @@
+  number = INPUT.NUMBER
+  numerals = '0,1I,2II,3III,4IV,5V,6VI,7VII,8VIII,9IX,'
+  RESULT =
+next_digit
+  number ? POS(0) LEN(1) . digit =  :F(done)
+  numerals ? digit BREAK(',') . numeral
+  RESULT = REPLACE(RESULT, 'IVXLC', 'XLCDM') numeral  :(next_digit)
+done
+END

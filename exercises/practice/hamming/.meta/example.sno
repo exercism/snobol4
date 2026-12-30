@@ -1,0 +1,11 @@
+  first = INPUT.STRAND1
+  second = INPUT.STRAND2
+  RESULT = 'strands must be of equal length'
+  EQ(SIZE(first), SIZE(second))  :F(done)
+  RESULT = 0
+next_pair
+  first ? POS(0) LEN(1) . one =  :F(done)
+  second ? POS(0) LEN(1) . other =
+  RESULT = DIFFER(one, other) RESULT + 1  :(next_pair)
+done
+END

@@ -1,0 +1,4 @@
+* STRING data from INPUT.HANDS
+* Output to RESULT as STRING
+ RESULT = ''
+END

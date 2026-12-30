@@ -1,0 +1,313 @@
+-include 'bq.sno'
+-include 'lib/inhale.sno'
+-include 'lib/whereami.sno'
+-include 'lib/cmprep.sno'
+-include 'lib/nextword.sno'
+-include 'lib/listtests.sno'
+ pass.count = 0
+ fail.count = 0
+ test.count = 0
+ corecode = inhale('./variable-length-quantity.sno') :s(file.exists)
+ output = 'file ./variable-length-quantity.sno not found' :(end)
+file.exists
+ codeblock = corecode '; :(test.after)'
+ compiled = code(codeblock)
+ testlist = host(0)
+ testlist pos(0) "-list" rpos(0) :f(test.numbers)
+ listtests()
+ :(end)
+test.numbers
+ ident(testlist) :f(test.loop)
+ testlist = '1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31'
+test.loop
+ testitem = nextword(testlist)
+ testno = testitem<1>
+ :($('test.' testno))
+test.after
+ output = cmprep(description, result, expected)
+ ident(testitem<2>) :s(tests.done)
+ testlist = testitem<2>
+ :(test.loop)
+test.1
+*#1. zero
+ description = 'zero'
+ expected = '0'
+ property = 'encode'
+ input.integers = '0'
+ :<compiled>
+ :(test.after)
+test.1.end
+test.2
+*#2. arbitrary single byte
+ description = 'arbitrary single byte'
+ expected = '64'
+ property = 'encode'
+ input.integers = '64'
+ :<compiled>
+ :(test.after)
+test.2.end
+test.3
+*#3. asymmetric single byte
+ description = 'asymmetric single byte'
+ expected = '83'
+ property = 'encode'
+ input.integers = '83'
+ :<compiled>
+ :(test.after)
+test.3.end
+test.4
+*#4. largest single byte
+ description = 'largest single byte'
+ expected = '127'
+ property = 'encode'
+ input.integers = '127'
+ :<compiled>
+ :(test.after)
+test.4.end
+test.5
+*#5. smallest double byte
+ description = 'smallest double byte'
+ expected = '129;0'
+ property = 'encode'
+ input.integers = '128'
+ :<compiled>
+ :(test.after)
+test.5.end
+test.6
+*#6. arbitrary double byte
+ description = 'arbitrary double byte'
+ expected = '192;0'
+ property = 'encode'
+ input.integers = '8192'
+ :<compiled>
+ :(test.after)
+test.6.end
+test.7
+*#7. asymmetric double byte
+ description = 'asymmetric double byte'
+ expected = '129;45'
+ property = 'encode'
+ input.integers = '173'
+ :<compiled>
+ :(test.after)
+test.7.end
+test.8
+*#8. largest double byte
+ description = 'largest double byte'
+ expected = '255;127'
+ property = 'encode'
+ input.integers = '16383'
+ :<compiled>
+ :(test.after)
+test.8.end
+test.9
+*#9. smallest triple byte
+ description = 'smallest triple byte'
+ expected = '129;128;0'
+ property = 'encode'
+ input.integers = '16384'
+ :<compiled>
+ :(test.after)
+test.9.end
+test.10
+*#10. arbitrary triple byte
+ description = 'arbitrary triple byte'
+ expected = '192;128;0'
+ property = 'encode'
+ input.integers = '1048576'
+ :<compiled>
+ :(test.after)
+test.10.end
+test.11
+*#11. asymmetric triple byte
+ description = 'asymmetric triple byte'
+ expected = '135;171;28'
+ property = 'encode'
+ input.integers = '120220'
+ :<compiled>
+ :(test.after)
+test.11.end
+test.12
+*#12. largest triple byte
+ description = 'largest triple byte'
+ expected = '255;255;127'
+ property = 'encode'
+ input.integers = '2097151'
+ :<compiled>
+ :(test.after)
+test.12.end
+test.13
+*#13. smallest quadruple byte
+ description = 'smallest quadruple byte'
+ expected = '129;128;128;0'
+ property = 'encode'
+ input.integers = '2097152'
+ :<compiled>
+ :(test.after)
+test.13.end
+test.14
+*#14. arbitrary quadruple byte
+ description = 'arbitrary quadruple byte'
+ expected = '192;128;128;0'
+ property = 'encode'
+ input.integers = '134217728'
+ :<compiled>
+ :(test.after)
+test.14.end
+test.15
+*#15. asymmetric quadruple byte
+ description = 'asymmetric quadruple byte'
+ expected = '129;213;238;4'
+ property = 'encode'
+ input.integers = '3503876'
+ :<compiled>
+ :(test.after)
+test.15.end
+test.16
+*#16. largest quadruple byte
+ description = 'largest quadruple byte'
+ expected = '255;255;255;127'
+ property = 'encode'
+ input.integers = '268435455'
+ :<compiled>
+ :(test.after)
+test.16.end
+test.17
+*#17. smallest quintuple byte
+ description = 'smallest quintuple byte'
+ expected = '129;128;128;128;0'
+ property = 'encode'
+ input.integers = '268435456'
+ :<compiled>
+ :(test.after)
+test.17.end
+test.18
+*#18. arbitrary quintuple byte
+ description = 'arbitrary quintuple byte'
+ expected = '143;248;128;128;0'
+ property = 'encode'
+ input.integers = '4278190080'
+ :<compiled>
+ :(test.after)
+test.18.end
+test.19
+*#19. asymmetric quintuple byte
+ description = 'asymmetric quintuple byte'
+ expected = '136;179;149;194;5'
+ property = 'encode'
+ input.integers = '2254790917'
+ :<compiled>
+ :(test.after)
+test.19.end
+test.20
+*#20. maximum 32-bit integer input
+ description = 'maximum 32-bit integer input'
+ expected = '143;255;255;255;127'
+ property = 'encode'
+ input.integers = '4294967295'
+ :<compiled>
+ :(test.after)
+test.20.end
+test.21
+*#21. two single-byte values
+ description = 'two single-byte values'
+ expected = '64;127'
+ property = 'encode'
+ input.integers = '64;127'
+ :<compiled>
+ :(test.after)
+test.21.end
+test.22
+*#22. two multi-byte values
+ description = 'two multi-byte values'
+ expected = '129;128;0;200;232;86'
+ property = 'encode'
+ input.integers = '16384;1193046'
+ :<compiled>
+ :(test.after)
+test.22.end
+test.23
+*#23. many multi-byte values
+ description = 'many multi-byte values'
+ expected = '192;0;200;232;86;255;255;255;127;0;255;127;129;128;0'
+ property = 'encode'
+ input.integers = '8192;1193046;268435455;0;16383;16384'
+ :<compiled>
+ :(test.after)
+test.23.end
+test.24
+*#24. one byte
+ description = 'one byte'
+ expected = '127'
+ property = 'decode'
+ input.integers = '127'
+ :<compiled>
+ :(test.after)
+test.24.end
+test.25
+*#25. two bytes
+ description = 'two bytes'
+ expected = '8192'
+ property = 'decode'
+ input.integers = '192;0'
+ :<compiled>
+ :(test.after)
+test.25.end
+test.26
+*#26. three bytes
+ description = 'three bytes'
+ expected = '2097151'
+ property = 'decode'
+ input.integers = '255;255;127'
+ :<compiled>
+ :(test.after)
+test.26.end
+test.27
+*#27. four bytes
+ description = 'four bytes'
+ expected = '2097152'
+ property = 'decode'
+ input.integers = '129;128;128;0'
+ :<compiled>
+ :(test.after)
+test.27.end
+test.28
+*#28. maximum 32-bit integer
+ description = 'maximum 32-bit integer'
+ expected = '4294967295'
+ property = 'decode'
+ input.integers = '143;255;255;255;127'
+ :<compiled>
+ :(test.after)
+test.28.end
+test.29
+*#29. incomplete sequence causes error
+ description = 'incomplete sequence causes error'
+ expected = 'incomplete sequence'
+ property = 'decode'
+ input.integers = '255'
+ :<compiled>
+ :(test.after)
+test.29.end
+test.30
+*#30. incomplete sequence causes error, even if value is zero
+ description = 'incomplete sequence causes error, even if value is zero'
+ expected = 'incomplete sequence'
+ property = 'decode'
+ input.integers = '128'
+ :<compiled>
+ :(test.after)
+test.30.end
+test.31
+*#31. multiple values
+ description = 'multiple values'
+ expected = '8192;1193046;268435455;0;16383;16384'
+ property = 'decode'
+ input.integers = '192;0;200;232;86;255;255;255;127;0;255;127;129;128;0'
+ :<compiled>
+ :(test.after)
+test.31.end
+tests.done
+ output = test.count " tests. " pass.count " passes, " fail.count " failures."
+ &CODE = fail.count
+END

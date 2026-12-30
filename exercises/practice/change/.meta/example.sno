@@ -1,0 +1,35 @@
+  RESULT = "target can't be negative"
+  target = GE(INPUT.TARGET, 0) INPUT.TARGET  :F(done)
+  fewest = ARRAY('0:' target)
+  last = ARRAY('0:' target)
+  fewest[0] = 0
+  amount = 0
+next_amount
+  amount = LT(amount, target) amount + 1  :F(show)
+  coins = INPUT.COINS ';'
+next_coin
+  coins ? POS(0) BREAK(';') . coin ';' =  :F(next_amount)
+  rest = fewest[amount - coin]  :F(next_coin)
+  IDENT(rest)  :S(next_coin)
+  current = fewest[amount]
+  (IDENT(current), GT(current, rest + 1))  :F(next_coin)
+  fewest[amount] = rest + 1
+  last[amount] = coin  :(next_coin)
+show
+  RESULT = "can't make target with given coins"
+  IDENT(fewest[target])  :S(done)
+  used = TABLE()
+back
+  coin = last[target]
+  used[+coin] = DIFFER(coin) used[+coin] + 1  :F(list)
+  target = target - coin  :(back)
+list
+  RESULT =
+  coins = INPUT.COINS ';'
+next_used
+  coins ? POS(0) BREAK(';') . coin ';' =  :F(trim)
+  RESULT = RESULT DUPL(coin ';', used[+coin])  :(next_used)
+trim
+  RESULT ? RTAB(1) . RESULT
+done
+END

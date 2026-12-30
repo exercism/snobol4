@@ -1,0 +1,24 @@
+  DEFINE('clear_actions()')  :(clear_actions_end)
+clear_actions
+  clear_actions = .dummy
+  RESULT =
+  bits = INPUT.NUMBER
+  backwards = REMDR(INPUT.NUMBER / 16, 2)  :(NRETURN)
+clear_actions_end
+*-------------------------------------------------------------------------------
+  DEFINE('consider(action)lowest_bit')  :(consider_end)
+consider
+  consider = .dummy
+  lowest_bit = REMDR(bits, 2)
+  bits = bits / 2
+  EQ(lowest_bit, 1)  :F(NRETURN)
+  RESULT = IDENT(RESULT) action  :S(NRETURN)
+  RESULT = EQ(backwards, 0) RESULT ';' action  :S(NRETURN)
+  RESULT = action ';' RESULT  :(NRETURN)
+consider_end
+*-------------------------------------------------------------------------------
+  actions = 'wink;double blink;close your eyes;jump;'
+  actions ? POS(0) . *clear_actions()
++           ARBNO(BREAK(';') . action ';' . *consider(action))
++           RPOS(0)
+END

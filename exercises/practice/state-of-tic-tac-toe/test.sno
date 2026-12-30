@@ -1,0 +1,295 @@
+-include 'bq.sno'
+-include 'lib/inhale.sno'
+-include 'lib/whereami.sno'
+-include 'lib/cmprep.sno'
+-include 'lib/nextword.sno'
+-include 'lib/listtests.sno'
+ pass.count = 0
+ fail.count = 0
+ test.count = 0
+ corecode = inhale('./state-of-tic-tac-toe.sno') :s(file.exists)
+ output = 'file ./state-of-tic-tac-toe.sno not found' :(end)
+file.exists
+ codeblock = corecode '; :(test.after)'
+ compiled = code(codeblock)
+ testlist = host(0)
+ testlist pos(0) "-list" rpos(0) :f(test.numbers)
+ listtests()
+ :(end)
+test.numbers
+ ident(testlist) :f(test.loop)
+ testlist = '1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29'
+test.loop
+ testitem = nextword(testlist)
+ testno = testitem<1>
+ :($('test.' testno))
+test.after
+ output = cmprep(description, result, expected)
+ ident(testitem<2>) :s(tests.done)
+ testlist = testitem<2>
+ :(test.loop)
+test.1
+*#1. Finished game where X won via left column victory
+ description = 'Finished game where X won via left column victory'
+ expected = 'win'
+ property = 'gamestate'
+ input.board = 'XOO;X  ;X  '
+ :<compiled>
+ :(test.after)
+test.1.end
+test.2
+*#2. Finished game where X won via middle column victory
+ description = 'Finished game where X won via middle column victory'
+ expected = 'win'
+ property = 'gamestate'
+ input.board = 'OXO; X ; X '
+ :<compiled>
+ :(test.after)
+test.2.end
+test.3
+*#3. Finished game where X won via right column victory
+ description = 'Finished game where X won via right column victory'
+ expected = 'win'
+ property = 'gamestate'
+ input.board = 'OOX;  X;  X'
+ :<compiled>
+ :(test.after)
+test.3.end
+test.4
+*#4. Finished game where O won via left column victory
+ description = 'Finished game where O won via left column victory'
+ expected = 'win'
+ property = 'gamestate'
+ input.board = 'OXX;OX ;O  '
+ :<compiled>
+ :(test.after)
+test.4.end
+test.5
+*#5. Finished game where O won via middle column victory
+ description = 'Finished game where O won via middle column victory'
+ expected = 'win'
+ property = 'gamestate'
+ input.board = 'XOX; OX; O '
+ :<compiled>
+ :(test.after)
+test.5.end
+test.6
+*#6. Finished game where O won via right column victory
+ description = 'Finished game where O won via right column victory'
+ expected = 'win'
+ property = 'gamestate'
+ input.board = 'XXO; XO;  O'
+ :<compiled>
+ :(test.after)
+test.6.end
+test.7
+*#7. Finished game where X won via top row victory
+ description = 'Finished game where X won via top row victory'
+ expected = 'win'
+ property = 'gamestate'
+ input.board = 'XXX;XOO;O  '
+ :<compiled>
+ :(test.after)
+test.7.end
+test.8
+*#8. Finished game where X won via middle row victory
+ description = 'Finished game where X won via middle row victory'
+ expected = 'win'
+ property = 'gamestate'
+ input.board = 'O  ;XXX; O '
+ :<compiled>
+ :(test.after)
+test.8.end
+test.9
+*#9. Finished game where X won via bottom row victory
+ description = 'Finished game where X won via bottom row victory'
+ expected = 'win'
+ property = 'gamestate'
+ input.board = ' OO;O X;XXX'
+ :<compiled>
+ :(test.after)
+test.9.end
+test.10
+*#10. Finished game where O won via top row victory
+ description = 'Finished game where O won via top row victory'
+ expected = 'win'
+ property = 'gamestate'
+ input.board = 'OOO;XXO;XX '
+ :<compiled>
+ :(test.after)
+test.10.end
+test.11
+*#11. Finished game where O won via middle row victory
+ description = 'Finished game where O won via middle row victory'
+ expected = 'win'
+ property = 'gamestate'
+ input.board = 'XX ;OOO;X  '
+ :<compiled>
+ :(test.after)
+test.11.end
+test.12
+*#12. Finished game where O won via bottom row victory
+ description = 'Finished game where O won via bottom row victory'
+ expected = 'win'
+ property = 'gamestate'
+ input.board = 'XOX; XX;OOO'
+ :<compiled>
+ :(test.after)
+test.12.end
+test.13
+*#13. Finished game where X won via falling diagonal victory
+ description = 'Finished game where X won via falling diagonal victory'
+ expected = 'win'
+ property = 'gamestate'
+ input.board = 'XOO; X ;  X'
+ :<compiled>
+ :(test.after)
+test.13.end
+test.14
+*#14. Finished game where X won via rising diagonal victory
+ description = 'Finished game where X won via rising diagonal victory'
+ expected = 'win'
+ property = 'gamestate'
+ input.board = 'O X;OX ;X  '
+ :<compiled>
+ :(test.after)
+test.14.end
+test.15
+*#15. Finished game where O won via falling diagonal victory
+ description = 'Finished game where O won via falling diagonal victory'
+ expected = 'win'
+ property = 'gamestate'
+ input.board = 'OXX;OOX;X O'
+ :<compiled>
+ :(test.after)
+test.15.end
+test.16
+*#16. Finished game where O won via rising diagonal victory
+ description = 'Finished game where O won via rising diagonal victory'
+ expected = 'win'
+ property = 'gamestate'
+ input.board = '  O; OX;OXX'
+ :<compiled>
+ :(test.after)
+test.16.end
+test.17
+*#17. Finished game where X won via a row and a column victory
+ description = 'Finished game where X won via a row and a column victory'
+ expected = 'win'
+ property = 'gamestate'
+ input.board = 'XXX;XOO;XOO'
+ :<compiled>
+ :(test.after)
+test.17.end
+test.18
+*#18. Finished game where X won via two diagonal victories
+ description = 'Finished game where X won via two diagonal victories'
+ expected = 'win'
+ property = 'gamestate'
+ input.board = 'XOX;OXO;XOX'
+ :<compiled>
+ :(test.after)
+test.18.end
+test.19
+*#19. Draw
+ description = 'Draw'
+ expected = 'draw'
+ property = 'gamestate'
+ input.board = 'XOX;XXO;OXO'
+ :<compiled>
+ :(test.after)
+test.19.end
+test.20
+*#20. Another draw
+ description = 'Another draw'
+ expected = 'draw'
+ property = 'gamestate'
+ input.board = 'XXO;OXX;XOO'
+ :<compiled>
+ :(test.after)
+test.20.end
+test.21
+*#21. Ongoing game: one move in
+ description = 'Ongoing game: one move in'
+ expected = 'ongoing'
+ property = 'gamestate'
+ input.board = '   ;X  ;   '
+ :<compiled>
+ :(test.after)
+test.21.end
+test.22
+*#22. Ongoing game: two moves in
+ description = 'Ongoing game: two moves in'
+ expected = 'ongoing'
+ property = 'gamestate'
+ input.board = 'O  ; X ;   '
+ :<compiled>
+ :(test.after)
+test.22.end
+test.23
+*#23. Ongoing game: five moves in
+ description = 'Ongoing game: five moves in'
+ expected = 'ongoing'
+ property = 'gamestate'
+ input.board = 'X  ; XO;OX '
+ :<compiled>
+ :(test.after)
+test.23.end
+test.24
+*#24. Invalid board: X went twice
+ description = 'Invalid board: X went twice'
+ expected = 'Wrong turn order: X went twice'
+ property = 'gamestate'
+ input.board = 'XX ;   ;   '
+ :<compiled>
+ :(test.after)
+test.24.end
+test.25
+*#25. Invalid board: O started
+ description = 'Invalid board: O started'
+ expected = 'Wrong turn order: O started'
+ property = 'gamestate'
+ input.board = 'OOX;   ;   '
+ :<compiled>
+ :(test.after)
+test.25.end
+test.26
+*#26. Invalid board: X won and O kept playing
+ description = 'Invalid board: X won and O kept playing'
+ expected = 'Impossible board: game should have ended after the game was won'
+ property = 'gamestate'
+ input.board = 'XXX;OOO;   '
+ :<compiled>
+ :(test.after)
+test.26.end
+test.27
+*#27. Invalid board: players kept playing after a win
+ description = 'Invalid board: players kept playing after a win'
+ expected = 'Impossible board: game should have ended after the game was won'
+ property = 'gamestate'
+ input.board = 'XXX;OOO;XOX'
+ :<compiled>
+ :(test.after)
+test.27.end
+test.28
+*#28. Invalid board: O kept playing after X wins
+ description = 'Invalid board: O kept playing after X wins'
+ expected = 'Impossible board: game should have ended after the game was won'
+ property = 'gamestate'
+ input.board = 'OO ;XXX; O '
+ :<compiled>
+ :(test.after)
+test.28.end
+test.29
+*#29. Invalid board: X kept playing after O wins
+ description = 'Invalid board: X kept playing after O wins'
+ expected = 'Impossible board: game should have ended after the game was won'
+ property = 'gamestate'
+ input.board = 'XX ;OOO; XX'
+ :<compiled>
+ :(test.after)
+test.29.end
+tests.done
+ output = test.count " tests. " pass.count " passes, " fail.count " failures."
+ &CODE = fail.count
+END

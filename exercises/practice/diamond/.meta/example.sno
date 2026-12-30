@@ -1,0 +1,16 @@
+  letters =
+  &UCASE ? POS(1) (BREAK(INPUT.LETTER) LEN(1)) . letters
+  letters = REVERSE(letters) 'A'
+  pad = 0
+  gap = 2 * SIZE(letters) - 3
+  RESULT =
+next_letter
+  letters ? POS(0) LEN(1) . letter =  :F(done)
+  row = DUPL(' ', pad) letter DUPL(' ', gap) letter DUPL(' ', pad)
+  row = IDENT(letter, 'A') DUPL(' ', pad) letter DUPL(' ', pad)
+  RESULT = DIFFER(RESULT) row ';' RESULT ';' row
+  RESULT = IDENT(RESULT) row
+  pad = pad + 1
+  gap = gap - 2  :(next_letter)
+done
+END

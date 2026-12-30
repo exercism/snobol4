@@ -1,0 +1,5 @@
+* INTEGER data from INPUT.STARTBOTTLES
+* INTEGER data from INPUT.TAKEDOWN
+* Output to RESULT as STRING
+ RESULT = ''
+END

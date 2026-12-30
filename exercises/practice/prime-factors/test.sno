@@ -1,0 +1,142 @@
+-include 'bq.sno'
+-include 'lib/inhale.sno'
+-include 'lib/whereami.sno'
+-include 'lib/cmprep.sno'
+-include 'lib/nextword.sno'
+-include 'lib/listtests.sno'
+ pass.count = 0
+ fail.count = 0
+ test.count = 0
+ corecode = inhale('./prime-factors.sno') :s(file.exists)
+ output = 'file ./prime-factors.sno not found' :(end)
+file.exists
+ codeblock = corecode '; :(test.after)'
+ compiled = code(codeblock)
+ testlist = host(0)
+ testlist pos(0) "-list" rpos(0) :f(test.numbers)
+ listtests()
+ :(end)
+test.numbers
+ ident(testlist) :f(test.loop)
+ testlist = '1 2 3 4 5 6 7 8 9 10 11 12'
+test.loop
+ testitem = nextword(testlist)
+ testno = testitem<1>
+ :($('test.' testno))
+test.after
+ output = cmprep(description, result, expected)
+ ident(testitem<2>) :s(tests.done)
+ testlist = testitem<2>
+ :(test.loop)
+test.1
+*#1. no factors
+ description = 'no factors'
+ expected = ''
+ property = 'factors'
+ input.value = 1
+ :<compiled>
+ :(test.after)
+test.1.end
+test.2
+*#2. prime number
+ description = 'prime number'
+ expected = '2'
+ property = 'factors'
+ input.value = 2
+ :<compiled>
+ :(test.after)
+test.2.end
+test.3
+*#3. another prime number
+ description = 'another prime number'
+ expected = '3'
+ property = 'factors'
+ input.value = 3
+ :<compiled>
+ :(test.after)
+test.3.end
+test.4
+*#4. square of a prime
+ description = 'square of a prime'
+ expected = '3;3'
+ property = 'factors'
+ input.value = 9
+ :<compiled>
+ :(test.after)
+test.4.end
+test.5
+*#5. product of first prime
+ description = 'product of first prime'
+ expected = '2;2'
+ property = 'factors'
+ input.value = 4
+ :<compiled>
+ :(test.after)
+test.5.end
+test.6
+*#6. cube of a prime
+ description = 'cube of a prime'
+ expected = '2;2;2'
+ property = 'factors'
+ input.value = 8
+ :<compiled>
+ :(test.after)
+test.6.end
+test.7
+*#7. product of second prime
+ description = 'product of second prime'
+ expected = '3;3;3'
+ property = 'factors'
+ input.value = 27
+ :<compiled>
+ :(test.after)
+test.7.end
+test.8
+*#8. product of third prime
+ description = 'product of third prime'
+ expected = '5;5;5;5'
+ property = 'factors'
+ input.value = 625
+ :<compiled>
+ :(test.after)
+test.8.end
+test.9
+*#9. product of first and second prime
+ description = 'product of first and second prime'
+ expected = '2;3'
+ property = 'factors'
+ input.value = 6
+ :<compiled>
+ :(test.after)
+test.9.end
+test.10
+*#10. product of primes and non-primes
+ description = 'product of primes and non-primes'
+ expected = '2;2;3'
+ property = 'factors'
+ input.value = 12
+ :<compiled>
+ :(test.after)
+test.10.end
+test.11
+*#11. product of primes
+ description = 'product of primes'
+ expected = '5;17;23;461'
+ property = 'factors'
+ input.value = 901255
+ :<compiled>
+ :(test.after)
+test.11.end
+test.12
+*#12. factors include a large prime
+ description = 'factors include a large prime'
+ expected = '11;9539;894119'
+ property = 'factors'
+ input.value = 93819012551
+ :<compiled>
+ :(test.after)
+test.12.end
+tests.done
+ output = test.count " tests. " pass.count " passes, " fail.count " failures."
+ &CODE = fail.count
+END

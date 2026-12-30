@@ -1,0 +1,160 @@
+-include 'bq.sno'
+-include 'lib/inhale.sno'
+-include 'lib/whereami.sno'
+-include 'lib/cmprep.sno'
+-include 'lib/nextword.sno'
+-include 'lib/listtests.sno'
+ pass.count = 0
+ fail.count = 0
+ test.count = 0
+ corecode = inhale('./perfect-numbers.sno') :s(file.exists)
+ output = 'file ./perfect-numbers.sno not found' :(end)
+file.exists
+ codeblock = corecode '; :(test.after)'
+ compiled = code(codeblock)
+ testlist = host(0)
+ testlist pos(0) "-list" rpos(0) :f(test.numbers)
+ listtests()
+ :(end)
+test.numbers
+ ident(testlist) :f(test.loop)
+ testlist = '1 2 3 4 5 6 7 8 9 10 11 12 13 14'
+test.loop
+ testitem = nextword(testlist)
+ testno = testitem<1>
+ :($('test.' testno))
+test.after
+ output = cmprep(description, result, expected)
+ ident(testitem<2>) :s(tests.done)
+ testlist = testitem<2>
+ :(test.loop)
+test.1
+*#1. Smallest perfect number is classified correctly
+ description = 'Smallest perfect number is classified correctly'
+ expected = 'perfect'
+ property = 'classify'
+ input.number = 6
+ :<compiled>
+ :(test.after)
+test.1.end
+test.2
+*#2. Medium perfect number is classified correctly
+ description = 'Medium perfect number is classified correctly'
+ expected = 'perfect'
+ property = 'classify'
+ input.number = 28
+ :<compiled>
+ :(test.after)
+test.2.end
+test.3
+*#3. Large perfect number is classified correctly
+ description = 'Large perfect number is classified correctly'
+ expected = 'perfect'
+ property = 'classify'
+ input.number = 33550336
+ :<compiled>
+ :(test.after)
+test.3.end
+test.4
+*#4. Smallest abundant number is classified correctly
+ description = 'Smallest abundant number is classified correctly'
+ expected = 'abundant'
+ property = 'classify'
+ input.number = 12
+ :<compiled>
+ :(test.after)
+test.4.end
+test.5
+*#5. Medium abundant number is classified correctly
+ description = 'Medium abundant number is classified correctly'
+ expected = 'abundant'
+ property = 'classify'
+ input.number = 30
+ :<compiled>
+ :(test.after)
+test.5.end
+test.6
+*#6. Large abundant number is classified correctly
+ description = 'Large abundant number is classified correctly'
+ expected = 'abundant'
+ property = 'classify'
+ input.number = 33550335
+ :<compiled>
+ :(test.after)
+test.6.end
+test.7
+*#7. Perfect square abundant number is classified correctly
+ description = 'Perfect square abundant number is classified correctly'
+ expected = 'abundant'
+ property = 'classify'
+ input.number = 196
+ :<compiled>
+ :(test.after)
+test.7.end
+test.8
+*#8. Smallest prime deficient number is classified correctly
+ description = 'Smallest prime deficient number is classified correctly'
+ expected = 'deficient'
+ property = 'classify'
+ input.number = 2
+ :<compiled>
+ :(test.after)
+test.8.end
+test.9
+*#9. Smallest non-prime deficient number is classified correctly
+ description = 'Smallest non-prime deficient number is classified correctly'
+ expected = 'deficient'
+ property = 'classify'
+ input.number = 4
+ :<compiled>
+ :(test.after)
+test.9.end
+test.10
+*#10. Medium deficient number is classified correctly
+ description = 'Medium deficient number is classified correctly'
+ expected = 'deficient'
+ property = 'classify'
+ input.number = 32
+ :<compiled>
+ :(test.after)
+test.10.end
+test.11
+*#11. Large deficient number is classified correctly
+ description = 'Large deficient number is classified correctly'
+ expected = 'deficient'
+ property = 'classify'
+ input.number = 33550337
+ :<compiled>
+ :(test.after)
+test.11.end
+test.12
+*#12. Edge case (no factors other than itself) is classified correctly
+ description = 'Edge case (no factors other than itself) is classified correctly'
+ expected = 'deficient'
+ property = 'classify'
+ input.number = 1
+ :<compiled>
+ :(test.after)
+test.12.end
+test.13
+*#13. Zero is rejected (as it is not a positive integer)
+ description = 'Zero is rejected (as it is not a positive integer)'
+ expected = 'Classification is only possible for positive integers.'
+ property = 'classify'
+ input.number = 0
+ :<compiled>
+ :(test.after)
+test.13.end
+test.14
+*#14. Negative integer is rejected (as it is not a positive integer)
+ description = 'Negative integer is rejected (as it is not a positive integer)'
+ expected = 'Classification is only possible for positive integers.'
+ property = 'classify'
+ input.number = -1
+ :<compiled>
+ :(test.after)
+test.14.end
+tests.done
+ output = test.count " tests. " pass.count " passes, " fail.count " failures."
+ &CODE = fail.count
+END

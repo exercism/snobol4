@@ -1,0 +1,5 @@
+* STRING data from INPUT.PHRASE
+* STRING data from PROPERTY
+* Output to RESULT as STRING
+ RESULT = ''
+END

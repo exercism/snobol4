@@ -1,0 +1,79 @@
+-include 'bq.sno'
+-include 'lib/inhale.sno'
+-include 'lib/whereami.sno'
+-include 'lib/cmprep.sno'
+-include 'lib/nextword.sno'
+-include 'lib/listtests.sno'
+ pass.count = 0
+ fail.count = 0
+ test.count = 0
+ corecode = inhale('./nth-prime.sno') :s(file.exists)
+ output = 'file ./nth-prime.sno not found' :(end)
+file.exists
+ codeblock = corecode '; :(test.after)'
+ compiled = code(codeblock)
+ testlist = host(0)
+ testlist pos(0) "-list" rpos(0) :f(test.numbers)
+ listtests()
+ :(end)
+test.numbers
+ ident(testlist) :f(test.loop)
+ testlist = '1 2 3 4 5'
+test.loop
+ testitem = nextword(testlist)
+ testno = testitem<1>
+ :($('test.' testno))
+test.after
+ output = cmprep(description, result, expected)
+ ident(testitem<2>) :s(tests.done)
+ testlist = testitem<2>
+ :(test.loop)
+test.1
+*#1. first prime
+ description = 'first prime'
+ expected = 2
+ property = 'prime'
+ input.number = 1
+ :<compiled>
+ :(test.after)
+test.1.end
+test.2
+*#2. second prime
+ description = 'second prime'
+ expected = 3
+ property = 'prime'
+ input.number = 2
+ :<compiled>
+ :(test.after)
+test.2.end
+test.3
+*#3. sixth prime
+ description = 'sixth prime'
+ expected = 13
+ property = 'prime'
+ input.number = 6
+ :<compiled>
+ :(test.after)
+test.3.end
+test.4
+*#4. big prime
+ description = 'big prime'
+ expected = 104743
+ property = 'prime'
+ input.number = 10001
+ :<compiled>
+ :(test.after)
+test.4.end
+test.5
+*#5. there is no zeroth prime
+ description = 'there is no zeroth prime'
+ expected = 'there is no zeroth prime'
+ property = 'prime'
+ input.number = 0
+ :<compiled>
+ :(test.after)
+test.5.end
+tests.done
+ output = test.count " tests. " pass.count " passes, " fail.count " failures."
+ &CODE = fail.count
+END

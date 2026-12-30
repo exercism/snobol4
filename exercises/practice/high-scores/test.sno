@@ -1,0 +1,142 @@
+-include 'bq.sno'
+-include 'lib/inhale.sno'
+-include 'lib/whereami.sno'
+-include 'lib/cmprep.sno'
+-include 'lib/nextword.sno'
+-include 'lib/listtests.sno'
+ pass.count = 0
+ fail.count = 0
+ test.count = 0
+ corecode = inhale('./high-scores.sno') :s(file.exists)
+ output = 'file ./high-scores.sno not found' :(end)
+file.exists
+ codeblock = corecode '; :(test.after)'
+ compiled = code(codeblock)
+ testlist = host(0)
+ testlist pos(0) "-list" rpos(0) :f(test.numbers)
+ listtests()
+ :(end)
+test.numbers
+ ident(testlist) :f(test.loop)
+ testlist = '1 2 3 4 5 6 7 8 9 10 11 12'
+test.loop
+ testitem = nextword(testlist)
+ testno = testitem<1>
+ :($('test.' testno))
+test.after
+ output = cmprep(description, result, expected)
+ ident(testitem<2>) :s(tests.done)
+ testlist = testitem<2>
+ :(test.loop)
+test.1
+*#1. List of scores
+ description = 'List of scores'
+ expected = '30;50;20;70'
+ property = 'scores'
+ input.scores = '30;50;20;70'
+ :<compiled>
+ :(test.after)
+test.1.end
+test.2
+*#2. Latest score
+ description = 'Latest score'
+ expected = 30
+ property = 'latest'
+ input.scores = '100;0;90;30'
+ :<compiled>
+ :(test.after)
+test.2.end
+test.3
+*#3. Personal best
+ description = 'Personal best'
+ expected = 100
+ property = 'personalBest'
+ input.scores = '40;100;70'
+ :<compiled>
+ :(test.after)
+test.3.end
+test.4
+*#4. Personal top three from a list of scores
+ description = 'Personal top three from a list of scores'
+ expected = '100;90;70'
+ property = 'personalTopThree'
+ input.scores = '10;30;90;30;100;20;10;0;30;40;40;70;70'
+ :<compiled>
+ :(test.after)
+test.4.end
+test.5
+*#5. Personal top highest to lowest
+ description = 'Personal top highest to lowest'
+ expected = '30;20;10'
+ property = 'personalTopThree'
+ input.scores = '20;10;30'
+ :<compiled>
+ :(test.after)
+test.5.end
+test.6
+*#6. Personal top when there is a tie
+ description = 'Personal top when there is a tie'
+ expected = '40;40;30'
+ property = 'personalTopThree'
+ input.scores = '40;20;40;30'
+ :<compiled>
+ :(test.after)
+test.6.end
+test.7
+*#7. Personal top when there are less than 3
+ description = 'Personal top when there are less than 3'
+ expected = '70;30'
+ property = 'personalTopThree'
+ input.scores = '30;70'
+ :<compiled>
+ :(test.after)
+test.7.end
+test.8
+*#8. Personal top when there is only one
+ description = 'Personal top when there is only one'
+ expected = '40'
+ property = 'personalTopThree'
+ input.scores = '40'
+ :<compiled>
+ :(test.after)
+test.8.end
+test.9
+*#9. Latest score after personal top scores
+ description = 'Latest score after personal top scores'
+ expected = 30
+ property = 'latestAfterTopThree'
+ input.scores = '70;50;20;30'
+ :<compiled>
+ :(test.after)
+test.9.end
+test.10
+*#10. Scores after personal top scores
+ description = 'Scores after personal top scores'
+ expected = '30;50;20;70'
+ property = 'scoresAfterTopThree'
+ input.scores = '30;50;20;70'
+ :<compiled>
+ :(test.after)
+test.10.end
+test.11
+*#11. Latest score after personal best
+ description = 'Latest score after personal best'
+ expected = 30
+ property = 'latestAfterBest'
+ input.scores = '20;70;15;25;30'
+ :<compiled>
+ :(test.after)
+test.11.end
+test.12
+*#12. Scores after personal best
+ description = 'Scores after personal best'
+ expected = '20;70;15;25;30'
+ property = 'scoresAfterBest'
+ input.scores = '20;70;15;25;30'
+ :<compiled>
+ :(test.after)
+test.12.end
+tests.done
+ output = test.count " tests. " pass.count " passes, " fail.count " failures."
+ &CODE = fail.count
+END

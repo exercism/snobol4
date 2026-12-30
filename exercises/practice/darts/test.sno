@@ -1,0 +1,164 @@
+-include 'bq.sno'
+-include 'lib/inhale.sno'
+-include 'lib/whereami.sno'
+-include 'lib/cmprep.sno'
+-include 'lib/nextword.sno'
+-include 'lib/listtests.sno'
+ pass.count = 0
+ fail.count = 0
+ test.count = 0
+ corecode = inhale('./darts.sno') :s(file.exists)
+ output = 'file ./darts.sno not found' :(end)
+file.exists
+ codeblock = corecode '; :(test.after)'
+ compiled = code(codeblock)
+ testlist = host(0)
+ testlist pos(0) "-list" rpos(0) :f(test.numbers)
+ listtests()
+ :(end)
+test.numbers
+ ident(testlist) :f(test.loop)
+ testlist = '1 2 3 4 5 6 7 8 9 10 11 12 13'
+test.loop
+ testitem = nextword(testlist)
+ testno = testitem<1>
+ :($('test.' testno))
+test.after
+ output = cmprep(description, result, expected)
+ ident(testitem<2>) :s(tests.done)
+ testlist = testitem<2>
+ :(test.loop)
+test.1
+*#1. Missed target
+ description = 'Missed target'
+ expected = 0
+ property = 'score'
+ input.x = -9
+ input.y = 9
+ :<compiled>
+ :(test.after)
+test.1.end
+test.2
+*#2. On the outer circle
+ description = 'On the outer circle'
+ expected = 1
+ property = 'score'
+ input.x = 0
+ input.y = 10
+ :<compiled>
+ :(test.after)
+test.2.end
+test.3
+*#3. On the middle circle
+ description = 'On the middle circle'
+ expected = 5
+ property = 'score'
+ input.x = -5
+ input.y = 0
+ :<compiled>
+ :(test.after)
+test.3.end
+test.4
+*#4. On the inner circle
+ description = 'On the inner circle'
+ expected = 10
+ property = 'score'
+ input.x = 0
+ input.y = -1
+ :<compiled>
+ :(test.after)
+test.4.end
+test.5
+*#5. Exactly on center
+ description = 'Exactly on center'
+ expected = 10
+ property = 'score'
+ input.x = 0
+ input.y = 0
+ :<compiled>
+ :(test.after)
+test.5.end
+test.6
+*#6. Near the center
+ description = 'Near the center'
+ expected = 10
+ property = 'score'
+ input.x = -0.1
+ input.y = -0.1
+ :<compiled>
+ :(test.after)
+test.6.end
+test.7
+*#7. Just within the inner circle
+ description = 'Just within the inner circle'
+ expected = 10
+ property = 'score'
+ input.x = 0.7
+ input.y = 0.7
+ :<compiled>
+ :(test.after)
+test.7.end
+test.8
+*#8. Just outside the inner circle
+ description = 'Just outside the inner circle'
+ expected = 5
+ property = 'score'
+ input.x = 0.8
+ input.y = -0.8
+ :<compiled>
+ :(test.after)
+test.8.end
+test.9
+*#9. Just within the middle circle
+ description = 'Just within the middle circle'
+ expected = 5
+ property = 'score'
+ input.x = -3.5
+ input.y = 3.5
+ :<compiled>
+ :(test.after)
+test.9.end
+test.10
+*#10. Just outside the middle circle
+ description = 'Just outside the middle circle'
+ expected = 1
+ property = 'score'
+ input.x = -3.6
+ input.y = -3.6
+ :<compiled>
+ :(test.after)
+test.10.end
+test.11
+*#11. Just within the outer circle
+ description = 'Just within the outer circle'
+ expected = 1
+ property = 'score'
+ input.x = -7
+ input.y = 7
+ :<compiled>
+ :(test.after)
+test.11.end
+test.12
+*#12. Just outside the outer circle
+ description = 'Just outside the outer circle'
+ expected = 0
+ property = 'score'
+ input.x = 7.1
+ input.y = -7.1
+ :<compiled>
+ :(test.after)
+test.12.end
+test.13
+*#13. Asymmetric position between the inner and middle circles
+ description = 'Asymmetric position between the inner and middle circles'
+ expected = 5
+ property = 'score'
+ input.x = 0.5
+ input.y = -4
+ :<compiled>
+ :(test.after)
+test.13.end
+tests.done
+ output = test.count " tests. " pass.count " passes, " fail.count " failures."
+ &CODE = fail.count
+END

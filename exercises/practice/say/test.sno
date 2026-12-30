@@ -1,0 +1,205 @@
+-include 'bq.sno'
+-include 'lib/inhale.sno'
+-include 'lib/whereami.sno'
+-include 'lib/cmprep.sno'
+-include 'lib/nextword.sno'
+-include 'lib/listtests.sno'
+ pass.count = 0
+ fail.count = 0
+ test.count = 0
+ corecode = inhale('./say.sno') :s(file.exists)
+ output = 'file ./say.sno not found' :(end)
+file.exists
+ codeblock = corecode '; :(test.after)'
+ compiled = code(codeblock)
+ testlist = host(0)
+ testlist pos(0) "-list" rpos(0) :f(test.numbers)
+ listtests()
+ :(end)
+test.numbers
+ ident(testlist) :f(test.loop)
+ testlist = '1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19'
+test.loop
+ testitem = nextword(testlist)
+ testno = testitem<1>
+ :($('test.' testno))
+test.after
+ output = cmprep(description, result, expected)
+ ident(testitem<2>) :s(tests.done)
+ testlist = testitem<2>
+ :(test.loop)
+test.1
+*#1. zero
+ description = 'zero'
+ expected = 'zero'
+ property = 'say'
+ input.number = 0
+ :<compiled>
+ :(test.after)
+test.1.end
+test.2
+*#2. one
+ description = 'one'
+ expected = 'one'
+ property = 'say'
+ input.number = 1
+ :<compiled>
+ :(test.after)
+test.2.end
+test.3
+*#3. fourteen
+ description = 'fourteen'
+ expected = 'fourteen'
+ property = 'say'
+ input.number = 14
+ :<compiled>
+ :(test.after)
+test.3.end
+test.4
+*#4. twenty
+ description = 'twenty'
+ expected = 'twenty'
+ property = 'say'
+ input.number = 20
+ :<compiled>
+ :(test.after)
+test.4.end
+test.5
+*#5. twenty-two
+ description = 'twenty-two'
+ expected = 'twenty-two'
+ property = 'say'
+ input.number = 22
+ :<compiled>
+ :(test.after)
+test.5.end
+test.6
+*#6. thirty
+ description = 'thirty'
+ expected = 'thirty'
+ property = 'say'
+ input.number = 30
+ :<compiled>
+ :(test.after)
+test.6.end
+test.7
+*#7. ninety-nine
+ description = 'ninety-nine'
+ expected = 'ninety-nine'
+ property = 'say'
+ input.number = 99
+ :<compiled>
+ :(test.after)
+test.7.end
+test.8
+*#8. one hundred
+ description = 'one hundred'
+ expected = 'one hundred'
+ property = 'say'
+ input.number = 100
+ :<compiled>
+ :(test.after)
+test.8.end
+test.9
+*#9. one hundred twenty-three
+ description = 'one hundred twenty-three'
+ expected = 'one hundred twenty-three'
+ property = 'say'
+ input.number = 123
+ :<compiled>
+ :(test.after)
+test.9.end
+test.10
+*#10. two hundred
+ description = 'two hundred'
+ expected = 'two hundred'
+ property = 'say'
+ input.number = 200
+ :<compiled>
+ :(test.after)
+test.10.end
+test.11
+*#11. nine hundred ninety-nine
+ description = 'nine hundred ninety-nine'
+ expected = 'nine hundred ninety-nine'
+ property = 'say'
+ input.number = 999
+ :<compiled>
+ :(test.after)
+test.11.end
+test.12
+*#12. one thousand
+ description = 'one thousand'
+ expected = 'one thousand'
+ property = 'say'
+ input.number = 1000
+ :<compiled>
+ :(test.after)
+test.12.end
+test.13
+*#13. one thousand two hundred thirty-four
+ description = 'one thousand two hundred thirty-four'
+ expected = 'one thousand two hundred thirty-four'
+ property = 'say'
+ input.number = 1234
+ :<compiled>
+ :(test.after)
+test.13.end
+test.14
+*#14. one million
+ description = 'one million'
+ expected = 'one million'
+ property = 'say'
+ input.number = 1000000
+ :<compiled>
+ :(test.after)
+test.14.end
+test.15
+*#15. one million two thousand three hundred forty-five
+ description = 'one million two thousand three hundred forty-five'
+ expected = 'one million two thousand three hundred forty-five'
+ property = 'say'
+ input.number = 1002345
+ :<compiled>
+ :(test.after)
+test.15.end
+test.16
+*#16. one billion
+ description = 'one billion'
+ expected = 'one billion'
+ property = 'say'
+ input.number = 1000000000
+ :<compiled>
+ :(test.after)
+test.16.end
+test.17
+*#17. a big number
+ description = 'a big number'
+ expected = 'nine hundred eighty-seven billion six hundred fifty-four million three hundred twenty-one thousand one hundred twenty-three'
+ property = 'say'
+ input.number = 987654321123
+ :<compiled>
+ :(test.after)
+test.17.end
+test.18
+*#18. numbers below zero are out of range
+ description = 'numbers below zero are out of range'
+ expected = 'input out of range'
+ property = 'say'
+ input.number = -1
+ :<compiled>
+ :(test.after)
+test.18.end
+test.19
+*#19. numbers above 999,999,999,999 are out of range
+ description = 'numbers above 999,999,999,999 are out of range'
+ expected = 'input out of range'
+ property = 'say'
+ input.number = 1000000000000
+ :<compiled>
+ :(test.after)
+test.19.end
+tests.done
+ output = test.count " tests. " pass.count " passes, " fail.count " failures."
+ &CODE = fail.count
+END

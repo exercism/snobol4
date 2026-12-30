@@ -1,0 +1,26 @@
+  scores = INPUT.SCORES ';'
+  first = -1
+  second = -1
+  third = -1
+next_score
+  scores ? POS(0) BREAK(';') . score ';' =  :F(show)
+  latest = score
+  LE(score, third)  :S(next_score)
+  third = score
+  LE(third, second)  :S(next_score)
+  third = second
+  second = score
+  LE(second, first)  :S(next_score)
+  second = first
+  first = score  :(next_score)
+show
+  top_three = first
+  top_three = GE(second, 0) top_three ';' second
+  top_three = GE(third, 0) top_three ';' third
+  RESULT = INPUT.SCORES
+  RESULT = IDENT(PROPERTY, 'personalBest') first
+  RESULT = IDENT(PROPERTY, 'personalTopThree') top_three
+  PROPERTY ? POS(0) 'latest'  :F(done)
+  RESULT = latest
+done
+END

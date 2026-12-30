@@ -1,0 +1,53 @@
+  DEFINE('record(team,won,drawn,lost)')  :(record_end)
+record
+  played[team] = played[team] + 1
+  wins[team] = wins[team] + won
+  draws[team] = draws[team] + drawn
+  losses[team] = losses[team] + lost  :(RETURN)
+record_end
+*-------------------------------------------------------------------------------
+  DEFINE('cell(number)')  :(cell_end)
+cell
+  cell = ' | ' LPAD(number, 2)  :(RETURN)
+cell_end
+*-------------------------------------------------------------------------------
+  played = TABLE()
+  wins = TABLE()
+  draws = TABLE()
+  losses = TABLE()
+  ranking = TABLE()
+  field = BREAK(';')
+  rows = INPUT.ROWS
+  rows = DIFFER(rows) rows ';'
+next_row
+  rows ? POS(0) field . home ';' field . away ';' field . outcome ';' =
++                                                               :F(rank)
+  won = 0
+  drawn = 0
+  lost = 0
+  won = IDENT(outcome, 'win') 1
+  drawn = IDENT(outcome, 'draw') 1
+  lost = IDENT(outcome, 'loss') 1
+  record(home, won, drawn, lost)
+  record(away, lost, drawn, won)  :(next_row)
+rank
+  RESULT = 'Team                           | MP |  W |  D |  L |  P'
+  teams = CONVERT(played, 'ARRAY')  :F(done)
+  place = 0
+next_team
+  place = place + 1
+  team = teams[place, 1]  :F(sort)
+  points = 3 * wins[team] + draws[team]
+  ranking[LPAD(1000 - points, 4, '0') team] = team  :(next_team)
+sort
+  teams = SORT(ranking)
+  place = 0
+next_line
+  place = place + 1
+  team = teams[place, 2]  :F(done)
+  points = 3 * wins[team] + draws[team]
+  RESULT = RESULT ';' RPAD(team, 30) cell(played[team]) cell(wins[team])
+  RESULT = RESULT cell(draws[team]) cell(losses[team]) cell(points)
++                                                               :(next_line)
+done
+END

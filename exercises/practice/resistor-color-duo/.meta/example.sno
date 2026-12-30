@@ -1,0 +1,7 @@
+  codes  = 'black0brown1red2orange3yellow4green5blue6violet7grey8white9'
+  colors = INPUT.COLORS ';'
+  colors ? POS(0) BREAK(';') . first ';' BREAK(';') . second
+  codes  ? first LEN(1) . tens
+  codes  ? second LEN(1) . ones
+  RESULT = tens * 10 + ones
+END

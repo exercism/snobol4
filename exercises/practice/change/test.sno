@@ -1,0 +1,164 @@
+-include 'bq.sno'
+-include 'lib/inhale.sno'
+-include 'lib/whereami.sno'
+-include 'lib/cmprep.sno'
+-include 'lib/nextword.sno'
+-include 'lib/listtests.sno'
+ pass.count = 0
+ fail.count = 0
+ test.count = 0
+ corecode = inhale('./change.sno') :s(file.exists)
+ output = 'file ./change.sno not found' :(end)
+file.exists
+ codeblock = corecode '; :(test.after)'
+ compiled = code(codeblock)
+ testlist = host(0)
+ testlist pos(0) "-list" rpos(0) :f(test.numbers)
+ listtests()
+ :(end)
+test.numbers
+ ident(testlist) :f(test.loop)
+ testlist = '1 2 3 4 5 6 7 8 9 10 11 12 13'
+test.loop
+ testitem = nextword(testlist)
+ testno = testitem<1>
+ :($('test.' testno))
+test.after
+ output = cmprep(description, result, expected)
+ ident(testitem<2>) :s(tests.done)
+ testlist = testitem<2>
+ :(test.loop)
+test.1
+*#1. change for 1 cent
+ description = 'change for 1 cent'
+ expected = '1'
+ property = 'findFewestCoins'
+ input.coins = '1;5;10;25'
+ input.target = 1
+ :<compiled>
+ :(test.after)
+test.1.end
+test.2
+*#2. single coin change
+ description = 'single coin change'
+ expected = '25'
+ property = 'findFewestCoins'
+ input.coins = '1;5;10;25;100'
+ input.target = 25
+ :<compiled>
+ :(test.after)
+test.2.end
+test.3
+*#3. multiple coin change
+ description = 'multiple coin change'
+ expected = '5;10'
+ property = 'findFewestCoins'
+ input.coins = '1;5;10;25;100'
+ input.target = 15
+ :<compiled>
+ :(test.after)
+test.3.end
+test.4
+*#4. change with Lilliputian Coins
+ description = 'change with Lilliputian Coins'
+ expected = '4;4;15'
+ property = 'findFewestCoins'
+ input.coins = '1;4;15;20;50'
+ input.target = 23
+ :<compiled>
+ :(test.after)
+test.4.end
+test.5
+*#5. change with Lower Elbonia Coins
+ description = 'change with Lower Elbonia Coins'
+ expected = '21;21;21'
+ property = 'findFewestCoins'
+ input.coins = '1;5;10;21;25'
+ input.target = 63
+ :<compiled>
+ :(test.after)
+test.5.end
+test.6
+*#6. large target values
+ description = 'large target values'
+ expected = '2;2;5;20;20;50;100;100;100;100;100;100;100;100;100'
+ property = 'findFewestCoins'
+ input.coins = '1;2;5;10;20;50;100'
+ input.target = 999
+ :<compiled>
+ :(test.after)
+test.6.end
+test.7
+*#7. possible change without unit coins available
+ description = 'possible change without unit coins available'
+ expected = '2;2;2;5;10'
+ property = 'findFewestCoins'
+ input.coins = '2;5;10;20;50'
+ input.target = 21
+ :<compiled>
+ :(test.after)
+test.7.end
+test.8
+*#8. another possible change without unit coins available
+ description = 'another possible change without unit coins available'
+ expected = '4;4;4;5;5;5'
+ property = 'findFewestCoins'
+ input.coins = '4;5'
+ input.target = 27
+ :<compiled>
+ :(test.after)
+test.8.end
+test.9
+*#9. a greedy approach is not optimal
+ description = 'a greedy approach is not optimal'
+ expected = '10;10'
+ property = 'findFewestCoins'
+ input.coins = '1;10;11'
+ input.target = 20
+ :<compiled>
+ :(test.after)
+test.9.end
+test.10
+*#10. no coins make 0 change
+ description = 'no coins make 0 change'
+ expected = ''
+ property = 'findFewestCoins'
+ input.coins = '1;5;10;21;25'
+ input.target = 0
+ :<compiled>
+ :(test.after)
+test.10.end
+test.11
+*#11. error testing for change smaller than the smallest of coins
+ description = 'error testing for change smaller than the smallest of coins'
+ expected = "can't make target with given coins"
+ property = 'findFewestCoins'
+ input.coins = '5;10'
+ input.target = 3
+ :<compiled>
+ :(test.after)
+test.11.end
+test.12
+*#12. error if no combination can add up to target
+ description = 'error if no combination can add up to target'
+ expected = "can't make target with given coins"
+ property = 'findFewestCoins'
+ input.coins = '5;10'
+ input.target = 94
+ :<compiled>
+ :(test.after)
+test.12.end
+test.13
+*#13. cannot find negative change values
+ description = 'cannot find negative change values'
+ expected = "target can't be negative"
+ property = 'findFewestCoins'
+ input.coins = '1;2;5'
+ input.target = -5
+ :<compiled>
+ :(test.after)
+test.13.end
+tests.done
+ output = test.count " tests. " pass.count " passes, " fail.count " failures."
+ &CODE = fail.count
+END

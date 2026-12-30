@@ -1,0 +1,21 @@
+  lines = INPUT.LINES ';'
+  RESULT =
+  column = -1
+next_column
+  column = column + 1
+  rows = lines
+  turned =
+  gap =
+next_row
+  rows ? POS(0) BREAK(';') . row ';' =  :F(put)
+  row ? POS(column) LEN(1) . letter  :S(take)
+  gap = gap ' '  :(next_row)
+take
+  turned = turned gap letter
+  gap =  :(next_row)
+put
+  IDENT(turned)  :S(trim)
+  RESULT = RESULT turned ';'  :(next_column)
+trim
+  RESULT ? RTAB(1) . RESULT
+END

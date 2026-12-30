@@ -1,0 +1,5 @@
+* INTEGER data from INPUT.STARTVERSE
+* INTEGER data from INPUT.ENDVERSE
+* Output to RESULT as STRING
+ RESULT = ''
+END

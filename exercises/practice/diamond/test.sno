@@ -1,0 +1,105 @@
+-include 'bq.sno'
+-include 'lib/inhale.sno'
+-include 'lib/whereami.sno'
+-include 'lib/cmprep.sno'
+-include 'lib/nextword.sno'
+-include 'lib/listtests.sno'
+ pass.count = 0
+ fail.count = 0
+ test.count = 0
+ corecode = inhale('./diamond.sno') :s(file.exists)
+ output = 'file ./diamond.sno not found' :(end)
+file.exists
+ codeblock = corecode '; :(test.after)'
+ compiled = code(codeblock)
+ testlist = host(0)
+ testlist pos(0) "-list" rpos(0) :f(test.numbers)
+ listtests()
+ :(end)
+test.numbers
+ ident(testlist) :f(test.loop)
+ testlist = '1 2 3 4 5'
+test.loop
+ testitem = nextword(testlist)
+ testno = testitem<1>
+ :($('test.' testno))
+test.after
+ output = cmprep(description, result, expected)
+ ident(testitem<2>) :s(tests.done)
+ testlist = testitem<2>
+ :(test.loop)
+test.1
+*#1. Degenerate case with a single 'A' row
+ description = "Degenerate case with a single 'A' row"
+ expected = 'A'
+ property = 'rows'
+ input.letter = 'A'
+ :<compiled>
+ :(test.after)
+test.1.end
+test.2
+*#2. Degenerate case with no row containing 3 distinct groups of spaces
+ description = 'Degenerate case with no row containing 3 distinct groups of spaces'
+ expected = ' A ;B B; A '
+ property = 'rows'
+ input.letter = 'B'
+ :<compiled>
+ :(test.after)
+test.2.end
+test.3
+*#3. Smallest non-degenerate case with odd diamond side length
+ description = 'Smallest non-degenerate case with odd diamond side length'
+ expected = '  A  ; B B ;C   C; B B ;  A  '
+ property = 'rows'
+ input.letter = 'C'
+ :<compiled>
+ :(test.after)
+test.3.end
+test.4
+*#4. Smallest non-degenerate case with even diamond side length
+ description = 'Smallest non-degenerate case with even diamond side length'
+ expected = '   A   ;  B B  ; C   C ;D     D; C   C ;  B B  ;   A   '
+ property = 'rows'
+ input.letter = 'D'
+ :<compiled>
+ :(test.after)
+test.4.end
+test.5
+*#5. Largest possible diamond
+ description = 'Largest possible diamond'
+ expected = '                         A                         ;                        B B        '
++ '                ;                       C   C                       ;                      D     D  '
++ '                    ;                     E       E                     ;                    F      '
++ '   F                    ;                   G           G                   ;                  H    '
++ '         H                  ;                 I               I                 ;                J  '
++ '               J                ;               K                   K               ;              L'
++ '                     L              ;             M                       M             ;           '
++ ' N                         N            ;           O                           O           ;       '
++ '   P                             P          ;         Q                               Q         ;   '
++ '     R                                 R        ;       S                                   S       '
++ ';      T                                     T      ;     U                                       U '
++ '    ;    V                                         V    ;   W                                       '
++ '    W   ;  X                                             X  ; Y                                     '
++ '          Y ;Z                                                 Z; Y                                 '
++ '              Y ;  X                                             X  ;   W                           '
++ '                W   ;    V                                         V    ;     U                     '
++ '                  U     ;      T                                     T      ;       S               '
++ '                    S       ;        R                                 R        ;         Q         '
++ '                      Q         ;          P                             P          ;           O   '
++ '                        O           ;            N                         N            ;           '
++ '  M                       M             ;              L                     L              ;       '
++ '        K                   K               ;                J                 J                ;   '
++ '              I               I                 ;                  H             H                  '
++ ';                   G           G                   ;                    F         F                '
++ '    ;                     E       E                     ;                      D     D              '
++ '        ;                       C   C                       ;                        B B            '
++ '            ;                         A                         '
+ property = 'rows'
+ input.letter = 'Z'
+ :<compiled>
+ :(test.after)
+test.5.end
+tests.done
+ output = test.count " tests. " pass.count " passes, " fail.count " failures."
+ &CODE = fail.count
+END

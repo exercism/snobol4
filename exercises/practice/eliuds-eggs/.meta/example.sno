@@ -1,0 +1,6 @@
+  number = INPUT.NUMBER
+  RESULT = 0
+next_bit
+  RESULT = RESULT + REMDR(number, 2)
+  number = GT(number, 0) number / 2  :S(next_bit)
+END

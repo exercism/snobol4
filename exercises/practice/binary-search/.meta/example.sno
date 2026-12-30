@@ -1,0 +1,31 @@
+  DEFINE('clear_numbers()')  :(clear_numbers_end)
+clear_numbers
+  clear_numbers = .dummy
+  numbers = TABLE()
+  count = 0  :(NRETURN)
+clear_numbers_end
+*-------------------------------------------------------------------------------
+  DEFINE('store(number)')  :(store_end)
+store
+  store = .dummy
+  numbers[count] = number
+  count = count + 1  :(NRETURN)
+store_end
+*-------------------------------------------------------------------------------
+  DEFINE('find_value(low,high)middle')  :(find_value_end)
+find_value
+  GT(low, high)  :S(FRETURN)
+  middle = (low + high) / 2
+  find_value = EQ(numbers[middle], INPUT.VALUE) middle  :S(RETURN)
+  low = LT(numbers[middle], INPUT.VALUE) middle + 1
+  high = GT(numbers[middle], INPUT.VALUE) middle - 1
+  find_value = find_value(low, high)  :S(RETURN)F(FRETURN)
+find_value_end
+*-------------------------------------------------------------------------------
+  item    = SPAN('0123456789') . number . *store(number)
+  RESULT  = 'value not in array'
+  INPUT.ARRAY ? POS(0) . *clear_numbers()
++               (item ARBNO(';' item) | epsilon)
++               RPOS(0)
+  RESULT  = find_value(0, count - 1)
+END

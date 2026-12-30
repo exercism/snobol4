@@ -1,0 +1,22 @@
+  text = REPLACE(INPUT.PLAINTEXT, &UCASE, &LCASE)
+strip
+  text ? NOTANY(&LCASE '0123456789') =  :S(strip)
+  size = SIZE(text)
+  columns = 0
+widen
+  columns = LT(columns * columns, size) columns + 1  :S(widen)
+  rows = columns
+  rows = GE(columns * (columns - 1), size) columns - 1
+  text = text DUPL(' ', rows * columns - size)
+  RESULT =
+  column = -1
+next_column
+  column = LT(column, columns - 1) column + 1  :F(done)
+  RESULT = DIFFER(RESULT) RESULT ' '
+  place = column
+next_letter
+  text ? POS(place) LEN(1) . letter  :F(next_column)
+  RESULT = RESULT letter
+  place = place + columns  :(next_letter)
+done
+END

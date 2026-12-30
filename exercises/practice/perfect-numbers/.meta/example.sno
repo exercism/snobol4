@@ -1,0 +1,19 @@
+  number = INPUT.NUMBER
+  RESULT = 'Classification is only possible for positive integers.'
+  GT(number, 0)  :F(done)
+  sum = 0
+  divisor = 0
+next_divisor
+  divisor = divisor + 1
+  GT(divisor * divisor, number)  :S(classify)
+  EQ(REMDR(number, divisor), 0)  :F(next_divisor)
+  sum = sum + divisor
+  other = number / divisor
+  sum = NE(other, divisor) sum + other  :(next_divisor)
+classify
+  sum = sum - number
+  RESULT = 'perfect'
+  RESULT = GT(sum, number) 'abundant'
+  RESULT = LT(sum, number) 'deficient'
+done
+END

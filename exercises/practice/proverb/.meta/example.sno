@@ -1,0 +1,11 @@
+  things = INPUT.STRINGS ';'
+  RESULT =
+  things ? POS(0) BREAK(';') . first
+  IDENT(first)  :S(done)
+next_line
+  things ? POS(0) BREAK(';') . want ';' BREAK(';') . lost = lost  :F(last)
+  RESULT = RESULT 'For want of a ' want ' the ' lost ' was lost.;'  :(next_line)
+last
+  RESULT = RESULT 'And all for the want of a ' first '.'
+done
+END

@@ -1,0 +1,79 @@
+-include 'bq.sno'
+-include 'lib/inhale.sno'
+-include 'lib/whereami.sno'
+-include 'lib/cmprep.sno'
+-include 'lib/nextword.sno'
+-include 'lib/listtests.sno'
+ pass.count = 0
+ fail.count = 0
+ test.count = 0
+ corecode = inhale('./gigasecond.sno') :s(file.exists)
+ output = 'file ./gigasecond.sno not found' :(end)
+file.exists
+ codeblock = corecode '; :(test.after)'
+ compiled = code(codeblock)
+ testlist = host(0)
+ testlist pos(0) "-list" rpos(0) :f(test.numbers)
+ listtests()
+ :(end)
+test.numbers
+ ident(testlist) :f(test.loop)
+ testlist = '1 2 3 4 5'
+test.loop
+ testitem = nextword(testlist)
+ testno = testitem<1>
+ :($('test.' testno))
+test.after
+ output = cmprep(description, result, expected)
+ ident(testitem<2>) :s(tests.done)
+ testlist = testitem<2>
+ :(test.loop)
+test.1
+*#1. date only specification of time
+ description = 'date only specification of time'
+ expected = '2043-01-01T01:46:40'
+ property = 'add'
+ input.moment = '2011-04-25'
+ :<compiled>
+ :(test.after)
+test.1.end
+test.2
+*#2. second test for date only specification of time
+ description = 'second test for date only specification of time'
+ expected = '2009-02-19T01:46:40'
+ property = 'add'
+ input.moment = '1977-06-13'
+ :<compiled>
+ :(test.after)
+test.2.end
+test.3
+*#3. third test for date only specification of time
+ description = 'third test for date only specification of time'
+ expected = '1991-03-27T01:46:40'
+ property = 'add'
+ input.moment = '1959-07-19'
+ :<compiled>
+ :(test.after)
+test.3.end
+test.4
+*#4. full time specified
+ description = 'full time specified'
+ expected = '2046-10-02T23:46:40'
+ property = 'add'
+ input.moment = '2015-01-24T22:00:00'
+ :<compiled>
+ :(test.after)
+test.4.end
+test.5
+*#5. full time with day roll-over
+ description = 'full time with day roll-over'
+ expected = '2046-10-03T01:46:39'
+ property = 'add'
+ input.moment = '2015-01-24T23:59:59'
+ :<compiled>
+ :(test.after)
+test.5.end
+tests.done
+ output = test.count " tests. " pass.count " passes, " fail.count " failures."
+ &CODE = fail.count
+END

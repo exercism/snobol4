@@ -1,0 +1,24 @@
+  DEFINE('clear_score()')  :(clear_score_end)
+clear_score
+  clear_score = .dummy
+  RESULT = 0  :(NRETURN)
+clear_score_end
+*-------------------------------------------------------------------------------
+  DEFINE('add(points)')  :(add_end)
+add
+  add = .dummy
+  RESULT = RESULT + points  :(NRETURN)
+add_end
+*-------------------------------------------------------------------------------
+  letter  = ANY('AEILNORSTU') . *add(1)
++         | ANY('DG')         . *add(2)
++         | ANY('BCMP')       . *add(3)
++         | ANY('FHVWY')      . *add(4)
++         | 'K'               . *add(5)
++         | ANY('JX')         . *add(8)
++         | ANY('QZ')         . *add(10)
+  word = REPLACE(INPUT.WORD, &LCASE, &UCASE)
+  word ? POS(0) . *clear_score()
++        ARBNO(letter)
++        RPOS(0)
+END

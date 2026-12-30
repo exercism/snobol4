@@ -1,0 +1,41 @@
+  DEFINE('clear_digits()')  :(clear_digits_end)
+clear_digits
+  clear_digits = .dummy
+  kept =  :(NRETURN)
+clear_digits_end
+*-------------------------------------------------------------------------------
+  DEFINE('keep(digit)')  :(keep_end)
+keep
+  keep = .dummy
+  kept = kept digit  :(NRETURN)
+keep_end
+*-------------------------------------------------------------------------------
+  DEFINE('say(message)')  :(say_end)
+say
+  say = .dummy
+  RESULT = message  :(NRETURN)
+say_end
+*-------------------------------------------------------------------------------
+  digits   = '0123456789'
+  letters  = &UCASE &LCASE
+  problem  = POS(0) '0' . *say('area code cannot start with zero')
++          | POS(0) '1' . *say('area code cannot start with one')
++          | POS(3) '0' . *say('exchange code cannot start with zero')
++          | POS(3) '1' . *say('exchange code cannot start with one')
+  phrase   = INPUT.PHRASE
+  RESULT   = 'letters not permitted'
+  phrase   ? ANY(letters)  :S(done)
+  RESULT   = 'punctuations not permitted'
+  phrase   ? POS(0) . *clear_digits()
++            ARBNO(ANY(digits) . digit . *keep(digit) | ANY(' ()-.+'))
++            RPOS(0)  :F(done)
+  RESULT   = 'must not be fewer than 10 digits'
+  kept     ? POS(0) LEN(10)  :F(done)
+  RESULT   = 'must not be greater than 11 digits'
+  kept     ? POS(0) LEN(12)  :S(done)
+  RESULT   = '11 digits must start with 1'
+  kept     ? POS(0) ('1' | epsilon) LEN(10) . number RPOS(0)  :F(done)
+  RESULT   = number
+  number   ? problem
+done
+END

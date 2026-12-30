@@ -1,0 +1,13 @@
+  plain = &UCASE &LCASE
+  cipher = REVERSE(&LCASE) REVERSE(&LCASE)
+  text = REPLACE(INPUT.PHRASE, plain, cipher)
+  RESULT =
+strip
+  text ? NOTANY(&LCASE '0123456789') =  :S(strip)
+  IDENT(PROPERTY, 'decode')  :S(rest)
+group
+  text ? POS(0) LEN(5) . five =  :F(rest)
+  RESULT = RESULT five ' '  :(group)
+rest
+  RESULT = TRIM(RESULT text)
+END

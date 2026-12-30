@@ -1,0 +1,304 @@
+-include 'bq.sno'
+-include 'lib/inhale.sno'
+-include 'lib/whereami.sno'
+-include 'lib/cmprep.sno'
+-include 'lib/nextword.sno'
+-include 'lib/listtests.sno'
+ pass.count = 0
+ fail.count = 0
+ test.count = 0
+ corecode = inhale('./protein-translation.sno') :s(file.exists)
+ output = 'file ./protein-translation.sno not found' :(end)
+file.exists
+ codeblock = corecode '; :(test.after)'
+ compiled = code(codeblock)
+ testlist = host(0)
+ testlist pos(0) "-list" rpos(0) :f(test.numbers)
+ listtests()
+ :(end)
+test.numbers
+ ident(testlist) :f(test.loop)
+ testlist = '1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30'
+test.loop
+ testitem = nextword(testlist)
+ testno = testitem<1>
+ :($('test.' testno))
+test.after
+ output = cmprep(description, result, expected)
+ ident(testitem<2>) :s(tests.done)
+ testlist = testitem<2>
+ :(test.loop)
+test.1
+*#1. Empty RNA sequence results in no proteins
+ description = 'Empty RNA sequence results in no proteins'
+ expected = ''
+ property = 'proteins'
+ input.strand = ''
+ :<compiled>
+ :(test.after)
+test.1.end
+test.2
+*#2. Methionine RNA sequence
+ description = 'Methionine RNA sequence'
+ expected = 'Methionine'
+ property = 'proteins'
+ input.strand = 'AUG'
+ :<compiled>
+ :(test.after)
+test.2.end
+test.3
+*#3. Phenylalanine RNA sequence 1
+ description = 'Phenylalanine RNA sequence 1'
+ expected = 'Phenylalanine'
+ property = 'proteins'
+ input.strand = 'UUU'
+ :<compiled>
+ :(test.after)
+test.3.end
+test.4
+*#4. Phenylalanine RNA sequence 2
+ description = 'Phenylalanine RNA sequence 2'
+ expected = 'Phenylalanine'
+ property = 'proteins'
+ input.strand = 'UUC'
+ :<compiled>
+ :(test.after)
+test.4.end
+test.5
+*#5. Leucine RNA sequence 1
+ description = 'Leucine RNA sequence 1'
+ expected = 'Leucine'
+ property = 'proteins'
+ input.strand = 'UUA'
+ :<compiled>
+ :(test.after)
+test.5.end
+test.6
+*#6. Leucine RNA sequence 2
+ description = 'Leucine RNA sequence 2'
+ expected = 'Leucine'
+ property = 'proteins'
+ input.strand = 'UUG'
+ :<compiled>
+ :(test.after)
+test.6.end
+test.7
+*#7. Serine RNA sequence 1
+ description = 'Serine RNA sequence 1'
+ expected = 'Serine'
+ property = 'proteins'
+ input.strand = 'UCU'
+ :<compiled>
+ :(test.after)
+test.7.end
+test.8
+*#8. Serine RNA sequence 2
+ description = 'Serine RNA sequence 2'
+ expected = 'Serine'
+ property = 'proteins'
+ input.strand = 'UCC'
+ :<compiled>
+ :(test.after)
+test.8.end
+test.9
+*#9. Serine RNA sequence 3
+ description = 'Serine RNA sequence 3'
+ expected = 'Serine'
+ property = 'proteins'
+ input.strand = 'UCA'
+ :<compiled>
+ :(test.after)
+test.9.end
+test.10
+*#10. Serine RNA sequence 4
+ description = 'Serine RNA sequence 4'
+ expected = 'Serine'
+ property = 'proteins'
+ input.strand = 'UCG'
+ :<compiled>
+ :(test.after)
+test.10.end
+test.11
+*#11. Tyrosine RNA sequence 1
+ description = 'Tyrosine RNA sequence 1'
+ expected = 'Tyrosine'
+ property = 'proteins'
+ input.strand = 'UAU'
+ :<compiled>
+ :(test.after)
+test.11.end
+test.12
+*#12. Tyrosine RNA sequence 2
+ description = 'Tyrosine RNA sequence 2'
+ expected = 'Tyrosine'
+ property = 'proteins'
+ input.strand = 'UAC'
+ :<compiled>
+ :(test.after)
+test.12.end
+test.13
+*#13. Cysteine RNA sequence 1
+ description = 'Cysteine RNA sequence 1'
+ expected = 'Cysteine'
+ property = 'proteins'
+ input.strand = 'UGU'
+ :<compiled>
+ :(test.after)
+test.13.end
+test.14
+*#14. Cysteine RNA sequence 2
+ description = 'Cysteine RNA sequence 2'
+ expected = 'Cysteine'
+ property = 'proteins'
+ input.strand = 'UGC'
+ :<compiled>
+ :(test.after)
+test.14.end
+test.15
+*#15. Tryptophan RNA sequence
+ description = 'Tryptophan RNA sequence'
+ expected = 'Tryptophan'
+ property = 'proteins'
+ input.strand = 'UGG'
+ :<compiled>
+ :(test.after)
+test.15.end
+test.16
+*#16. STOP codon RNA sequence 1
+ description = 'STOP codon RNA sequence 1'
+ expected = ''
+ property = 'proteins'
+ input.strand = 'UAA'
+ :<compiled>
+ :(test.after)
+test.16.end
+test.17
+*#17. STOP codon RNA sequence 2
+ description = 'STOP codon RNA sequence 2'
+ expected = ''
+ property = 'proteins'
+ input.strand = 'UAG'
+ :<compiled>
+ :(test.after)
+test.17.end
+test.18
+*#18. STOP codon RNA sequence 3
+ description = 'STOP codon RNA sequence 3'
+ expected = ''
+ property = 'proteins'
+ input.strand = 'UGA'
+ :<compiled>
+ :(test.after)
+test.18.end
+test.19
+*#19. Sequence of two protein codons translates into proteins
+ description = 'Sequence of two protein codons translates into proteins'
+ expected = 'Phenylalanine;Phenylalanine'
+ property = 'proteins'
+ input.strand = 'UUUUUU'
+ :<compiled>
+ :(test.after)
+test.19.end
+test.20
+*#20. Sequence of two different protein codons translates into proteins
+ description = 'Sequence of two different protein codons translates into proteins'
+ expected = 'Leucine;Leucine'
+ property = 'proteins'
+ input.strand = 'UUAUUG'
+ :<compiled>
+ :(test.after)
+test.20.end
+test.21
+*#21. Translate RNA strand into correct protein list
+ description = 'Translate RNA strand into correct protein list'
+ expected = 'Methionine;Phenylalanine;Tryptophan'
+ property = 'proteins'
+ input.strand = 'AUGUUUUGG'
+ :<compiled>
+ :(test.after)
+test.21.end
+test.22
+*#22. Translation stops if STOP codon at beginning of sequence
+ description = 'Translation stops if STOP codon at beginning of sequence'
+ expected = ''
+ property = 'proteins'
+ input.strand = 'UAGUGG'
+ :<compiled>
+ :(test.after)
+test.22.end
+test.23
+*#23. Translation stops if STOP codon at end of two-codon sequence
+ description = 'Translation stops if STOP codon at end of two-codon sequence'
+ expected = 'Tryptophan'
+ property = 'proteins'
+ input.strand = 'UGGUAG'
+ :<compiled>
+ :(test.after)
+test.23.end
+test.24
+*#24. Translation stops if STOP codon at end of three-codon sequence
+ description = 'Translation stops if STOP codon at end of three-codon sequence'
+ expected = 'Methionine;Phenylalanine'
+ property = 'proteins'
+ input.strand = 'AUGUUUUAA'
+ :<compiled>
+ :(test.after)
+test.24.end
+test.25
+*#25. Translation stops if STOP codon in middle of three-codon sequence
+ description = 'Translation stops if STOP codon in middle of three-codon sequence'
+ expected = 'Tryptophan'
+ property = 'proteins'
+ input.strand = 'UGGUAGUGG'
+ :<compiled>
+ :(test.after)
+test.25.end
+test.26
+*#26. Translation stops if STOP codon in middle of six-codon sequence
+ description = 'Translation stops if STOP codon in middle of six-codon sequence'
+ expected = 'Tryptophan;Cysteine;Tyrosine'
+ property = 'proteins'
+ input.strand = 'UGGUGUUAUUAAUGGUUU'
+ :<compiled>
+ :(test.after)
+test.26.end
+test.27
+*#27. Sequence of two non-STOP codons does not translate to a STOP codon
+ description = 'Sequence of two non-STOP codons does not translate to a STOP codon'
+ expected = 'Methionine;Methionine'
+ property = 'proteins'
+ input.strand = 'AUGAUG'
+ :<compiled>
+ :(test.after)
+test.27.end
+test.28
+*#28. Unknown nucleotides, not part of a codon, can't translate
+ description = "Unknown nucleotides, not part of a codon, can't translate"
+ expected = 'Invalid codon'
+ property = 'proteins'
+ input.strand = 'XYZ'
+ :<compiled>
+ :(test.after)
+test.28.end
+test.29
+*#29. Incomplete RNA sequence can't translate
+ description = "Incomplete RNA sequence can't translate"
+ expected = 'Invalid codon'
+ property = 'proteins'
+ input.strand = 'AUGU'
+ :<compiled>
+ :(test.after)
+test.29.end
+test.30
+*#30. Incomplete RNA sequence can translate if valid until a STOP codon
+ description = 'Incomplete RNA sequence can translate if valid until a STOP codon'
+ expected = 'Phenylalanine;Phenylalanine'
+ property = 'proteins'
+ input.strand = 'UUCUUCUAAUGGU'
+ :<compiled>
+ :(test.after)
+test.30.end
+tests.done
+ output = test.count " tests. " pass.count " passes, " fail.count " failures."
+ &CODE = fail.count
+END

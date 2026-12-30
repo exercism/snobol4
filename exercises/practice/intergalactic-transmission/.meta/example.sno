@@ -1,0 +1,41 @@
+  DEFINE('to_bits(bytes)high,low,front,back')  :(to_bits_end)
+to_bits
+  bytes ? POS(0) '0x' LEN(1) . high LEN(1) . low (';' | RPOS(0)) =  :F(RETURN)
+  nibbles ? high ':' LEN(4) . front
+  nibbles ? low ':' LEN(4) . back
+  to_bits = to_bits front back  :(to_bits)
+to_bits_end
+*-------------------------------------------------------------------------------
+  DEFINE('to_hex(bits)front,back,high,low')  :(to_hex_end)
+to_hex
+  bits ? POS(0) LEN(4) . front LEN(4) . back =  :F(RETURN)
+  nibbles ? LEN(1) . high ':' front
+  nibbles ? LEN(1) . low ':' back
+  to_hex = DIFFER(to_hex) to_hex ';'
+  to_hex = to_hex '0x' high low  :(to_hex)
+to_hex_end
+*-------------------------------------------------------------------------------
+  DEFINE('parity(bits)')  :(parity_end)
+parity
+  bits ? '0' =  :S(parity)
+  parity = REMDR(SIZE(bits), 2)  :(RETURN)
+parity_end
+*-------------------------------------------------------------------------------
+  nibbles = '0:0000;1:0001;2:0010;3:0011;4:0100;5:0101;6:0110;7:0111;'
++           '8:1000;9:1001;a:1010;b:1011;c:1100;d:1101;e:1110;f:1111;'
+  stream = to_bits(REPLACE(INPUT.MESSAGE, 'ABCDEF', 'abcdef'))
+  sent =
+  IDENT(PROPERTY, 'decodeMessage')  :S(decode)
+  stream = stream DUPL('0', REMDR(7 - REMDR(SIZE(stream), 7), 7))
+encode
+  stream ? POS(0) LEN(7) . seven =  :F(show)
+  sent = sent seven parity(seven)  :(encode)
+decode
+  stream ? POS(0) LEN(7) . seven LEN(1) . check =  :F(show)
+  RESULT = 'wrong parity'
+  EQ(parity(seven), check)  :F(done)
+  sent = sent seven  :(decode)
+show
+  RESULT = to_hex(sent)
+done
+END

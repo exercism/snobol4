@@ -1,0 +1,88 @@
+-include 'bq.sno'
+-include 'lib/inhale.sno'
+-include 'lib/whereami.sno'
+-include 'lib/cmprep.sno'
+-include 'lib/nextword.sno'
+-include 'lib/listtests.sno'
+ pass.count = 0
+ fail.count = 0
+ test.count = 0
+ corecode = inhale('./proverb.sno') :s(file.exists)
+ output = 'file ./proverb.sno not found' :(end)
+file.exists
+ codeblock = corecode '; :(test.after)'
+ compiled = code(codeblock)
+ testlist = host(0)
+ testlist pos(0) "-list" rpos(0) :f(test.numbers)
+ listtests()
+ :(end)
+test.numbers
+ ident(testlist) :f(test.loop)
+ testlist = '1 2 3 4 5 6'
+test.loop
+ testitem = nextword(testlist)
+ testno = testitem<1>
+ :($('test.' testno))
+test.after
+ output = cmprep(description, result, expected)
+ ident(testitem<2>) :s(tests.done)
+ testlist = testitem<2>
+ :(test.loop)
+test.1
+*#1. zero pieces
+ description = 'zero pieces'
+ expected = ''
+ property = 'recite'
+ input.strings = ''
+ :<compiled>
+ :(test.after)
+test.1.end
+test.2
+*#2. one piece
+ description = 'one piece'
+ expected = 'And all for the want of a nail.'
+ property = 'recite'
+ input.strings = 'nail'
+ :<compiled>
+ :(test.after)
+test.2.end
+test.3
+*#3. two pieces
+ description = 'two pieces'
+ expected = 'For want of a nail the shoe was lost.;And all for the want of a nail.'
+ property = 'recite'
+ input.strings = 'nail;shoe'
+ :<compiled>
+ :(test.after)
+test.3.end
+test.4
+*#4. three pieces
+ description = 'three pieces'
+ expected = 'For want of a nail the shoe was lost.;For want of a shoe the horse was lost.;And all for the want of a nail.'
+ property = 'recite'
+ input.strings = 'nail;shoe;horse'
+ :<compiled>
+ :(test.after)
+test.4.end
+test.5
+*#5. full proverb
+ description = 'full proverb'
+ expected = 'For want of a nail the shoe was lost.;For want of a shoe the horse was lost.;For want of a horse the rider was lost.;For want of a rider the message was lost.;For want of a message the battle was lost.;For want of a battle the kingdom was lost.;And all for the want of a nail.'
+ property = 'recite'
+ input.strings = 'nail;shoe;horse;rider;message;battle;kingdom'
+ :<compiled>
+ :(test.after)
+test.5.end
+test.6
+*#6. four pieces modernized
+ description = 'four pieces modernized'
+ expected = 'For want of a pin the gun was lost.;For want of a gun the soldier was lost.;For want of a soldier the battle was lost.;And all for the want of a pin.'
+ property = 'recite'
+ input.strings = 'pin;gun;soldier;battle'
+ :<compiled>
+ :(test.after)
+test.6.end
+tests.done
+ output = test.count " tests. " pass.count " passes, " fail.count " failures."
+ &CODE = fail.count
+END

@@ -1,0 +1,8 @@
+  number          = INPUT.NUMBER
+  square_of_sum   = (number * (number + 1) / 2) ** 2
+  sum_of_squares  = number * (number + 1) * (2 * number + 1) / 6
+  difference      = square_of_sum - sum_of_squares
+  RESULT          = IDENT(PROPERTY, 'squareOfSum') square_of_sum
+  RESULT          = IDENT(PROPERTY, 'sumOfSquares') sum_of_squares
+  RESULT          = IDENT(PROPERTY, 'differenceOfSquares') difference
+END

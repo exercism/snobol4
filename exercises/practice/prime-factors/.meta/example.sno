@@ -1,0 +1,14 @@
+  value = INPUT.VALUE
+  RESULT =
+  factor = 2
+next_factor
+  GT(factor * factor, value)  :S(last)
+  EQ(REMDR(value, factor), 0)  :S(divide)
+  factor = factor + 1  :(next_factor)
+divide
+  RESULT = RESULT factor ';'
+  value = value / factor  :(next_factor)
+last
+  RESULT = GT(value, 1) RESULT value ';'
+  RESULT ? RTAB(1) . RESULT
+END

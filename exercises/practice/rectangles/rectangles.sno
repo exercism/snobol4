@@ -1,0 +1,4 @@
+* STRING data from INPUT.STRINGS
+* Output to RESULT as INTEGER
+ RESULT = 0
+END

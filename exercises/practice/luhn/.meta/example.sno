@@ -1,0 +1,28 @@
+  DEFINE('clear_sum()')  :(clear_sum_end)
+clear_sum
+  clear_sum = .dummy
+  sum = 0  :(NRETURN)
+clear_sum_end
+*-------------------------------------------------------------------------------
+  DEFINE('add(digit)')  :(add_end)
+add
+  add = .dummy
+  sum = sum + digit  :(NRETURN)
+add_end
+*-------------------------------------------------------------------------------
+  digits   = '0123456789'
+  doubles  = '0246813579'
+  blanks   = SPAN(' ') | epsilon
+  plain    = ANY(digits) . digit . *add(digit) blanks
+  doubled  = ANY(digits) . digit . *add(REPLACE(digit, digits, doubles)) blanks
+  number   = REVERSE(INPUT.VALUE)
+  RESULT   = 0
+  number   ? POS(0) . *clear_sum()
++            blanks
++            plain doubled
++            ARBNO(plain doubled)
++            (plain | epsilon)
++            RPOS(0)  :F(done)
+  RESULT   = EQ(REMDR(sum, 10), 0) 1
+done
+END

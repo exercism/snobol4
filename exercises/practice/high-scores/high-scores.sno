@@ -1,0 +1,5 @@
+* STRING data from INPUT.SCORES
+* STRING data from PROPERTY
+* Output to RESULT as INTEGER or STRING
+ RESULT = 0
+END

@@ -1,0 +1,5 @@
+* INTEGER or REAL data from INPUT.X
+* INTEGER or REAL data from INPUT.Y
+* Output to RESULT as INTEGER
+ RESULT = 0
+END

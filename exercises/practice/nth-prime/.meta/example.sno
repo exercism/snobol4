@@ -1,0 +1,17 @@
+  RESULT = 'there is no zeroth prime'
+  wanted = GT(INPUT.NUMBER, 0) INPUT.NUMBER  :F(done)
+  found = 0
+  candidate = 1
+next_candidate
+  candidate = candidate + 1
+  divisor = 1
+next_divisor
+  divisor = divisor + 1
+  GT(divisor * divisor, candidate)  :S(prime)
+  EQ(REMDR(candidate, divisor), 0)  :S(next_candidate)F(next_divisor)
+prime
+  found = found + 1
+  RESULT = candidate
+  LT(found, wanted)  :S(next_candidate)
+done
+END

@@ -1,0 +1,6 @@
+  shift = REMDR(INPUT.SHIFTKEY, 26)
+  &LCASE ? POS(0) LEN(shift) . front REM . back
+  small = back front
+  &UCASE ? POS(0) LEN(shift) . front REM . back
+  RESULT = REPLACE(INPUT.TEXT, &LCASE &UCASE, small back front)
+END

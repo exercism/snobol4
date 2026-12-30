@@ -1,0 +1,5 @@
+* STRING data from INPUT.MEETINGSTART
+* STRING data from INPUT.DESCRIPTION
+* Output to RESULT as STRING
+ RESULT = ''
+END

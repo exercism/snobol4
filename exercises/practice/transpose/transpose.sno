@@ -1,0 +1,4 @@
+* STRING data from INPUT.LINES
+* Output to RESULT as STRING
+ RESULT = ''
+END

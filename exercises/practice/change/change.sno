@@ -1,0 +1,5 @@
+* STRING data from INPUT.COINS
+* INTEGER data from INPUT.TARGET
+* Output to RESULT as STRING
+ RESULT = ''
+END

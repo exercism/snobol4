@@ -1,0 +1,59 @@
+  DEFINE('insert(set,item)front,other')  :(insert_end)
+insert
+  insert = set
+  set ? ';' item ';'  :S(RETURN)
+  front = ';'
+  set ? POS(0) ';' =
+insert_next
+  set ? POS(0) BREAK(';') . other ';'  :F(insert_put)
+  GT(other, item)  :S(insert_put)
+  set ? POS(0) BREAK(';') ';' =
+  front = front other ';'  :(insert_next)
+insert_put
+  insert = front item ';' set  :(RETURN)
+insert_end
+*-------------------------------------------------------------------------------
+  DEFINE('make_set(list)item')  :(make_set_end)
+make_set
+  make_set = ';'
+  list = list ';'
+make_set_next
+  list ? POS(0) BREAK(';') . item ';' =  :F(RETURN)
+  make_set = DIFFER(item) insert(make_set, item)  :(make_set_next)
+make_set_end
+*-------------------------------------------------------------------------------
+  DEFINE('filter(set,other,wanted)item,found')  :(filter_end)
+filter
+  filter = ';'
+  set ? POS(0) ';' =
+filter_next
+  set ? POS(0) BREAK(';') . item ';' =  :F(RETURN)
+  found = 0
+  other ? ';' item ';'  :F(filter_keep)
+  found = 1
+filter_keep
+  filter = EQ(found, wanted) filter item ';'  :(filter_next)
+filter_end
+*-------------------------------------------------------------------------------
+  first  = make_set(INPUT.SET1)
+  second = make_set(INPUT.SET2)
+  single = make_set(INPUT.SET)
+  bigger = insert(single, INPUT.ELEMENT)
+  common = filter(first, second, 1)
+  extra  = filter(first, second, 0)
+  shown  =
+  shown  = IDENT(PROPERTY, 'add') bigger
+  shown  = IDENT(PROPERTY, 'intersection') common
+  shown  = IDENT(PROPERTY, 'difference') extra
+  shown  = IDENT(PROPERTY, 'union') make_set(INPUT.SET1 ';' INPUT.SET2)
+  RESULT =
+  shown  ? POS(0) ';' RTAB(1) . RESULT
+  DIFFER(shown)  :S(done)
+  RESULT = 0
+  RESULT = IDENT(PROPERTY, 'empty') IDENT(single, ';') 1
+  RESULT = IDENT(PROPERTY, 'contains') IDENT(bigger, single) 1
+  RESULT = IDENT(PROPERTY, 'subset') IDENT(extra, ';') 1
+  RESULT = IDENT(PROPERTY, 'disjoint') IDENT(common, ';') 1
+  RESULT = IDENT(PROPERTY, 'equal') IDENT(first, second) 1
+done
+END

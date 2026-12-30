@@ -1,0 +1,4 @@
+* STRING data from INPUT.GARDEN
+* Output to RESULT as STRING
+ RESULT = ''
+END

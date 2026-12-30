@@ -1,0 +1,63 @@
+  DEFINE('permute(done,left)place,pick,before,after')  :(permute_end)
+permute
+  orders = IDENT(left) orders done ';'  :S(RETURN)
+  place = 0
+permute_next
+  left ? POS(place) LEN(1) . pick  :F(RETURN)
+  left ? POS(0) LEN(place) . before LEN(1) REM . after
+  place = place + 1
+  permute(done pick, before after)  :(permute_next)
+permute_end
+*-------------------------------------------------------------------------------
+  DEFINE('house(order,item)')  :(house_end)
+house
+  house = SUBSTR(order, item, 1)  :(RETURN)
+house_end
+*-------------------------------------------------------------------------------
+  DEFINE('near(one,other)')  :(near_end)
+near
+  EQ((one - other) * (one - other), 1)  :S(RETURN)F(FRETURN)
+near_end
+*-------------------------------------------------------------------------------
+  DEFINE('owner(place)before')  :(owner_end)
+owner
+  nation ? BREAK(place) . before
+  people ? (SIZE(before) + 1) BREAK(';') . owner  :(RETURN)
+owner_end
+*-------------------------------------------------------------------------------
+  people = '1Englishman;2Spaniard;3Ukrainian;4Norwegian;5Japanese;'
+  orders =
+  permute('', '12345')
+  colors = orders
+next_color
+  colors ? POS(0) BREAK(';') . color ';' =  :F(done)
+  EQ(house(color, 2), house(color, 3) + 1)  :F(next_color)
+  nations = orders
+next_nation
+  nations ? POS(0) BREAK(';') . nation ';' =  :F(next_color)
+  EQ(house(nation, 1), house(color, 1))  :F(next_nation)
+  EQ(house(nation, 4), 1)  :F(next_nation)
+  near(house(nation, 4), house(color, 5))  :F(next_nation)
+  drinks = orders
+next_drink
+  drinks ? POS(0) BREAK(';') . drink ';' =  :F(next_nation)
+  EQ(house(drink, 1), house(color, 2))  :F(next_drink)
+  EQ(house(drink, 2), house(nation, 3))  :F(next_drink)
+  EQ(house(drink, 3), 3)  :F(next_drink)
+  smokes = orders
+next_smoke
+  smokes ? POS(0) BREAK(';') . smoke ';' =  :F(next_drink)
+  EQ(house(smoke, 2), house(color, 4))  :F(next_smoke)
+  EQ(house(smoke, 4), house(drink, 4))  :F(next_smoke)
+  EQ(house(smoke, 5), house(nation, 5))  :F(next_smoke)
+  pets = orders
+next_pet
+  pets ? POS(0) BREAK(';') . pet ';' =  :F(next_smoke)
+  EQ(house(pet, 1), house(nation, 2))  :F(next_pet)
+  EQ(house(pet, 2), house(smoke, 1))  :F(next_pet)
+  near(house(pet, 3), house(smoke, 3))  :F(next_pet)
+  near(house(pet, 4), house(smoke, 2))  :F(next_pet)
+  RESULT = IDENT(PROPERTY, 'drinksWater') owner(house(drink, 5))
+  RESULT = IDENT(PROPERTY, 'ownsZebra') owner(house(pet, 5))
+done
+END

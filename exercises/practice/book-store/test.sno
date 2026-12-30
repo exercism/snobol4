@@ -1,0 +1,196 @@
+-include 'bq.sno'
+-include 'lib/inhale.sno'
+-include 'lib/whereami.sno'
+-include 'lib/cmprep.sno'
+-include 'lib/nextword.sno'
+-include 'lib/listtests.sno'
+ pass.count = 0
+ fail.count = 0
+ test.count = 0
+ corecode = inhale('./book-store.sno') :s(file.exists)
+ output = 'file ./book-store.sno not found' :(end)
+file.exists
+ codeblock = corecode '; :(test.after)'
+ compiled = code(codeblock)
+ testlist = host(0)
+ testlist pos(0) "-list" rpos(0) :f(test.numbers)
+ listtests()
+ :(end)
+test.numbers
+ ident(testlist) :f(test.loop)
+ testlist = '1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18'
+test.loop
+ testitem = nextword(testlist)
+ testno = testitem<1>
+ :($('test.' testno))
+test.after
+ output = cmprep(description, result, expected)
+ ident(testitem<2>) :s(tests.done)
+ testlist = testitem<2>
+ :(test.loop)
+test.1
+*#1. Only a single book
+ description = 'Only a single book'
+ expected = 800
+ property = 'total'
+ input.basket = '1'
+ :<compiled>
+ :(test.after)
+test.1.end
+test.2
+*#2. Two of the same book
+ description = 'Two of the same book'
+ expected = 1600
+ property = 'total'
+ input.basket = '2;2'
+ :<compiled>
+ :(test.after)
+test.2.end
+test.3
+*#3. Empty basket
+ description = 'Empty basket'
+ expected = 0
+ property = 'total'
+ input.basket = ''
+ :<compiled>
+ :(test.after)
+test.3.end
+test.4
+*#4. Two different books
+ description = 'Two different books'
+ expected = 1520
+ property = 'total'
+ input.basket = '1;2'
+ :<compiled>
+ :(test.after)
+test.4.end
+test.5
+*#5. Three different books
+ description = 'Three different books'
+ expected = 2160
+ property = 'total'
+ input.basket = '1;2;3'
+ :<compiled>
+ :(test.after)
+test.5.end
+test.6
+*#6. Four different books
+ description = 'Four different books'
+ expected = 2560
+ property = 'total'
+ input.basket = '1;2;3;4'
+ :<compiled>
+ :(test.after)
+test.6.end
+test.7
+*#7. Five different books
+ description = 'Five different books'
+ expected = 3000
+ property = 'total'
+ input.basket = '1;2;3;4;5'
+ :<compiled>
+ :(test.after)
+test.7.end
+test.8
+*#8. Two groups of four is cheaper than group of five plus group of three
+ description = 'Two groups of four is cheaper than group of five plus group of three'
+ expected = 5120
+ property = 'total'
+ input.basket = '1;1;2;2;3;3;4;5'
+ :<compiled>
+ :(test.after)
+test.8.end
+test.9
+*#9. Two groups of four is cheaper than groups of five and three
+ description = 'Two groups of four is cheaper than groups of five and three'
+ expected = 5120
+ property = 'total'
+ input.basket = '1;1;2;3;4;4;5;5'
+ :<compiled>
+ :(test.after)
+test.9.end
+test.10
+*#10. Group of four plus group of two is cheaper than two groups of three
+ description = 'Group of four plus group of two is cheaper than two groups of three'
+ expected = 4080
+ property = 'total'
+ input.basket = '1;1;2;2;3;4'
+ :<compiled>
+ :(test.after)
+test.10.end
+test.11
+*#11. Two each of first four books and one copy each of rest
+ description = 'Two each of first four books and one copy each of rest'
+ expected = 5560
+ property = 'total'
+ input.basket = '1;1;2;2;3;3;4;4;5'
+ :<compiled>
+ :(test.after)
+test.11.end
+test.12
+*#12. Two copies of each book
+ description = 'Two copies of each book'
+ expected = 6000
+ property = 'total'
+ input.basket = '1;1;2;2;3;3;4;4;5;5'
+ :<compiled>
+ :(test.after)
+test.12.end
+test.13
+*#13. Three copies of first book and two each of remaining
+ description = 'Three copies of first book and two each of remaining'
+ expected = 6800
+ property = 'total'
+ input.basket = '1;1;2;2;3;3;4;4;5;5;1'
+ :<compiled>
+ :(test.after)
+test.13.end
+test.14
+*#14. Three each of first two books and two each of remaining books
+ description = 'Three each of first two books and two each of remaining books'
+ expected = 7520
+ property = 'total'
+ input.basket = '1;1;2;2;3;3;4;4;5;5;1;2'
+ :<compiled>
+ :(test.after)
+test.14.end
+test.15
+*#15. Four groups of four are cheaper than two groups each of five and three
+ description = 'Four groups of four are cheaper than two groups each of five and three'
+ expected = 10240
+ property = 'total'
+ input.basket = '1;1;2;2;3;3;4;5;1;1;2;2;3;3;4;5'
+ :<compiled>
+ :(test.after)
+test.15.end
+test.16
+*#16. Check that groups of four are created properly even when there are more groups of three than groups of five
+ description = 'Check that groups of four are created properly even when there are more groups of three than groups of five'
+ expected = 14560
+ property = 'total'
+ input.basket = '1;1;1;1;1;1;2;2;2;2;2;2;3;3;3;3;3;3;4;4;5;5'
+ :<compiled>
+ :(test.after)
+test.16.end
+test.17
+*#17. One group of one and four is cheaper than one group of two and three
+ description = 'One group of one and four is cheaper than one group of two and three'
+ expected = 3360
+ property = 'total'
+ input.basket = '1;1;2;3;4'
+ :<compiled>
+ :(test.after)
+test.17.end
+test.18
+*#18. One group of one and two plus three groups of four is cheaper than one group of each size
+ description = 'One group of one and two plus three groups of four is cheaper than one group of each size'
+ expected = 10000
+ property = 'total'
+ input.basket = '1;2;2;3;3;3;4;4;4;4;5;5;5;5;5'
+ :<compiled>
+ :(test.after)
+test.18.end
+tests.done
+ output = test.count " tests. " pass.count " passes, " fail.count " failures."
+ &CODE = fail.count
+END

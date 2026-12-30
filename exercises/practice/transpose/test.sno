@@ -1,0 +1,142 @@
+-include 'bq.sno'
+-include 'lib/inhale.sno'
+-include 'lib/whereami.sno'
+-include 'lib/cmprep.sno'
+-include 'lib/nextword.sno'
+-include 'lib/listtests.sno'
+ pass.count = 0
+ fail.count = 0
+ test.count = 0
+ corecode = inhale('./transpose.sno') :s(file.exists)
+ output = 'file ./transpose.sno not found' :(end)
+file.exists
+ codeblock = corecode '; :(test.after)'
+ compiled = code(codeblock)
+ testlist = host(0)
+ testlist pos(0) "-list" rpos(0) :f(test.numbers)
+ listtests()
+ :(end)
+test.numbers
+ ident(testlist) :f(test.loop)
+ testlist = '1 2 3 4 5 6 7 8 9 10 11 12'
+test.loop
+ testitem = nextword(testlist)
+ testno = testitem<1>
+ :($('test.' testno))
+test.after
+ output = cmprep(description, result, expected)
+ ident(testitem<2>) :s(tests.done)
+ testlist = testitem<2>
+ :(test.loop)
+test.1
+*#1. empty string
+ description = 'empty string'
+ expected = ''
+ property = 'transpose'
+ input.lines = ''
+ :<compiled>
+ :(test.after)
+test.1.end
+test.2
+*#2. two characters in a row
+ description = 'two characters in a row'
+ expected = 'A;1'
+ property = 'transpose'
+ input.lines = 'A1'
+ :<compiled>
+ :(test.after)
+test.2.end
+test.3
+*#3. two characters in a column
+ description = 'two characters in a column'
+ expected = 'A1'
+ property = 'transpose'
+ input.lines = 'A;1'
+ :<compiled>
+ :(test.after)
+test.3.end
+test.4
+*#4. simple
+ description = 'simple'
+ expected = 'A1;B2;C3'
+ property = 'transpose'
+ input.lines = 'ABC;123'
+ :<compiled>
+ :(test.after)
+test.4.end
+test.5
+*#5. single line
+ description = 'single line'
+ expected = 'S;i;n;g;l;e; ;l;i;n;e;.'
+ property = 'transpose'
+ input.lines = 'Single line.'
+ :<compiled>
+ :(test.after)
+test.5.end
+test.6
+*#6. first line longer than second line
+ description = 'first line longer than second line'
+ expected = 'TT;hh;ee;  ;ff;oi;uf;rt;th;h ; l;li;in;ne;e.;.'
+ property = 'transpose'
+ input.lines = 'The fourth line.;The fifth line.'
+ :<compiled>
+ :(test.after)
+test.6.end
+test.7
+*#7. second line longer than first line
+ description = 'second line longer than first line'
+ expected = 'TT;hh;ee;  ;fs;ie;rc;so;tn; d;l ;il;ni;en;.e; .'
+ property = 'transpose'
+ input.lines = 'The first line.;The second line.'
+ :<compiled>
+ :(test.after)
+test.7.end
+test.8
+*#8. mixed line length
+ description = 'mixed line length'
+ expected = 'TAAA;h   ;elll; ooi;lnnn;ogge;n e.;glr;ei ;snl;tei; .n;l e;i .;n;e;.'
+ property = 'transpose'
+ input.lines = 'The longest line.;A long line.;A longer line.;A line.'
+ :<compiled>
+ :(test.after)
+test.8.end
+test.9
+*#9. square
+ description = 'square'
+ expected = 'HEART;EMBER;ABUSE;RESIN;TREND'
+ property = 'transpose'
+ input.lines = 'HEART;EMBER;ABUSE;RESIN;TREND'
+ :<compiled>
+ :(test.after)
+test.9.end
+test.10
+*#10. rectangle
+ description = 'rectangle'
+ expected = 'FOBS;RULE;ATOP;CLOT;TIME;UNIT;RENT;EDGE'
+ property = 'transpose'
+ input.lines = 'FRACTURE;OUTLINED;BLOOMING;SEPTETTE'
+ :<compiled>
+ :(test.after)
+test.10.end
+test.11
+*#11. triangle
+ description = 'triangle'
+ expected = 'TEASER; EASER;  ASER;   SER;    ER;     R'
+ property = 'transpose'
+ input.lines = 'T;EE;AAA;SSSS;EEEEE;RRRRRR'
+ :<compiled>
+ :(test.after)
+test.11.end
+test.12
+*#12. jagged triangle
+ description = 'jagged triangle'
+ expected = '123456;1 3456;  3456;  3 56;    56;    5'
+ property = 'transpose'
+ input.lines = '11;2;3333;444;555555;66666'
+ :<compiled>
+ :(test.after)
+test.12.end
+tests.done
+ output = test.count " tests. " pass.count " passes, " fail.count " failures."
+ &CODE = fail.count
+END

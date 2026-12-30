@@ -1,0 +1,524 @@
+-include 'bq.sno'
+-include 'lib/inhale.sno'
+-include 'lib/whereami.sno'
+-include 'lib/cmprep.sno'
+-include 'lib/nextword.sno'
+-include 'lib/listtests.sno'
+ pass.count = 0
+ fail.count = 0
+ test.count = 0
+ corecode = inhale('./allergies.sno') :s(file.exists)
+ output = 'file ./allergies.sno not found' :(end)
+file.exists
+ codeblock = corecode '; :(test.after)'
+ compiled = code(codeblock)
+ testlist = host(0)
+ testlist pos(0) "-list" rpos(0) :f(test.numbers)
+ listtests()
+ :(end)
+test.numbers
+ ident(testlist) :f(test.loop)
+ testlist = '1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50'
+test.loop
+ testitem = nextword(testlist)
+ testno = testitem<1>
+ :($('test.' testno))
+test.after
+ output = cmprep(description, result, expected)
+ ident(testitem<2>) :s(tests.done)
+ testlist = testitem<2>
+ :(test.loop)
+test.1
+*#1. not allergic to anything
+ description = 'not allergic to anything'
+ expected = 0
+ property = 'allergicTo'
+ input.item = 'eggs'
+ input.score = 0
+ :<compiled>
+ :(test.after)
+test.1.end
+test.2
+*#2. allergic only to eggs
+ description = 'allergic only to eggs'
+ expected = 1
+ property = 'allergicTo'
+ input.item = 'eggs'
+ input.score = 1
+ :<compiled>
+ :(test.after)
+test.2.end
+test.3
+*#3. allergic to eggs and something else
+ description = 'allergic to eggs and something else'
+ expected = 1
+ property = 'allergicTo'
+ input.item = 'eggs'
+ input.score = 3
+ :<compiled>
+ :(test.after)
+test.3.end
+test.4
+*#4. allergic to something, but not eggs
+ description = 'allergic to something, but not eggs'
+ expected = 0
+ property = 'allergicTo'
+ input.item = 'eggs'
+ input.score = 2
+ :<compiled>
+ :(test.after)
+test.4.end
+test.5
+*#5. allergic to everything
+ description = 'allergic to everything'
+ expected = 1
+ property = 'allergicTo'
+ input.item = 'eggs'
+ input.score = 255
+ :<compiled>
+ :(test.after)
+test.5.end
+test.6
+*#6. not allergic to anything
+ description = 'not allergic to anything'
+ expected = 0
+ property = 'allergicTo'
+ input.item = 'peanuts'
+ input.score = 0
+ :<compiled>
+ :(test.after)
+test.6.end
+test.7
+*#7. allergic only to peanuts
+ description = 'allergic only to peanuts'
+ expected = 1
+ property = 'allergicTo'
+ input.item = 'peanuts'
+ input.score = 2
+ :<compiled>
+ :(test.after)
+test.7.end
+test.8
+*#8. allergic to peanuts and something else
+ description = 'allergic to peanuts and something else'
+ expected = 1
+ property = 'allergicTo'
+ input.item = 'peanuts'
+ input.score = 7
+ :<compiled>
+ :(test.after)
+test.8.end
+test.9
+*#9. allergic to something, but not peanuts
+ description = 'allergic to something, but not peanuts'
+ expected = 0
+ property = 'allergicTo'
+ input.item = 'peanuts'
+ input.score = 5
+ :<compiled>
+ :(test.after)
+test.9.end
+test.10
+*#10. allergic to everything
+ description = 'allergic to everything'
+ expected = 1
+ property = 'allergicTo'
+ input.item = 'peanuts'
+ input.score = 255
+ :<compiled>
+ :(test.after)
+test.10.end
+test.11
+*#11. not allergic to anything
+ description = 'not allergic to anything'
+ expected = 0
+ property = 'allergicTo'
+ input.item = 'shellfish'
+ input.score = 0
+ :<compiled>
+ :(test.after)
+test.11.end
+test.12
+*#12. allergic only to shellfish
+ description = 'allergic only to shellfish'
+ expected = 1
+ property = 'allergicTo'
+ input.item = 'shellfish'
+ input.score = 4
+ :<compiled>
+ :(test.after)
+test.12.end
+test.13
+*#13. allergic to shellfish and something else
+ description = 'allergic to shellfish and something else'
+ expected = 1
+ property = 'allergicTo'
+ input.item = 'shellfish'
+ input.score = 14
+ :<compiled>
+ :(test.after)
+test.13.end
+test.14
+*#14. allergic to something, but not shellfish
+ description = 'allergic to something, but not shellfish'
+ expected = 0
+ property = 'allergicTo'
+ input.item = 'shellfish'
+ input.score = 10
+ :<compiled>
+ :(test.after)
+test.14.end
+test.15
+*#15. allergic to everything
+ description = 'allergic to everything'
+ expected = 1
+ property = 'allergicTo'
+ input.item = 'shellfish'
+ input.score = 255
+ :<compiled>
+ :(test.after)
+test.15.end
+test.16
+*#16. not allergic to anything
+ description = 'not allergic to anything'
+ expected = 0
+ property = 'allergicTo'
+ input.item = 'strawberries'
+ input.score = 0
+ :<compiled>
+ :(test.after)
+test.16.end
+test.17
+*#17. allergic only to strawberries
+ description = 'allergic only to strawberries'
+ expected = 1
+ property = 'allergicTo'
+ input.item = 'strawberries'
+ input.score = 8
+ :<compiled>
+ :(test.after)
+test.17.end
+test.18
+*#18. allergic to strawberries and something else
+ description = 'allergic to strawberries and something else'
+ expected = 1
+ property = 'allergicTo'
+ input.item = 'strawberries'
+ input.score = 28
+ :<compiled>
+ :(test.after)
+test.18.end
+test.19
+*#19. allergic to something, but not strawberries
+ description = 'allergic to something, but not strawberries'
+ expected = 0
+ property = 'allergicTo'
+ input.item = 'strawberries'
+ input.score = 20
+ :<compiled>
+ :(test.after)
+test.19.end
+test.20
+*#20. allergic to everything
+ description = 'allergic to everything'
+ expected = 1
+ property = 'allergicTo'
+ input.item = 'strawberries'
+ input.score = 255
+ :<compiled>
+ :(test.after)
+test.20.end
+test.21
+*#21. not allergic to anything
+ description = 'not allergic to anything'
+ expected = 0
+ property = 'allergicTo'
+ input.item = 'tomatoes'
+ input.score = 0
+ :<compiled>
+ :(test.after)
+test.21.end
+test.22
+*#22. allergic only to tomatoes
+ description = 'allergic only to tomatoes'
+ expected = 1
+ property = 'allergicTo'
+ input.item = 'tomatoes'
+ input.score = 16
+ :<compiled>
+ :(test.after)
+test.22.end
+test.23
+*#23. allergic to tomatoes and something else
+ description = 'allergic to tomatoes and something else'
+ expected = 1
+ property = 'allergicTo'
+ input.item = 'tomatoes'
+ input.score = 56
+ :<compiled>
+ :(test.after)
+test.23.end
+test.24
+*#24. allergic to something, but not tomatoes
+ description = 'allergic to something, but not tomatoes'
+ expected = 0
+ property = 'allergicTo'
+ input.item = 'tomatoes'
+ input.score = 40
+ :<compiled>
+ :(test.after)
+test.24.end
+test.25
+*#25. allergic to everything
+ description = 'allergic to everything'
+ expected = 1
+ property = 'allergicTo'
+ input.item = 'tomatoes'
+ input.score = 255
+ :<compiled>
+ :(test.after)
+test.25.end
+test.26
+*#26. not allergic to anything
+ description = 'not allergic to anything'
+ expected = 0
+ property = 'allergicTo'
+ input.item = 'chocolate'
+ input.score = 0
+ :<compiled>
+ :(test.after)
+test.26.end
+test.27
+*#27. allergic only to chocolate
+ description = 'allergic only to chocolate'
+ expected = 1
+ property = 'allergicTo'
+ input.item = 'chocolate'
+ input.score = 32
+ :<compiled>
+ :(test.after)
+test.27.end
+test.28
+*#28. allergic to chocolate and something else
+ description = 'allergic to chocolate and something else'
+ expected = 1
+ property = 'allergicTo'
+ input.item = 'chocolate'
+ input.score = 112
+ :<compiled>
+ :(test.after)
+test.28.end
+test.29
+*#29. allergic to something, but not chocolate
+ description = 'allergic to something, but not chocolate'
+ expected = 0
+ property = 'allergicTo'
+ input.item = 'chocolate'
+ input.score = 80
+ :<compiled>
+ :(test.after)
+test.29.end
+test.30
+*#30. allergic to everything
+ description = 'allergic to everything'
+ expected = 1
+ property = 'allergicTo'
+ input.item = 'chocolate'
+ input.score = 255
+ :<compiled>
+ :(test.after)
+test.30.end
+test.31
+*#31. not allergic to anything
+ description = 'not allergic to anything'
+ expected = 0
+ property = 'allergicTo'
+ input.item = 'pollen'
+ input.score = 0
+ :<compiled>
+ :(test.after)
+test.31.end
+test.32
+*#32. allergic only to pollen
+ description = 'allergic only to pollen'
+ expected = 1
+ property = 'allergicTo'
+ input.item = 'pollen'
+ input.score = 64
+ :<compiled>
+ :(test.after)
+test.32.end
+test.33
+*#33. allergic to pollen and something else
+ description = 'allergic to pollen and something else'
+ expected = 1
+ property = 'allergicTo'
+ input.item = 'pollen'
+ input.score = 224
+ :<compiled>
+ :(test.after)
+test.33.end
+test.34
+*#34. allergic to something, but not pollen
+ description = 'allergic to something, but not pollen'
+ expected = 0
+ property = 'allergicTo'
+ input.item = 'pollen'
+ input.score = 160
+ :<compiled>
+ :(test.after)
+test.34.end
+test.35
+*#35. allergic to everything
+ description = 'allergic to everything'
+ expected = 1
+ property = 'allergicTo'
+ input.item = 'pollen'
+ input.score = 255
+ :<compiled>
+ :(test.after)
+test.35.end
+test.36
+*#36. not allergic to anything
+ description = 'not allergic to anything'
+ expected = 0
+ property = 'allergicTo'
+ input.item = 'cats'
+ input.score = 0
+ :<compiled>
+ :(test.after)
+test.36.end
+test.37
+*#37. allergic only to cats
+ description = 'allergic only to cats'
+ expected = 1
+ property = 'allergicTo'
+ input.item = 'cats'
+ input.score = 128
+ :<compiled>
+ :(test.after)
+test.37.end
+test.38
+*#38. allergic to cats and something else
+ description = 'allergic to cats and something else'
+ expected = 1
+ property = 'allergicTo'
+ input.item = 'cats'
+ input.score = 192
+ :<compiled>
+ :(test.after)
+test.38.end
+test.39
+*#39. allergic to something, but not cats
+ description = 'allergic to something, but not cats'
+ expected = 0
+ property = 'allergicTo'
+ input.item = 'cats'
+ input.score = 64
+ :<compiled>
+ :(test.after)
+test.39.end
+test.40
+*#40. allergic to everything
+ description = 'allergic to everything'
+ expected = 1
+ property = 'allergicTo'
+ input.item = 'cats'
+ input.score = 255
+ :<compiled>
+ :(test.after)
+test.40.end
+test.41
+*#41. no allergies
+ description = 'no allergies'
+ expected = ''
+ property = 'list'
+ input.score = 0
+ :<compiled>
+ :(test.after)
+test.41.end
+test.42
+*#42. just eggs
+ description = 'just eggs'
+ expected = 'eggs'
+ property = 'list'
+ input.score = 1
+ :<compiled>
+ :(test.after)
+test.42.end
+test.43
+*#43. just peanuts
+ description = 'just peanuts'
+ expected = 'peanuts'
+ property = 'list'
+ input.score = 2
+ :<compiled>
+ :(test.after)
+test.43.end
+test.44
+*#44. just strawberries
+ description = 'just strawberries'
+ expected = 'strawberries'
+ property = 'list'
+ input.score = 8
+ :<compiled>
+ :(test.after)
+test.44.end
+test.45
+*#45. eggs and peanuts
+ description = 'eggs and peanuts'
+ expected = 'eggs;peanuts'
+ property = 'list'
+ input.score = 3
+ :<compiled>
+ :(test.after)
+test.45.end
+test.46
+*#46. more than eggs but not peanuts
+ description = 'more than eggs but not peanuts'
+ expected = 'eggs;shellfish'
+ property = 'list'
+ input.score = 5
+ :<compiled>
+ :(test.after)
+test.46.end
+test.47
+*#47. lots of stuff
+ description = 'lots of stuff'
+ expected = 'strawberries;tomatoes;chocolate;pollen;cats'
+ property = 'list'
+ input.score = 248
+ :<compiled>
+ :(test.after)
+test.47.end
+test.48
+*#48. everything
+ description = 'everything'
+ expected = 'eggs;peanuts;shellfish;strawberries;tomatoes;chocolate;pollen;cats'
+ property = 'list'
+ input.score = 255
+ :<compiled>
+ :(test.after)
+test.48.end
+test.49
+*#49. no allergen score parts
+ description = 'no allergen score parts'
+ expected = 'eggs;shellfish;strawberries;tomatoes;chocolate;pollen;cats'
+ property = 'list'
+ input.score = 509
+ :<compiled>
+ :(test.after)
+test.49.end
+test.50
+*#50. no allergen score parts without highest valid score
+ description = 'no allergen score parts without highest valid score'
+ expected = 'eggs'
+ property = 'list'
+ input.score = 257
+ :<compiled>
+ :(test.after)
+test.50.end
+tests.done
+ output = test.count " tests. " pass.count " passes, " fail.count " failures."
+ &CODE = fail.count
+END

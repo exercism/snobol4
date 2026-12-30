@@ -1,0 +1,114 @@
+-include 'bq.sno'
+-include 'lib/inhale.sno'
+-include 'lib/whereami.sno'
+-include 'lib/cmprep.sno'
+-include 'lib/nextword.sno'
+-include 'lib/listtests.sno'
+ pass.count = 0
+ fail.count = 0
+ test.count = 0
+ corecode = inhale('./matrix.sno') :s(file.exists)
+ output = 'file ./matrix.sno not found' :(end)
+file.exists
+ codeblock = corecode '; :(test.after)'
+ compiled = code(codeblock)
+ testlist = host(0)
+ testlist pos(0) "-list" rpos(0) :f(test.numbers)
+ listtests()
+ :(end)
+test.numbers
+ ident(testlist) :f(test.loop)
+ testlist = '1 2 3 4 5 6 7 8'
+test.loop
+ testitem = nextword(testlist)
+ testno = testitem<1>
+ :($('test.' testno))
+test.after
+ output = cmprep(description, result, expected)
+ ident(testitem<2>) :s(tests.done)
+ testlist = testitem<2>
+ :(test.loop)
+test.1
+*#1. extract row from one number matrix
+ description = 'extract row from one number matrix'
+ expected = '1'
+ property = 'row'
+ input.string = '1'
+ input.index = 1
+ :<compiled>
+ :(test.after)
+test.1.end
+test.2
+*#2. can extract row
+ description = 'can extract row'
+ expected = '3;4'
+ property = 'row'
+ input.string = '1 2' char(10) '3 4'
+ input.index = 2
+ :<compiled>
+ :(test.after)
+test.2.end
+test.3
+*#3. extract row where numbers have different widths
+ description = 'extract row where numbers have different widths'
+ expected = '10;20'
+ property = 'row'
+ input.string = '1 2' char(10) '10 20'
+ input.index = 2
+ :<compiled>
+ :(test.after)
+test.3.end
+test.4
+*#4. can extract row from non-square matrix with no corresponding column
+ description = 'can extract row from non-square matrix with no corresponding column'
+ expected = '8;7;6'
+ property = 'row'
+ input.string = '1 2 3' char(10) '4 5 6' char(10) '7 8 9' char(10) '8 7 6'
+ input.index = 4
+ :<compiled>
+ :(test.after)
+test.4.end
+test.5
+*#5. extract column from one number matrix
+ description = 'extract column from one number matrix'
+ expected = '1'
+ property = 'column'
+ input.string = '1'
+ input.index = 1
+ :<compiled>
+ :(test.after)
+test.5.end
+test.6
+*#6. can extract column
+ description = 'can extract column'
+ expected = '3;6;9'
+ property = 'column'
+ input.string = '1 2 3' char(10) '4 5 6' char(10) '7 8 9'
+ input.index = 3
+ :<compiled>
+ :(test.after)
+test.6.end
+test.7
+*#7. can extract column from non-square matrix with no corresponding row
+ description = 'can extract column from non-square matrix with no corresponding row'
+ expected = '4;8;6'
+ property = 'column'
+ input.string = '1 2 3 4' char(10) '5 6 7 8' char(10) '9 8 7 6'
+ input.index = 4
+ :<compiled>
+ :(test.after)
+test.7.end
+test.8
+*#8. extract column where numbers have different widths
+ description = 'extract column where numbers have different widths'
+ expected = '1903;3;4'
+ property = 'column'
+ input.string = '89 1903 3' char(10) '18 3 1' char(10) '9 4 800'
+ input.index = 2
+ :<compiled>
+ :(test.after)
+test.8.end
+tests.done
+ output = test.count " tests. " pass.count " passes, " fail.count " failures."
+ &CODE = fail.count
+END

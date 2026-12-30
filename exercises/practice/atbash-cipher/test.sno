@@ -1,0 +1,160 @@
+-include 'bq.sno'
+-include 'lib/inhale.sno'
+-include 'lib/whereami.sno'
+-include 'lib/cmprep.sno'
+-include 'lib/nextword.sno'
+-include 'lib/listtests.sno'
+ pass.count = 0
+ fail.count = 0
+ test.count = 0
+ corecode = inhale('./atbash-cipher.sno') :s(file.exists)
+ output = 'file ./atbash-cipher.sno not found' :(end)
+file.exists
+ codeblock = corecode '; :(test.after)'
+ compiled = code(codeblock)
+ testlist = host(0)
+ testlist pos(0) "-list" rpos(0) :f(test.numbers)
+ listtests()
+ :(end)
+test.numbers
+ ident(testlist) :f(test.loop)
+ testlist = '1 2 3 4 5 6 7 8 9 10 11 12 13 14'
+test.loop
+ testitem = nextword(testlist)
+ testno = testitem<1>
+ :($('test.' testno))
+test.after
+ output = cmprep(description, result, expected)
+ ident(testitem<2>) :s(tests.done)
+ testlist = testitem<2>
+ :(test.loop)
+test.1
+*#1. encode yes
+ description = 'encode yes'
+ expected = 'bvh'
+ property = 'encode'
+ input.phrase = 'yes'
+ :<compiled>
+ :(test.after)
+test.1.end
+test.2
+*#2. encode no
+ description = 'encode no'
+ expected = 'ml'
+ property = 'encode'
+ input.phrase = 'no'
+ :<compiled>
+ :(test.after)
+test.2.end
+test.3
+*#3. encode OMG
+ description = 'encode OMG'
+ expected = 'lnt'
+ property = 'encode'
+ input.phrase = 'OMG'
+ :<compiled>
+ :(test.after)
+test.3.end
+test.4
+*#4. encode spaces
+ description = 'encode spaces'
+ expected = 'lnt'
+ property = 'encode'
+ input.phrase = 'O M G'
+ :<compiled>
+ :(test.after)
+test.4.end
+test.5
+*#5. encode mindblowingly
+ description = 'encode mindblowingly'
+ expected = 'nrmwy oldrm tob'
+ property = 'encode'
+ input.phrase = 'mindblowingly'
+ :<compiled>
+ :(test.after)
+test.5.end
+test.6
+*#6. encode numbers
+ description = 'encode numbers'
+ expected = 'gvhgr mt123 gvhgr mt'
+ property = 'encode'
+ input.phrase = 'Testing,1 2 3, testing.'
+ :<compiled>
+ :(test.after)
+test.6.end
+test.7
+*#7. encode deep thought
+ description = 'encode deep thought'
+ expected = 'gifgs rhurx grlm'
+ property = 'encode'
+ input.phrase = 'Truth is fiction.'
+ :<compiled>
+ :(test.after)
+test.7.end
+test.8
+*#8. encode all the letters
+ description = 'encode all the letters'
+ expected = 'gsvjf rxpyi ldmul cqfnk hlevi gsvoz abwlt'
+ property = 'encode'
+ input.phrase = 'The quick brown fox jumps over the lazy dog.'
+ :<compiled>
+ :(test.after)
+test.8.end
+test.9
+*#9. decode exercism
+ description = 'decode exercism'
+ expected = 'exercism'
+ property = 'decode'
+ input.phrase = 'vcvix rhn'
+ :<compiled>
+ :(test.after)
+test.9.end
+test.10
+*#10. decode a sentence
+ description = 'decode a sentence'
+ expected = 'anobstacleisoftenasteppingstone'
+ property = 'decode'
+ input.phrase = 'zmlyh gzxov rhlug vmzhg vkkrm thglm v'
+ :<compiled>
+ :(test.after)
+test.10.end
+test.11
+*#11. decode numbers
+ description = 'decode numbers'
+ expected = 'testing123testing'
+ property = 'decode'
+ input.phrase = 'gvhgr mt123 gvhgr mt'
+ :<compiled>
+ :(test.after)
+test.11.end
+test.12
+*#12. decode all the letters
+ description = 'decode all the letters'
+ expected = 'thequickbrownfoxjumpsoverthelazydog'
+ property = 'decode'
+ input.phrase = 'gsvjf rxpyi ldmul cqfnk hlevi gsvoz abwlt'
+ :<compiled>
+ :(test.after)
+test.12.end
+test.13
+*#13. decode with too many spaces
+ description = 'decode with too many spaces'
+ expected = 'exercism'
+ property = 'decode'
+ input.phrase = 'vc vix    r hn'
+ :<compiled>
+ :(test.after)
+test.13.end
+test.14
+*#14. decode with no spaces
+ description = 'decode with no spaces'
+ expected = 'anobstacleisoftenasteppingstone'
+ property = 'decode'
+ input.phrase = 'zmlyhgzxovrhlugvmzhgvkkrmthglmv'
+ :<compiled>
+ :(test.after)
+test.14.end
+tests.done
+ output = test.count " tests. " pass.count " passes, " fail.count " failures."
+ &CODE = fail.count
+END

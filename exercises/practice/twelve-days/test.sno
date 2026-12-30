@@ -1,0 +1,207 @@
+-include 'bq.sno'
+-include 'lib/inhale.sno'
+-include 'lib/whereami.sno'
+-include 'lib/cmprep.sno'
+-include 'lib/nextword.sno'
+-include 'lib/listtests.sno'
+ pass.count = 0
+ fail.count = 0
+ test.count = 0
+ corecode = inhale('./twelve-days.sno') :s(file.exists)
+ output = 'file ./twelve-days.sno not found' :(end)
+file.exists
+ codeblock = corecode '; :(test.after)'
+ compiled = code(codeblock)
+ testlist = host(0)
+ testlist pos(0) "-list" rpos(0) :f(test.numbers)
+ listtests()
+ :(end)
+test.numbers
+ ident(testlist) :f(test.loop)
+ testlist = '1 2 3 4 5 6 7 8 9 10 11 12 13 14 15'
+test.loop
+ testitem = nextword(testlist)
+ testno = testitem<1>
+ :($('test.' testno))
+test.after
+ output = cmprep(description, result, expected)
+ ident(testitem<2>) :s(tests.done)
+ testlist = testitem<2>
+ :(test.loop)
+test.1
+*#1. first day a partridge in a pear tree
+ description = 'first day a partridge in a pear tree'
+ expected = 'On the first day of Christmas my true love gave to me: a Partridge in a Pear Tree.'
+ property = 'recite'
+ input.startVerse = 1
+ input.endVerse = 1
+ :<compiled>
+ :(test.after)
+test.1.end
+test.2
+*#2. second day two turtle doves
+ description = 'second day two turtle doves'
+ expected = 'On the second day of Christmas my true love gave to me: two Turtle Doves, and a Partridge in a Pear Tree.'
+ property = 'recite'
+ input.startVerse = 2
+ input.endVerse = 2
+ :<compiled>
+ :(test.after)
+test.2.end
+test.3
+*#3. third day three french hens
+ description = 'third day three french hens'
+ expected = 'On the third day of Christmas my true love gave to me: three French Hens, two Turtle Doves, and a Partridge in a Pear Tree.'
+ property = 'recite'
+ input.startVerse = 3
+ input.endVerse = 3
+ :<compiled>
+ :(test.after)
+test.3.end
+test.4
+*#4. fourth day four calling birds
+ description = 'fourth day four calling birds'
+ expected = 'On the fourth day of Christmas my true love gave to me: four Calling Birds, three French Hens, two Turtle Doves, and a Partridge in a Pear Tree.'
+ property = 'recite'
+ input.startVerse = 4
+ input.endVerse = 4
+ :<compiled>
+ :(test.after)
+test.4.end
+test.5
+*#5. fifth day five gold rings
+ description = 'fifth day five gold rings'
+ expected = 'On the fifth day of Christmas my true love gave to me: five Gold Rings, four Calling Birds, three French Hens, two Turtle Doves, and a Partridge in a Pear Tree.'
+ property = 'recite'
+ input.startVerse = 5
+ input.endVerse = 5
+ :<compiled>
+ :(test.after)
+test.5.end
+test.6
+*#6. sixth day six geese-a-laying
+ description = 'sixth day six geese-a-laying'
+ expected = 'On the sixth day of Christmas my true love gave to me: six Geese-a-Laying, five Gold Rings, four Calling Birds, three French Hens, two Turtle Doves, and a Partridge in a Pear Tree.'
+ property = 'recite'
+ input.startVerse = 6
+ input.endVerse = 6
+ :<compiled>
+ :(test.after)
+test.6.end
+test.7
+*#7. seventh day seven swans-a-swimming
+ description = 'seventh day seven swans-a-swimming'
+ expected = 'On the seventh day of Christmas my true love gave to me: seven Swans-a-Swimming, six Geese-a-Laying, five Gold Rings, four Calling Birds, three French Hens, two Turtle Doves, and a Partridge in a Pear Tree.'
+ property = 'recite'
+ input.startVerse = 7
+ input.endVerse = 7
+ :<compiled>
+ :(test.after)
+test.7.end
+test.8
+*#8. eighth day eight maids-a-milking
+ description = 'eighth day eight maids-a-milking'
+ expected = 'On the eighth day of Christmas my true love gave to me: eight Maids-a-Milking, seven Swans-a-Swimming, six Geese-a-Laying, five Gold Rings, four Calling Birds, three French Hens, two Turtle Doves, and a Partridge in a Pear Tree.'
+ property = 'recite'
+ input.startVerse = 8
+ input.endVerse = 8
+ :<compiled>
+ :(test.after)
+test.8.end
+test.9
+*#9. ninth day nine ladies dancing
+ description = 'ninth day nine ladies dancing'
+ expected = 'On the ninth day of Christmas my true love gave to me: nine Ladies Dancing, eight Maids-a-Milking, seven Swans-a-Swimming, six Geese-a-Laying, five Gold Rings, four Calling Birds, three French Hens, two Turtle Doves, and a Partridge in a Pear Tree.'
+ property = 'recite'
+ input.startVerse = 9
+ input.endVerse = 9
+ :<compiled>
+ :(test.after)
+test.9.end
+test.10
+*#10. tenth day ten lords-a-leaping
+ description = 'tenth day ten lords-a-leaping'
+ expected = 'On the tenth day of Christmas my true love gave to me: ten Lords-a-Leaping, nine Ladies Dancing, eight Maids-a-Milking, seven Swans-a-Swimming, six Geese-a-Laying, five Gold Rings, four Calling Birds, three French Hens, two Turtle Doves, and a Partridge in a Pear Tree.'
+ property = 'recite'
+ input.startVerse = 10
+ input.endVerse = 10
+ :<compiled>
+ :(test.after)
+test.10.end
+test.11
+*#11. eleventh day eleven pipers piping
+ description = 'eleventh day eleven pipers piping'
+ expected = 'On the eleventh day of Christmas my true love gave to me: eleven Pipers Piping, ten Lords-a-Leaping, nine Ladies Dancing, eight Maids-a-Milking, seven Swans-a-Swimming, six Geese-a-Laying, five Gold Rings, four Calling Birds, three French Hens, two Turtle Doves, and a Partridge in a Pear Tree.'
+ property = 'recite'
+ input.startVerse = 11
+ input.endVerse = 11
+ :<compiled>
+ :(test.after)
+test.11.end
+test.12
+*#12. twelfth day twelve drummers drumming
+ description = 'twelfth day twelve drummers drumming'
+ expected = 'On the twelfth day of Christmas my true love gave to me: twelve Drummers Drumming, eleven Pipers Piping, ten Lords-a-Leaping, nine Ladies Dancing, eight Maids-a-Milking, seven Swans-a-Swimming, six Geese-a-Laying, five Gold Rings, four Calling Birds, three French Hens, two Turtle Doves, and a Partridge in a Pear Tree.'
+ property = 'recite'
+ input.startVerse = 12
+ input.endVerse = 12
+ :<compiled>
+ :(test.after)
+test.12.end
+test.13
+*#13. recites first three verses of the song
+ description = 'recites first three verses of the song'
+ expected = 'On the first day of Christmas my true love gave to me: a Partridge in a Pear Tree.;On the second day of Christmas my true love gave to me: two Turtle Doves, and a Partridge in a Pear Tree.;On the third day of Christmas my true love gave to me: three French Hens, two Turtle Doves, and a Partridge in a Pear Tree.'
+ property = 'recite'
+ input.startVerse = 1
+ input.endVerse = 3
+ :<compiled>
+ :(test.after)
+test.13.end
+test.14
+*#14. recites three verses from the middle of the song
+ description = 'recites three verses from the middle of the song'
+ expected = 'On the fourth day of Christmas my true love gave to me: four Calling Birds, three French Hens, two Turtle Doves, and a Partridge in a Pear Tree.;On the fifth day of Christmas my true love gave to me: five Gold Rings, four Calling Birds, three French Hens, two Turtle Doves, and a Partridge in a Pear Tree.;On the sixth day of Christmas my true love gave to me: six Geese-a-Laying, five Gold Rings, four Calling Birds, three French Hens, two Turtle Doves, and a Partridge in a Pear Tree.'
+ property = 'recite'
+ input.startVerse = 4
+ input.endVerse = 6
+ :<compiled>
+ :(test.after)
+test.14.end
+test.15
+*#15. recites the whole song
+ description = 'recites the whole song'
+ expected = 'On the first day of Christmas my true love gave to me: a Partridge in a Pear Tree.;On t'
++ 'he second day of Christmas my true love gave to me: two Turtle Doves, and a Partridge in a Pear Tree'
++ '.;On the third day of Christmas my true love gave to me: three French Hens, two Turtle Doves, and a '
++ 'Partridge in a Pear Tree.;On the fourth day of Christmas my true love gave to me: four Calling Birds'
++ ', three French Hens, two Turtle Doves, and a Partridge in a Pear Tree.;On the fifth day of Christmas'
++ ' my true love gave to me: five Gold Rings, four Calling Birds, three French Hens, two Turtle Doves, '
++ 'and a Partridge in a Pear Tree.;On the sixth day of Christmas my true love gave to me: six Geese-a-L'
++ 'aying, five Gold Rings, four Calling Birds, three French Hens, two Turtle Doves, and a Partridge in '
++ 'a Pear Tree.;On the seventh day of Christmas my true love gave to me: seven Swans-a-Swimming, six Ge'
++ 'ese-a-Laying, five Gold Rings, four Calling Birds, three French Hens, two Turtle Doves, and a Partri'
++ 'dge in a Pear Tree.;On the eighth day of Christmas my true love gave to me: eight Maids-a-Milking, s'
++ 'even Swans-a-Swimming, six Geese-a-Laying, five Gold Rings, four Calling Birds, three French Hens, t'
++ 'wo Turtle Doves, and a Partridge in a Pear Tree.;On the ninth day of Christmas my true love gave to '
++ 'me: nine Ladies Dancing, eight Maids-a-Milking, seven Swans-a-Swimming, six Geese-a-Laying, five Gol'
++ 'd Rings, four Calling Birds, three French Hens, two Turtle Doves, and a Partridge in a Pear Tree.;On'
++ ' the tenth day of Christmas my true love gave to me: ten Lords-a-Leaping, nine Ladies Dancing, eight'
++ ' Maids-a-Milking, seven Swans-a-Swimming, six Geese-a-Laying, five Gold Rings, four Calling Birds, t'
++ 'hree French Hens, two Turtle Doves, and a Partridge in a Pear Tree.;On the eleventh day of Christmas'
++ ' my true love gave to me: eleven Pipers Piping, ten Lords-a-Leaping, nine Ladies Dancing, eight Maid'
++ 's-a-Milking, seven Swans-a-Swimming, six Geese-a-Laying, five Gold Rings, four Calling Birds, three '
++ 'French Hens, two Turtle Doves, and a Partridge in a Pear Tree.;On the twelfth day of Christmas my tr'
++ 'ue love gave to me: twelve Drummers Drumming, eleven Pipers Piping, ten Lords-a-Leaping, nine Ladies'
++ ' Dancing, eight Maids-a-Milking, seven Swans-a-Swimming, six Geese-a-Laying, five Gold Rings, four C'
++ 'alling Birds, three French Hens, two Turtle Doves, and a Partridge in a Pear Tree.'
+ property = 'recite'
+ input.startVerse = 1
+ input.endVerse = 12
+ :<compiled>
+ :(test.after)
+test.15.end
+tests.done
+ output = test.count " tests. " pass.count " passes, " fail.count " failures."
+ &CODE = fail.count
+END

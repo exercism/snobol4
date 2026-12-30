@@ -1,0 +1,4 @@
+  RESULT = 0
+next_root
+  RESULT = LT(RESULT * RESULT, INPUT.RADICAND) RESULT + 1  :S(next_root)
+END

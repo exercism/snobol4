@@ -1,0 +1,79 @@
+-include 'bq.sno'
+-include 'lib/inhale.sno'
+-include 'lib/whereami.sno'
+-include 'lib/cmprep.sno'
+-include 'lib/nextword.sno'
+-include 'lib/listtests.sno'
+ pass.count = 0
+ fail.count = 0
+ test.count = 0
+ corecode = inhale('./sieve.sno') :s(file.exists)
+ output = 'file ./sieve.sno not found' :(end)
+file.exists
+ codeblock = corecode '; :(test.after)'
+ compiled = code(codeblock)
+ testlist = host(0)
+ testlist pos(0) "-list" rpos(0) :f(test.numbers)
+ listtests()
+ :(end)
+test.numbers
+ ident(testlist) :f(test.loop)
+ testlist = '1 2 3 4 5'
+test.loop
+ testitem = nextword(testlist)
+ testno = testitem<1>
+ :($('test.' testno))
+test.after
+ output = cmprep(description, result, expected)
+ ident(testitem<2>) :s(tests.done)
+ testlist = testitem<2>
+ :(test.loop)
+test.1
+*#1. no primes under two
+ description = 'no primes under two'
+ expected = ''
+ property = 'primes'
+ input.limit = 1
+ :<compiled>
+ :(test.after)
+test.1.end
+test.2
+*#2. find first prime
+ description = 'find first prime'
+ expected = '2'
+ property = 'primes'
+ input.limit = 2
+ :<compiled>
+ :(test.after)
+test.2.end
+test.3
+*#3. find primes up to 10
+ description = 'find primes up to 10'
+ expected = '2;3;5;7'
+ property = 'primes'
+ input.limit = 10
+ :<compiled>
+ :(test.after)
+test.3.end
+test.4
+*#4. limit is prime
+ description = 'limit is prime'
+ expected = '2;3;5;7;11;13'
+ property = 'primes'
+ input.limit = 13
+ :<compiled>
+ :(test.after)
+test.4.end
+test.5
+*#5. find primes up to 1000
+ description = 'find primes up to 1000'
+ expected = '2;3;5;7;11;13;17;19;23;29;31;37;41;43;47;53;59;61;67;71;73;79;83;89;97;101;103;107;109;113;127;131;137;139;149;151;157;163;167;173;179;181;191;193;197;199;211;223;227;229;233;239;241;251;257;263;269;271;277;281;283;293;307;311;313;317;331;337;347;349;353;359;367;373;379;383;389;397;401;409;419;421;431;433;439;443;449;457;461;463;467;479;487;491;499;503;509;521;523;541;547;557;563;569;571;577;587;593;599;601;607;613;617;619;631;641;643;647;653;659;661;673;677;683;691;701;709;719;727;733;739;743;751;757;761;769;773;787;797;809;811;821;823;827;829;839;853;857;859;863;877;881;883;887;907;911;919;929;937;941;947;953;967;971;977;983;991;997'
+ property = 'primes'
+ input.limit = 1000
+ :<compiled>
+ :(test.after)
+test.5.end
+tests.done
+ output = test.count " tests. " pass.count " passes, " fail.count " failures."
+ &CODE = fail.count
+END
